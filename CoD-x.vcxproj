@@ -1,0 +1,455 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|ORBIS">
+      <Configuration>Debug</Configuration>
+      <Platform>ORBIS</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ORBIS">
+      <Configuration>Release</Configuration>
+      <Platform>ORBIS</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="source\TITLES\IW6\gsc\loader.cpp" />
+    <ClCompile Include="source\TITLES\IW6\gsc\mods.cpp" />
+    <ClCompile Include="source\TITLES\IW6\gsc\names_ps4.cpp" />
+    <ClCompile Include="source\TITLES\IW6\gsc\gsc.cpp" />
+    <ClCompile Include="source\SHARED\gsc\titles.cpp" />
+    <ClCompile Include="source\SHARED\gsc\compile.cpp" />
+    <ClCompile Include="source\SHARED\net\roots.cpp" />
+    <ClCompile Include="source\SHARED\net\json.cpp" />
+    <ClCompile Include="source\SHARED\net\https.cpp" />
+    <ClCompile Include="source\SHARED\storage\sandbox.cpp" />
+    <ClCompile Include="source\SHARED\memory\heap.cpp" />
+    <ClCompile Include="source\main.cpp" />
+    <ClCompile Include="source\SHARED\console\args.cpp" />
+    <ClCompile Include="source\SHARED\storage\block.cpp" />
+    <ClCompile Include="source\SHARED\storage\cfg.cpp" />
+    <ClCompile Include="source\SHARED\memory\code.cpp" />
+    <ClCompile Include="source\SHARED\console\config.cpp" />
+    <ClCompile Include="source\SHARED\net\connect.cpp" />
+    <ClCompile Include="source\SHARED\net\np.cpp" />
+    <ClCompile Include="source\SHARED\game\title.cpp" />
+    <ClCompile Include="source\TITLES\titles.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\lua.cpp" />
+    <ClCompile Include="source\TITLES\IW6\core\users.cpp" />
+    <ClCompile Include="source\TITLES\IW6\core\name.cpp" />
+    <ClCompile Include="source\TITLES\IW6\core\errors.cpp" />
+    <ClCompile Include="source\TITLES\IW6\stats\storage.cpp" />
+    <ClCompile Include="source\TITLES\IW6\stats\playerdata.cpp" />
+    <ClCompile Include="source\TITLES\IW6\stats\content.cpp" />
+    <ClCompile Include="source\TITLES\IW6\stats\unlock.cpp" />
+    <ClCompile Include="source\TITLES\IW6\online\psn.cpp" />
+    <ClCompile Include="source\TITLES\IW6\online\party.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\join.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\wire.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\host.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\serve.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\ncs.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\netfields.cpp" />
+    <ClCompile Include="source\TITLES\IW6\net\protocol.cpp" />
+    <ClCompile Include="source\TITLES\IW6\online\demonware.cpp" />
+    <ClCompile Include="source\TITLES\IW6\core\title.cpp" />
+    <ClCompile Include="source\TITLES\IW6\core\frame.cpp" />
+    <ClCompile Include="source\TITLES\IW6\console\binds.cpp" />
+    <ClCompile Include="source\TITLES\IW6\input\kbm.cpp" />
+    <ClCompile Include="source\TITLES\IW6\input\keys.cpp" />
+    <ClCompile Include="source\TITLES\IW6\console\console.cpp" />
+    <ClCompile Include="source\TITLES\IW6\console\dvars.cpp" />
+    <ClCompile Include="source\TITLES\IW6\console\server.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\draw.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\overlay.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\population.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\chat.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\fps.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\graphics.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\browser.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\colors.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\localize.cpp" />
+    <ClCompile Include="source\SHARED\console\system.cpp" />
+    <ClCompile Include="source\SHARED\console\edit.cpp" />
+    <ClCompile Include="source\SHARED\net\password.cpp" />
+    <ClCompile Include="source\SHARED\net\fragments.cpp" />
+    <ClCompile Include="source\SHARED\overlay\commands.cpp" />
+    <ClCompile Include="source\SHARED\input\pad.cpp" />
+    <ClCompile Include="source\SHARED\input\keyboard.cpp" />
+    <ClCompile Include="source\SHARED\input\mouse.cpp" />
+    <ClCompile Include="source\SHARED\console\console.cpp" />
+    <ClCompile Include="source\SHARED\console\webconsole.cpp" />
+    <ClCompile Include="source\SHARED\crash\crash.cpp" />
+    <ClCompile Include="source\SHARED\storage\data.cpp" />
+    <ClCompile Include="source\SHARED\crypto\der.cpp" />
+    <ClCompile Include="source\SHARED\storage\file.cpp" />
+    <ClCompile Include="source\SHARED\game\game.cpp" />
+    <ClCompile Include="source\SHARED\memory\hook.cpp" />
+    <ClCompile Include="source\SHARED\crypto\identity.cpp" />
+    <ClCompile Include="source\SHARED\memory\scan.cpp" />
+    <ClCompile Include="source\SHARED\net\info.cpp" />
+    <ClCompile Include="source\SHARED\overlay\lines.cpp" />
+    <ClCompile Include="source\SHARED\core\log.cpp" />
+    <ClCompile Include="source\SHARED\game\lua.cpp" />
+    <ClCompile Include="source\SHARED\game\lua_files.cpp" />
+    <ClCompile Include="source\SHARED\game\lua_parts.cpp" />
+    <ClCompile Include="source\SHARED\game\localize.cpp" />
+    <ClCompile Include="source\SHARED\memory\memory.cpp" />
+    <ClCompile Include="source\SHARED\crash\modules.cpp" />
+    <ClCompile Include="source\SHARED\net\net.cpp" />
+    <ClCompile Include="source\SHARED\net\addresses.cpp" />
+    <ClCompile Include="source\SHARED\crypto\p521.cpp" />
+    <ClCompile Include="source\SHARED\net\packet.cpp" />
+    <ClCompile Include="source\SHARED\overlay\overlay.cpp" />
+    <ClCompile Include="source\SHARED\memory\patch.cpp" />
+    <ClCompile Include="source\SHARED\crypto\random.cpp" />
+    <ClCompile Include="source\SHARED\crash\report.cpp" />
+    <ClCompile Include="source\SHARED\crash\threads.cpp" />
+    <ClCompile Include="source\SHARED\net\serverlist.cpp" />
+    <ClCompile Include="source\SHARED\net\web.cpp" />
+    <ClCompile Include="source\SHARED\net\geoip.cpp" />
+    <ClCompile Include="source\SHARED\crypto\sha1.cpp" />
+    <ClCompile Include="source\SHARED\crypto\sha512.cpp" />
+    <ClCompile Include="source\SHARED\crypto\seal.cpp" />
+    <ClCompile Include="source\SHARED\core\text.cpp" />
+    <ClCompile Include="source\SHARED\core\utilities.cpp" />
+    <ClCompile Include="source\third_party\minhook\hde64.c" />
+    <ClCompile Include="source\third_party\7zip\C\LzmaDec.c" />
+    <ClCompile Include="source\SHARED\core\embed.cpp" />
+    <ClCompile Include="source\SHARED\core\clock.cpp" />
+    <ClCompile Include="source\SHARED\image\png.cpp" />
+    <ClCompile Include="source\SHARED\image\draw.cpp" />
+    <ClCompile Include="source\SHARED\image\bc.cpp" />
+    <ClCompile Include="source\third_party\libjbc\libjbc.c" />
+    <ClCompile Include="source\SHARED\codec\deflate.cpp" />
+    <ClCompile Include="source\SHARED\codec\flac.cpp" />
+    <ClCompile Include="source\SHARED\shader\dxbc.cpp" />
+    <ClCompile Include="source\SHARED\shader\dxbc_text.cpp" />
+    <ClCompile Include="source\SHARED\shader\gcn.cpp" />
+    <ClCompile Include="source\SHARED\shader\gnm_program.cpp" />
+    <ClCompile Include="source\SHARED\shader\translate.cpp" />
+    <ClCompile Include="source\SHARED\shader\translate_emit.cpp" />
+    <ClCompile Include="source\SHARED\shader\translate_ops.cpp" />
+    <ClCompile Include="source\SHARED\codec\flacvoice.cpp" />
+    <ClCompile Include="source\SHARED\memory\arena.cpp" />
+    <ClCompile Include="source\SHARED\memory\pool.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\Container.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Zlib.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Strings.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Files.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Detection.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Reader\Reader.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Reader\IW.h" />
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\mods.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\Console.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Writer\Writer.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Writer\IW.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Statements.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Items.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Expressions.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Core.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Preprocessor.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Lexer.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Ast.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Opcodes\Opcodes.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Opcodes\Op.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Names\Rows.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Names\Names.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\Vm.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\T7.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\IW.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\Code.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Statements.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Locals.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwStatements.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwScopes.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwProcess.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwFirst.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwExpressions.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwCalls.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Items.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Expressions.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Emitter.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Core.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Classes.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Calls.h" />
+    <ClInclude Include="source\headers\SHARED\gsc\compiler.hpp" />
+    <ClInclude Include="source\headers\SHARED\gsc\compile.hpp" />
+    <ClInclude Include="source\headers\SHARED\gsc\Titles.h" />
+    <ClInclude Include="source\headers\SHARED\net\roots.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\json.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\https.hpp" />
+    <ClInclude Include="source\headers\includes.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\addresses.hpp" />
+    <ClInclude Include="source\headers\SHARED\console\args.hpp" />
+    <ClInclude Include="source\headers\SHARED\storage\block.hpp" />
+    <ClInclude Include="source\headers\SHARED\storage\cfg.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\code.hpp" />
+    <ClInclude Include="source\headers\SHARED\console\config.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\connect.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\np.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\title.hpp" />
+    <ClInclude Include="source\headers\TITLES\titles.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\lua.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\core\users.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\core\name.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\core\errors.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\stats\storage.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\stats\playerdata.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\stats\content.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\stats\unlock.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\online\psn.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\online\party.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\net\join.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\net\wire.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\net\host.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\net\serve.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\net\protocol.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\online\demonware.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\core\addresses.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\core\title.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\core\frame.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\console\binds.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\input\kbm.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\input\keys.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\console\console.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\console\dvars.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\console\server.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\draw.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\overlay.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\population.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\chat.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\fps.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\graphics.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\browser.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\colors.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\localize.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\includes.hpp" />
+    <ClInclude Include="source\headers\SHARED\console\system.hpp" />
+    <ClInclude Include="source\headers\SHARED\console\edit.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\password.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\fragments.hpp" />
+    <ClInclude Include="source\headers\SHARED\overlay\commands.hpp" />
+    <ClInclude Include="source\headers\SHARED\input\pad.hpp" />
+    <ClInclude Include="source\headers\SHARED\input\keyboard.hpp" />
+    <ClInclude Include="source\headers\SHARED\input\mouse.hpp" />
+    <ClInclude Include="source\headers\SHARED\console\console.hpp" />
+    <ClInclude Include="source\headers\SHARED\console\webconsole.hpp" />
+    <ClInclude Include="source\headers\SHARED\crash\crash.hpp" />
+    <ClInclude Include="source\headers\SHARED\storage\data.hpp" />
+    <ClInclude Include="source\headers\SHARED\storage\sandbox.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\heap.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\der.hpp" />
+    <ClInclude Include="source\headers\SHARED\storage\file.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\game.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\hook.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\identity.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\scan.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\info.hpp" />
+    <ClInclude Include="source\headers\SHARED\overlay\lines.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\lua.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\lua_files.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\lua_parts.hpp" />
+    <ClInclude Include="source\headers\SHARED\game\localize.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\memory.hpp" />
+    <ClInclude Include="source\headers\SHARED\crash\modules.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\net.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\addresses.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\p521.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\packet.hpp" />
+    <ClInclude Include="source\headers\SHARED\overlay\overlay.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\patch.hpp" />
+    <ClInclude Include="source\headers\SHARED\core\sdk_defs.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\random.hpp" />
+    <ClInclude Include="source\headers\SHARED\crash\report.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\serverlist.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\web.hpp" />
+    <ClInclude Include="source\headers\SHARED\net\geoip.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\sha1.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\sha512.hpp" />
+    <ClInclude Include="source\headers\SHARED\crypto\seal.hpp" />
+    <ClInclude Include="source\headers\SHARED\core\text.hpp" />
+    <ClInclude Include="source\headers\SHARED\core\embed.hpp" />
+    <ClInclude Include="source\headers\SHARED\core\clock.hpp" />
+    <ClInclude Include="source\headers\SHARED\core\utilities.hpp" />
+    <ClInclude Include="source\headers\SHARED\core\bytes.hpp" />
+    <ClInclude Include="source\third_party\minhook\hde64.h" />
+    <ClInclude Include="source\third_party\7zip\C\LzmaDec.h" />
+    <ClInclude Include="source\third_party\7zip\C\7zTypes.h" />
+    <ClInclude Include="source\third_party\7zip\C\Precomp.h" />
+    <ClInclude Include="source\third_party\7zip\C\Compiler.h" />
+    <ClInclude Include="source\third_party\libjbc\libjbc.h" />
+    <ClInclude Include="source\third_party\minhook\table64.h" />
+    <ClInclude Include="source\headers\SHARED\image\png.hpp" />
+    <ClInclude Include="source\headers\SHARED\image\draw.hpp" />
+    <ClInclude Include="source\headers\SHARED\image\bc.hpp" />
+    <ClInclude Include="source\headers\SHARED\codec\deflate.hpp" />
+    <ClInclude Include="source\headers\SHARED\codec\flac.hpp" />
+    <ClInclude Include="source\headers\SHARED\shader\dxbc.hpp" />
+    <ClInclude Include="source\headers\SHARED\shader\gcn.hpp" />
+    <ClInclude Include="source\headers\SHARED\shader\gnm_program.hpp" />
+    <ClInclude Include="source\headers\SHARED\shader\translate.hpp" />
+    <ClInclude Include="source\headers\SHARED\shader\translate_context.hpp" />
+    <ClInclude Include="source\headers\SHARED\codec\flacvoice.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\arena.hpp" />
+    <ClInclude Include="source\headers\SHARED\memory\pool.hpp" />
+    <None Include="tools\deploy.py" />
+    <None Include="source\data\IW6\lua\menus\browser_rows.lua" />
+    <None Include="source\data\IW6\lua\menus\browser_menu.lua" />
+    <None Include="source\data\IW6\lua\menus\stats_menu.lua" />
+    <None Include="source\data\IW6\lua\menus\pc_options.lua" />
+    <None Include="source\data\IW6\lua\menus\kbm.lua" />
+    <None Include="source\data\IW6\localize\menus.ini" />
+    <None Include="source\data\IW6\localize\keyboard.ini" />
+    <None Include="source\data\IW6\localize\browser.ini" />
+    <None Include="source\data\IW6\lua\menus\buttons.lua" />
+    <None Include="source\data\IW6\lua\menus\hooks.lua" />
+    <None Include="source\data\web\console.html" />
+    <None Include="source\data\web\console.css" />
+    <None Include="source\data\web\console.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <WebAssets Include="source\data\web\*.*" />
+    <IW6Lua Include="source\data\IW6\lua\**\*.lua" />
+    <IW6Localize Include="source\data\IW6\localize\*.ini" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath12)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath12)</VCTargetsPath>
+    <ProjectGuid>{1E34E68B-2523-4453-ADE3-45E271276F29}</ProjectGuid>
+    <ProjectName>CoD-x</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ORBIS'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>Clang</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ORBIS'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>Clang</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <PlatformToolset>v120</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <PlatformToolset>v120</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='ORBISDebugger'" Label="OverrideDebuggerDefaults">
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|ORBIS'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|ORBIS'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)output\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)output\$(Configuration)\obj\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PythonCommand Condition="'$(PythonCommand)' == '' and Exists('$(SystemRoot)\py.exe')">"$(SystemRoot)\py.exe" -3</PythonCommand>
+    <PythonCommand Condition="'$(PythonCommand)' == ''">python.exe</PythonCommand>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ORBIS'">
+    <TargetExt>.prx</TargetExt>
+    <IgnoreImportLibrary>false</IgnoreImportLibrary>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ORBIS'">
+    <TargetExt>.prx</TargetExt>
+    <IgnoreImportLibrary>false</IgnoreImportLibrary>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ORBIS'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;CODX_EMBED_PACK="output/$(Configuration)/embed.lzma";%(PreprocessorDefinitions);</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)source;$(ProjectDir)source\headers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ProcessorNumber>$(NUMBER_OF_PROCESSORS)</ProcessorNumber>
+      <CppExceptions>true</CppExceptions>
+      <OptimizationLevel>Levelz</OptimizationLevel>
+      <CppLanguageStd>Cpp20</CppLanguageStd>
+      <InlinedScopes>false</InlinedScopes>
+      <AdditionalOptions>-fno-builtin-printf -ffunction-sections -fdata-sections %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>libkernel_stub_weak.a;libkernel_gen_stub_weak.a;libkernel_unity_stub_weak.a;libSceSysmodule_stub_weak.a;libSceMouse_stub_weak.a;libScePad_stub_weak.a;libSceUserService_stub_weak.a;libSceSystemService_stub_weak.a;libSceNet_stub_weak.a;libSceNpManager_stub_weak.a;libSceHttp_stub_weak.a;libSceSsl_stub_weak.a;libSceImeDialog_stub_weak.a;libSceIme_stub_weak.a;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Link>
+      <AdditionalLibraryDirectories>$(ProjectDir)source\stubs</AdditionalLibraryDirectories>
+      <InfoStripping>StripSymsAndDebug</InfoStripping>
+      <AdditionalOptions>--wrap=printf --strip-unused-data --strip-duplicates --dont-strip-section=codx_embed %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+    <PostBuildEvent>
+      <Command>$(PythonCommand) "$(ProjectDir)tools\downgrade_elf.py" --verbose --sdk-version 04.500.000 "$(TargetDir)$(TargetName).prx" "$(IntDir)$(TargetName).prx.down" || exit /b 1
+$(PythonCommand) "$(ProjectDir)tools\make_fself.py" "$(IntDir)$(TargetName).prx.down" "$(TargetDir)$(TargetName).sprx" --fw-version 0x04050000 || exit /b 1
+del "$(TargetDir)$(TargetName).prx"
+del "$(IntDir)$(TargetName).prx.down"
+$(PythonCommand) "$(ProjectDir)tools\deploy.py" "$(TargetDir)$(TargetName).sprx"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|ORBIS'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;CODX_EMBED_PACK="output/$(Configuration)/embed.lzma";%(PreprocessorDefinitions);</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)source;$(ProjectDir)source\headers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OptimizationLevel>Levelz</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ProcessorNumber>$(NUMBER_OF_PROCESSORS)</ProcessorNumber>
+      <CppExceptions>true</CppExceptions>
+      <CppLanguageStd>Cpp20</CppLanguageStd>
+      <InlinedScopes>false</InlinedScopes>
+      <AdditionalOptions>-fno-builtin-printf -ffunction-sections -fdata-sections %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>libkernel_stub_weak.a;libkernel_gen_stub_weak.a;libkernel_unity_stub_weak.a;libSceSysmodule_stub_weak.a;libSceMouse_stub_weak.a;libScePad_stub_weak.a;libSceUserService_stub_weak.a;libSceSystemService_stub_weak.a;libSceNet_stub_weak.a;libSceNpManager_stub_weak.a;libSceHttp_stub_weak.a;libSceSsl_stub_weak.a;libSceImeDialog_stub_weak.a;libSceIme_stub_weak.a;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Link>
+      <AdditionalLibraryDirectories>$(ProjectDir)source\stubs</AdditionalLibraryDirectories>
+      <InfoStripping>StripSymsAndDebug</InfoStripping>
+      <AdditionalOptions>--wrap=printf --strip-unused-data --strip-duplicates --dont-strip-section=codx_embed %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+    <PostBuildEvent>
+      <Command>$(PythonCommand) "$(ProjectDir)tools\downgrade_elf.py" --verbose --sdk-version 04.500.000 "$(TargetDir)$(TargetName).prx" "$(IntDir)$(TargetName).prx.down" || exit /b 1
+$(PythonCommand) "$(ProjectDir)tools\make_fself.py" "$(IntDir)$(TargetName).prx.down" "$(TargetDir)$(TargetName).sprx" --fw-version 0x04050000 || exit /b 1
+del "$(TargetDir)$(TargetName).prx"
+del "$(IntDir)$(TargetName).prx.down"
+$(PythonCommand) "$(ProjectDir)tools\deploy.py" "$(TargetDir)$(TargetName).sprx"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <ItemGroup>
+    <CodxPackInput Include="source\data\**\*" Exclude="source\data\**\*.gsc" />
+  </ItemGroup>
+  <Target Name="CodxPack" BeforeTargets="ClCompile" Inputs="@(CodxPackInput);tools\pack_data.py" Outputs="output\$(Configuration)\embed.lzma">
+    <Exec Command="$(PythonCommand) &quot;$(ProjectDir)tools\pack_data.py&quot; source/data &quot;output/$(Configuration)/embed.lzma&quot;" WorkingDirectory="$(ProjectDir)" />
+    <Touch Files="source\SHARED\core\embed.cpp" />
+  </Target>
+  <Target Name="IW6LuaTouch" BeforeTargets="ClCompile" Inputs="@(IW6Lua)" Outputs="source\TITLES\IW6\ui\lua.cpp">
+    <Touch Files="source\TITLES\IW6\ui\lua.cpp" />
+  </Target>
+  <Target Name="IW6LocalizeTouch" BeforeTargets="ClCompile" Inputs="@(IW6Localize)" Outputs="source\TITLES\IW6\ui\localize.cpp">
+    <Touch Files="source\TITLES\IW6\ui\localize.cpp" />
+  </Target>
+  <Target Name="WebAssetsTouch" BeforeTargets="ClCompile" Inputs="@(WebAssets)" Outputs="source\SHARED\console\webconsole.cpp">
+    <Touch Files="source\SHARED\console\webconsole.cpp" />
+  </Target>
+  <Target Name="OrbisIntelliSenseFixup" BeforeTargets="GetClCommandLines" DependsOnTargets="FixupClForIntelliSense" Condition="'$(VisualStudioVersion)' &gt;= '18.0'">
+    <ItemGroup>
+      <ClCompile>
+        <AdditionalIncludeDirectories>$(ORBISClangIncludeDirs);%(ClCompile.AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+        <ForcedIncludeFiles>$(ORBISIntelliSenseHeaderPath);%(ClCompile.ForcedIncludeFiles)</ForcedIncludeFiles>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+</Project>

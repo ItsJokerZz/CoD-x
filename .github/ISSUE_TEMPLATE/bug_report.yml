@@ -1,0 +1,91 @@
+name: Bug report
+description: Something in CoD-x is broken or not working as expected.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Ghosts (IW6)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options:
+        - PS4
+        - PS5
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      placeholder: e.g. 11.00
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: CoD-x version
+      description: Shown in the top-left corner of the screen in game.
+      placeholder: e.g. v1.00
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Loading CoD-x
+        - Server browser / joining servers
+        - Hosting / private match
+        - Mods / GSC
+        - Menus / options
+        - Keyboard and mouse
+        - Stats / unlocks
+        - Chat
+        - Console / web console
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Say if the game crashed or froze.
+      placeholder: |
+        1. Opened the server browser
+        2. Joined ...
+        3. The game froze instead of ...
+    validations:
+      required: true
+
+  - type: input
+    id: setup
+    attributes:
+      label: Server, map and mode
+      description: If it happened in a match, which server or map and game mode, and whether you were hosting.
+      placeholder: e.g. a PC server, the map name, Team Deathmatch
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Attach /data/CoD-x/<game>/log.txt, or log_previous.txt if the game crashed. Drag images here.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and am on the latest release.
+          required: true

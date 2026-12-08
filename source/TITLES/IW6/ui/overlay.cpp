@@ -1,0 +1,138 @@
+#include "TITLES/IW6/includes.hpp"
+
+static constexpr float CONSOLE_GLYPH = 16.0f;
+static constexpr float CONSOLE_LINE = 18.0f;
+static constexpr float BACKDROP = 0.05f;
+static constexpr char IN_GAME_DVAR[] = "cl_ingame";
+
+static void* R_EndFrame_s = nullptr;
+static volatile bool g_active = false;
+static volatile bool g_in_game = false;
+
+static bool backend_ready(void*)
+{
+    return g_active && iw6_draw_ready();
+}
+
+static bool backend_metrics(void*, overlay_metrics_t* out)
+{
+    out->width = IW6_SCREEN_WIDTH;
+    out->height = IW6_SCREEN_HEIGHT;
+    out->font_height = CONSOLE_LINE;
+
+    return true;
+}
+
+static void backend_rect(void*, float x, float y, float w, float h, const float* color)
+{
+    float fill[4];
+
+    for (int i = 0; i < 3; ++i)
+        fill[i] = color[i] * color[3] + BACKDROP * (1.0f - color[3]);
+
+    fill[3] = 1.0f;
+    iw6_draw_rect(x, y, w, h, fill);
+}
+
+static void backend_shade(void*, float x, float y, float w, float h, const float* color)
+{
+    iw6_draw_rect(x, y, w, h, color);
+}
+
+static void backend_text(void*, const char* text, float x, float baseline, const float* color)
+{
+    iw6_draw_text(text, x, baseline, CONSOLE_GLYPH, color);
+}
+
+static float backend_width(void*, const char* text)
+{
+    return iw6_draw_text_width(text, CONSOLE_GLYPH);
+}
+
+static void backend_sized(void*, const char* text, float x, float baseline, float glyph, float max_width, const float* color)
+{
+    iw6_draw_text_clipped(text, x, baseline, glyph, max_width, color);
+}
+
+static float backend_sized_width(void*, const char* text, float glyph)
+{
+    return iw6_draw_text_width(text, glyph);
+}
+
+static void backend_display(void*, const char* text, float x, float baseline, float glyph, const float* color)
+{
+    iw6_draw_text(text, x, baseline, glyph, color);
+}
+
+static float backend_display_width(void*, const char* text, float glyph)
+{
+    return iw6_draw_text_width(text, glyph);
+}
+
+static bool backend_chat_visible(void*)
+{
+    return g_in_game;
+}
+
+static bool backend_chat_lowered(void*)
+{
+    return false;
+}
+
+static bool backend_in_game(void*)
+{
+    return g_in_game;
+}
+
+static const overlay_backend_t g_backend = { nullptr, backend_ready, backend_metrics, backend_rect, backend_text, backend_width, backend_shade, backend_sized, backend_sized_width, backend_chat_visible, backend_in_game, backend_display, backend_display_width, backend_chat_lowered };
+
+static uint64_t R_EndFrame_d(HOOK_ARGS)
+{
+    if (g_active)
+    {
+        if (iw6_draw_ready())
+        {
+            if (g_in_game)
+                iw6_chat_draw();
+
+            iw6_fps_draw();
+            iw6_kbm_draw();
+        }
+
+        overlay_frame(g_backend);
+    }
+
+    return ((hook_passthrough_t)R_EndFrame_s)(HOOK_FORWARD);
+}
+
+void iw6_overlay_poll()
+{
+    g_in_game = iw6_dvar_on(IN_GAME_DVAR, false);
+}
+
+bool iw6_overlay_install()
+{
+    iw6_draw_install();
+    g_active = true;
+
+    if (!HOOK(R_EndFrame, (uintptr_t)get_base_address() + iw6_addr::drawing::R_EndFrame))
+    {
+        g_active = false;
+        printf("[overlay] R_EndFrame could not be hooked, the in-game console is off (the web console still works)\n");
+        return false;
+    }
+
+    overlay_set_fps_visible(false);
+    overlay_set_chat_native(true);
+    overlay_commands_register();
+    input_block_install();
+    input_start();
+
+    return true;
+}
+
+void iw6_overlay_remove()
+{
+    input_stop();
+    g_active = false;
+}

@@ -1,0 +1,19 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ItsJokerZz"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "source/third_party/minhook/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2008-2009 Vyacheslav Patkov"
+SPDX-License-Identifier = "BSD-2-Clause"
+
+[[annotations]]
+path = "source/third_party/lzma/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Igor Pavlov"
+SPDX-License-Identifier = "LicenseRef-Public-Domain"

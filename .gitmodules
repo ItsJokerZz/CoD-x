@@ -1,0 +1,8 @@
+[submodule "source/third_party/libjbc"]
+	path = source/third_party/libjbc
+	url = https://github.com/ItsJokerZz/ps4-libjbc.git
+[submodule "source/third_party/7zip"]
+	path = source/third_party/7zip
+	url = https://github.com/ip7z/7zip.git
+	shallow = true
+	ignore = dirty
