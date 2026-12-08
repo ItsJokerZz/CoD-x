@@ -1,0 +1,836 @@
+#include "TITLES/IW6/includes.hpp"
+
+static constexpr int QUEUE_SLOTS = 16;
+static constexpr size_t SERVER_LINE = 512;
+static constexpr size_t CLIENT_STRIDE = 473728;
+static constexpr size_t CLIENT_NAME = 204400;
+static constexpr size_t CLIENT_NAME_MAX = 32;
+static constexpr size_t CLIENT_BOT = 204508;
+static constexpr char CHAT_PREFIX = 'T';
+static constexpr char DEFAULT_SAY_NAME[] = "console";
+static constexpr char TEAM_CHAT_TAG[] = "^5[Team] ^7";
+static constexpr int HOST_SLOT = 0;
+static constexpr int SV_ARGS_COUNT = 17;
+static constexpr int SV_ARGS_VALUES = 13;
+static constexpr char DEFAULT_KICK_REASON[] = "EXE_PLAYERKICKED";
+static constexpr int BOTS_MAX = 17;
+static constexpr int BOT_TEAM_MAX = 9;
+static constexpr int BOT_TEAMS = 2;
+static constexpr char CHEATS_DVAR[] = "sv_cheats";
+static constexpr uint32_t DVAR_FLAG_CHEAT = 0x4;
+static constexpr uint32_t DVAR_FLAG_REPLICATED = 0x8;
+static constexpr uint32_t DVAR_FLAG_WRITE = 0x800;
+static constexpr uint32_t DVAR_FLAG_READ = 0x2000;
+static constexpr int SOURCE_INTERNAL = 0;
+
+using register_bool_t = uintptr_t (*)(const char* name, bool value, uint32_t flags);
+using set_variant_t = char (*)(uintptr_t dvar, uint64_t value, int source, double high);
+using reset_t = void (*)(uintptr_t dvar, int source);
+using set_bool_t = void (*)(uintptr_t dvar, bool value, int source);
+using register_string_t = uintptr_t (*)(const char* name, const char* value, uint32_t flags);
+using start_map_t = void (*)(int64_t client, const char* map, bool preloaded, bool migrate);
+using map_restart_t = void (*)(int load_scripts, int migrate);
+using kick_t = void (*)(int client, const char* reason);
+using send_command_t = void (*)(int client, int type, const char* text);
+using cbuf_add_text_t = void (*)(int client, const char* text);
+using bot_limit_get_t = int (*)(int team);
+using bot_limit_set_t = void (*)(int team, int limit);
+
+static uintptr_t g_base = 0;
+static char g_queue[QUEUE_SLOTS][SERVER_LINE] = {};
+static volatile int g_head = 0;
+static volatile int g_tail = 0;
+static bool g_registered = false;
+static char g_pending_map[64] = {};
+static int g_rotation_index = 0;
+static uintptr_t g_cheats = 0;
+static volatile bool g_ready = false;
+static void* Dvar_SetVariant_s = nullptr;
+static char g_rotation_seen[SERVER_LINE] = {};
+
+static bool hosting()
+{
+    const uintptr_t dvar = *(const uintptr_t*)(g_base + iw6_addr::server::sv_running);
+    return dvar && *(const uint8_t*)(dvar + IW6_DVAR_CURRENT);
+}
+
+static int client_count()
+{
+    const int count = *(const int*)(g_base + iw6_addr::server::svs_clientCount);
+    return hosting() && count > 0 && count <= 18 ? count : 0;
+}
+
+static uintptr_t client_at(int slot)
+{
+    if (slot < 0 || slot >= client_count())
+        return 0;
+
+    const uintptr_t clients = *(const uintptr_t*)(g_base + iw6_addr::server::svs_clients);
+    return clients ? clients + CLIENT_STRIDE * (size_t)slot : 0;
+}
+
+static bool client_active(uintptr_t client)
+{
+    return client && *(const int*)client != 0;
+}
+
+static void client_name(uintptr_t client, char* out, size_t size)
+{
+    const char* const name = (const char*)(client + CLIENT_NAME);
+    size_t used = 0;
+
+    for (size_t i = 0; i < CLIENT_NAME_MAX && name[i] && used + 1 < size; ++i)
+        out[used++] = name[i];
+
+    out[used] = 0;
+}
+
+static void clean_name(const char* text, char* out, size_t size)
+{
+    size_t used = 0;
+
+    for (const char* at = text; *at && used + 1 < size; ++at)
+    {
+        if (*at == '^' && at[1])
+        {
+            ++at;
+            continue;
+        }
+
+        out[used++] = *at;
+    }
+
+    out[used] = 0;
+}
+
+static void dvar_value(const char* name, char* out, size_t size)
+{
+    out[0] = 0;
+    iw6_dvar_text(iw6_dvar_find(name), IW6_DVAR_CURRENT, out, size);
+}
+
+static void add_text(const char* text)
+{
+    ((cbuf_add_text_t)(g_base + iw6_addr::console::Cbuf_AddText))(0, text);
+}
+
+static void drop_quotes(char* text)
+{
+    for (char* at = text; *at; ++at)
+        if (*at == '"')
+            *at = '\'';
+}
+
+static bool need_host(const char* command)
+{
+    if (hosting())
+        return true;
+
+    console_error(command, "you are not hosting a match");
+    return false;
+}
+
+static void status(const console_args_t&)
+{
+    if (!need_host("status"))
+        return;
+
+    char map[64];
+    dvar_value("mapname", map, sizeof(map));
+    console_reply("status", "map: %s", map);
+    console_reply("status", "num  type  name");
+
+    int shown = 0;
+
+    for (int slot = 0; slot < client_count(); ++slot)
+    {
+        const uintptr_t client = client_at(slot);
+
+        if (!client_active(client))
+            continue;
+
+        char name[CLIENT_NAME_MAX + 1];
+        client_name(client, name, sizeof(name));
+        console_reply("status", "%3d  %-5s %s", slot, *(const int*)(client + CLIENT_BOT) ? "bot" : "human", name);
+        ++shown;
+    }
+
+    console_reply("status", "%d player(s)", shown);
+}
+
+static void kick_slot(int slot, const char* reason)
+{
+    ((kick_t)(g_base + iw6_addr::server::SV_KickClientNum))(slot, reason);
+}
+
+static void clientkick(const console_args_t& args)
+{
+    if (!need_host("clientkick"))
+        return;
+
+    if (args.argc < 2)
+    {
+        console_error("clientkick", "usage: clientkick <num> [reason]");
+        return;
+    }
+
+    char reason[SERVER_LINE];
+    const int slot = atoi(console_arg(args, 1));
+
+    if (!client_active(client_at(slot)))
+    {
+        console_error("clientkick", "no player in slot %d", slot);
+        return;
+    }
+
+    if (args.argc < 3 || !console_join(args, 2, reason, sizeof(reason)))
+        str_copy(reason, sizeof(reason), DEFAULT_KICK_REASON);
+
+    kick_slot(slot, reason);
+    console_reply("clientkick", "kicked slot %d", slot);
+}
+
+static void kick(const console_args_t& args)
+{
+    if (!need_host("kick"))
+        return;
+
+    if (args.argc < 2)
+    {
+        console_error("kick", "usage: kick <name|all> [reason]");
+        return;
+    }
+
+    char reason[SERVER_LINE];
+    const char* const wanted = console_arg(args, 1);
+    const bool all = str_equals_nocase(wanted, "all");
+    int kicked = 0;
+
+    if (args.argc < 3 || !console_join(args, 2, reason, sizeof(reason)))
+        str_copy(reason, sizeof(reason), DEFAULT_KICK_REASON);
+
+    for (int slot = 0; slot < client_count(); ++slot)
+    {
+        const uintptr_t client = client_at(slot);
+
+        if (!client_active(client) || (all && slot == 0))
+            continue;
+
+        char name[CLIENT_NAME_MAX + 1];
+        char clean[CLIENT_NAME_MAX + 1];
+        client_name(client, name, sizeof(name));
+        clean_name(name, clean, sizeof(clean));
+
+        if (all || str_equals_nocase(clean, wanted))
+        {
+            kick_slot(slot, reason);
+            ++kicked;
+        }
+    }
+
+    if (kicked)
+        console_reply("kick", "kicked %d player(s)", kicked);
+    else
+        console_error("kick", "no player named %s", wanted);
+}
+
+static void chat(const console_args_t& args, int slot, int first)
+{
+    char message[SERVER_LINE];
+    char name[64];
+    char text[SERVER_LINE + 96];
+
+    if (!console_join(args, first, message, sizeof(message)) || !message[0])
+        return;
+
+    drop_quotes(message);
+    dvar_value("sv_sayName", name, sizeof(name));
+
+    snprintf(text, sizeof(text), "%c \"%s: %s\"", CHAT_PREFIX, name[0] ? name : DEFAULT_SAY_NAME, message);
+
+    ((send_command_t)(g_base + iw6_addr::server::SV_GameSendServerCommand))(slot, 0, text);
+    console_reply(console_arg(args, 0), "%s", text + 3);
+}
+
+static constexpr int32_t CLIENT_CONNECTED = 5;
+
+static void forward_chat(const console_args_t& args)
+{
+    const char* const command = console_arg(args, 0);
+
+    if (*(const volatile int32_t*)(g_base + iw6_addr::client::connectionStatus) < CLIENT_CONNECTED)
+    {
+        console_error(command, "you are not in a match");
+        return;
+    }
+
+    char message[SERVER_LINE];
+
+    if (args.argc < 2 || !console_join(args, 1, message, sizeof(message)) || !message[0])
+    {
+        console_error(command, "usage: %s <message>", command);
+        return;
+    }
+
+    drop_quotes(message);
+
+    for (char* p = message; *p; ++p)
+    {
+        if (*p == '"')
+            *p = '\'';
+        else if ((uint8_t)*p < 0x20)
+            *p = ' ';
+    }
+
+    char line[SERVER_LINE + 32];
+    snprintf(line, sizeof(line), "%s \"%s\"\n", str_equals_nocase(command, "say_team") ? "say_team" : "say", message);
+    add_text(line);
+}
+
+static void player_chat(int slot, bool team, char* message)
+{
+    char name[64];
+    char text[SERVER_LINE + 96];
+
+    for (char* p = message; *p; ++p)
+    {
+        if (*p == '"')
+            *p = '\'';
+        else if ((uint8_t)*p < 0x20)
+            *p = ' ';
+    }
+
+    const uintptr_t client = client_at(slot);
+
+    name[0] = 0;
+
+    if (client_active(client))
+        client_name(client, name, sizeof(name));
+
+    snprintf(text, sizeof(text), "%c \"%s%s^7: %s\"", CHAT_PREFIX, team ? TEAM_CHAT_TAG : "", name[0] ? name : DEFAULT_SAY_NAME, message);
+    ((send_command_t)(g_base + iw6_addr::server::SV_GameSendServerCommand))(-1, 0, text);
+    printf("[server] chat from client %d: %s\n", slot, text + 3);
+}
+
+static const char* client_command_arg(int index)
+{
+    const uintptr_t args = g_base + iw6_addr::server::sv_cmd_args;
+    const int nesting = *(const int32_t*)args;
+
+    if (*(const int32_t*)(args + sizeof(int32_t) * (size_t)(nesting + SV_ARGS_COUNT)) <= index)
+        return nullptr;
+
+    const char* const* const values = *(const char* const* const*)(args + sizeof(uintptr_t) * (size_t)(nesting + SV_ARGS_VALUES));
+
+    return values ? values[index] : nullptr;
+}
+
+static void* ClientCommand_s = nullptr;
+
+static void ClientCommand_d(int slot)
+{
+    const char* const command = client_command_arg(0);
+
+    if (command && (str_equals_nocase(command, "say") || str_equals_nocase(command, "say_team")))
+    {
+        char message[SERVER_LINE];
+        size_t used = 0;
+
+        message[0] = 0;
+
+        for (int i = 1; const char* const word = client_command_arg(i); ++i)
+        {
+            const int written = snprintf(message + used, sizeof(message) - used, "%s%s", used ? " " : "", word);
+
+            if (written < 0 || (size_t)written >= sizeof(message) - used)
+                break;
+
+            used += (size_t)written;
+        }
+
+        drop_quotes(message);
+
+        if (message[0])
+            player_chat(slot, str_equals_nocase(command, "say_team"), message);
+
+        return;
+    }
+
+    ((void (*)(int))ClientCommand_s)(slot);
+}
+
+static bool host_chat(const console_args_t& args)
+{
+    if (!hosting() || *(const volatile int32_t*)(g_base + iw6_addr::client::connectionStatus) < CLIENT_CONNECTED)
+        return false;
+
+    char message[SERVER_LINE];
+
+    if (args.argc < 2 || !console_join(args, 1, message, sizeof(message)) || !message[0])
+    {
+        console_error(console_arg(args, 0), "usage: %s <message>", console_arg(args, 0));
+        return true;
+    }
+
+    drop_quotes(message);
+    player_chat(HOST_SLOT, str_equals_nocase(console_arg(args, 0), "say_team"), message);
+
+    return true;
+}
+
+static void say_team(const console_args_t& args)
+{
+    if (!host_chat(args))
+        forward_chat(args);
+}
+
+static void say(const console_args_t& args)
+{
+    if (host_chat(args))
+        return;
+
+    if (!hosting() || *(const volatile int32_t*)(g_base + iw6_addr::client::connectionStatus) >= CLIENT_CONNECTED)
+    {
+        forward_chat(args);
+        return;
+    }
+
+    if (args.argc < 2)
+    {
+        console_error(console_arg(args, 0), "usage: %s <message>", console_arg(args, 0));
+        return;
+    }
+
+    chat(args, -1, 1);
+}
+
+static void tell(const console_args_t& args)
+{
+    if (!need_host(console_arg(args, 0)))
+        return;
+
+    const int slot = args.argc >= 3 ? atoi(console_arg(args, 1)) : -1;
+
+    if (!client_active(client_at(slot)))
+    {
+        console_error(console_arg(args, 0), "usage: %s <num> <message>", console_arg(args, 0));
+        return;
+    }
+
+    chat(args, slot, 2);
+}
+
+static void start_map(const char* map, bool cheats)
+{
+    if (g_cheats)
+        ((set_bool_t)(g_base + iw6_addr::console::Dvar_SetBoolFromSource))(g_cheats, cheats, SOURCE_INTERNAL);
+
+    char current[64];
+    dvar_value("mapname", current, sizeof(current));
+
+    if (hosting() && str_equals_nocase(current, map))
+    {
+        ((map_restart_t)(g_base + iw6_addr::server::SV_MapRestart))(1, 0);
+        console_reply("map", "restarting %s%s", map, cheats ? " with cheats" : "");
+        return;
+    }
+
+    add_text("onlinegame 1\nxblive_privatematch 1\n");
+    str_copy(g_pending_map, sizeof(g_pending_map), map);
+    console_reply("map", "starting %s%s", map, cheats ? " with cheats" : "");
+}
+
+static void map(const console_args_t& args)
+{
+    char name[64];
+
+    if (args.argc != 2)
+    {
+        console_error(console_arg(args, 0), "usage: %s <mapname>, e.g. %s mp_prisonbreak", console_arg(args, 0), console_arg(args, 0));
+        return;
+    }
+
+    str_copy(name, sizeof(name), console_arg(args, 1));
+
+    for (char* at = name; *at; ++at)
+        *at = (char)tolower((unsigned char)*at);
+
+    start_map(name, str_equals_nocase(console_arg(args, 0), "devmap"));
+}
+
+static void map_restart(const console_args_t& args)
+{
+    if (!need_host(console_arg(args, 0)))
+        return;
+
+    const bool fast = str_equals_nocase(console_arg(args, 0), "fast_restart");
+    ((map_restart_t)(g_base + iw6_addr::server::SV_MapRestart))(fast ? 0 : 1, 0);
+    console_reply(console_arg(args, 0), "restarting the match");
+}
+
+static void map_rotate(const console_args_t&)
+{
+    if (!need_host("map_rotate"))
+        return;
+
+    char current[SERVER_LINE];
+    char rotation[SERVER_LINE];
+    char random[8];
+
+    dvar_value("sv_mapRotationCurrent", current, sizeof(current));
+    dvar_value("sv_mapRotation", rotation, sizeof(rotation));
+    dvar_value("sv_randomMapRotation", random, sizeof(random));
+
+    const char* const data = current[0] ? current : rotation;
+    console_args_t words;
+
+    if (!data[0] || !console_tokenize(data, &words) || words.argc < 2 || words.argc % 2)
+    {
+        console_error("map_rotate", "set sv_mapRotation to pairs like: gametype war map mp_prisonbreak map mp_strikezone");
+        return;
+    }
+
+    if (current[0] || strcmp(g_rotation_seen, data))
+    {
+        g_rotation_index = 0;
+        str_copy(g_rotation_seen, sizeof(g_rotation_seen), data);
+    }
+
+    if (current[0])
+        add_text("set sv_mapRotationCurrent \"\"\n");
+
+    const int pairs = words.argc / 2;
+
+    if (!strcmp(random, "1"))
+        g_rotation_index = rand() % pairs;
+
+    for (int visited = 0; visited < pairs; ++visited)
+    {
+        const int pair = g_rotation_index++ % pairs;
+        const char* const key = console_arg(words, pair * 2);
+        const char* const value = console_arg(words, pair * 2 + 1);
+
+        if (str_equals_nocase(key, "map"))
+        {
+            start_map(value, false);
+            return;
+        }
+
+        if (str_equals_nocase(key, "gametype"))
+        {
+            char line[128];
+            snprintf(line, sizeof(line), "set g_gametype %s\n", value);
+            add_text(line);
+        }
+    }
+
+    console_error("map_rotate", "the rotation has no map entry");
+}
+
+static int bot_limit(int team)
+{
+    return ((bot_limit_get_t)(g_base + iw6_addr::server::BotSettings_GetTeamLimit))(team);
+}
+
+static void spawn_bot(const console_args_t& args)
+{
+    if (!need_host("spawnBot"))
+        return;
+
+    int wanted = args.argc >= 2 ? atoi(console_arg(args, 1)) : 1;
+
+    if (wanted < 1)
+        wanted = 1;
+
+    int limits[BOT_TEAMS] = { bot_limit(0), bot_limit(1) };
+    int added = 0;
+
+    for (int i = 0; i < wanted && limits[0] + limits[1] < BOTS_MAX; ++i)
+    {
+        const int team = limits[0] <= limits[1] ? 0 : 1;
+
+        if (limits[team] >= BOT_TEAM_MAX)
+            break;
+
+        ++limits[team];
+        ++added;
+    }
+
+    for (int team = 0; team < BOT_TEAMS; ++team)
+        ((bot_limit_set_t)(g_base + iw6_addr::server::BotSettings_SetTeamLimit))(team, limits[team]);
+
+    console_reply("spawnBot", "added %d of %d bot(s), the game now fills %d friendly and %d enemy bot(s)", added, wanted, limits[0], limits[1]);
+}
+
+static void remove_bot(const console_args_t& args)
+{
+    if (!need_host("removeBot"))
+        return;
+
+    const char* const value = console_arg(args, 1);
+    const int wanted = !value[0] ? 1 : str_equals_nocase(value, "all") ? BOTS_MAX : atoi(value);
+
+    if (wanted < 1)
+    {
+        console_reply("removeBot", "usage: removeBot [count|all]");
+        return;
+    }
+
+    int limits[BOT_TEAMS] = { bot_limit(0), bot_limit(1) };
+
+    for (int i = 0; i < wanted && limits[0] + limits[1] > 0; ++i)
+        --limits[limits[0] >= limits[1] ? 0 : 1];
+
+    for (int team = 0; team < BOT_TEAMS; ++team)
+        ((bot_limit_set_t)(g_base + iw6_addr::server::BotSettings_SetTeamLimit))(team, limits[team]);
+
+    int removed = 0;
+
+    for (int slot = client_count() - 1; slot >= 0 && removed < wanted; --slot)
+    {
+        const uintptr_t client = client_at(slot);
+
+        if (!client_active(client) || !*(const int*)(client + CLIENT_BOT))
+            continue;
+
+        kick_slot(slot, DEFAULT_KICK_REASON);
+        ++removed;
+    }
+
+    console_reply("removeBot", "removed %d bot(s), the game now fills %d friendly and %d enemy bot(s)", removed, limits[0], limits[1]);
+}
+
+struct server_command_t
+{
+    const char* name;
+    console_handler_t handler;
+};
+
+static const server_command_t COMMANDS[] = {
+    { "status", status },
+    { "clientkick", clientkick },
+    { "kick", kick },
+    { "say", say },
+    { "say_team", say_team },
+    { "tell", tell },
+    { "map", map },
+    { "devmap", map },
+    { "map_restart", map_restart },
+    { "fast_restart", map_restart },
+    { "map_rotate", map_rotate },
+    { "spawnBot", spawn_bot },
+    { "removeBot", remove_bot },
+};
+
+static void queue_command(const console_args_t& args)
+{
+    const int next = (g_head + 1) % QUEUE_SLOTS;
+
+    if (next == g_tail || !console_join(args, 0, g_queue[g_head], SERVER_LINE))
+    {
+        console_error(console_arg(args, 0), "too many server commands waiting");
+        return;
+    }
+
+    __sync_synchronize();
+    g_head = next;
+}
+
+static void run(const char* line)
+{
+    console_args_t args;
+
+    if (!console_tokenize(line, &args) || args.argc < 1)
+        return;
+
+    for (const server_command_t& command : COMMANDS)
+    {
+        if (str_equals_nocase(command.name, console_arg(args, 0)))
+        {
+            command.handler(args);
+            return;
+        }
+    }
+}
+
+static bool cheats_on()
+{
+    return g_cheats && *(const uint8_t*)(g_cheats + IW6_DVAR_CURRENT);
+}
+
+static void reset_cheat_dvar(const char* name, void*)
+{
+    const uintptr_t dvar = iw6_dvar_find(name);
+
+    if (dvar && (*(const uint32_t*)(dvar + IW6_DVAR_FLAGS) & DVAR_FLAG_CHEAT))
+        ((reset_t)(g_base + iw6_addr::console::Dvar_Reset))(dvar, SOURCE_INTERNAL);
+}
+
+static uintptr_t g_online = 0;
+
+static char Dvar_SetVariant_d(uintptr_t dvar, uint64_t value, int source, double high)
+{
+    if (dvar && dvar == g_online)
+        printf("[server] onlinegame set to %d (source %d) from +0x%llX\n", (int)(uint8_t)value, source,
+               (unsigned long long)((uintptr_t)__builtin_return_address(0) - g_base));
+
+    if (dvar && dvar == g_cheats && cheats_on() && !(uint8_t)value)
+    {
+        const char result = ((set_variant_t)Dvar_SetVariant_s)(dvar, value, source, high);
+        iw6_dvar_each(reset_cheat_dvar, nullptr);
+        return result;
+    }
+
+    return ((set_variant_t)Dvar_SetVariant_s)(dvar, value, source, high);
+}
+
+bool iw6_cheat_refused(const char* line)
+{
+    console_args_t args;
+
+    if (!line || !console_tokenize(line, &args) || args.argc < 2)
+        return false;
+
+    const char* name = console_arg(args, 0);
+
+    if (str_equals_nocase(name, "set") || str_equals_nocase(name, "seta") || str_equals_nocase(name, "sets") || str_equals_nocase(name, "toggle") || str_equals_nocase(name, "togglep"))
+        name = console_arg(args, 1);
+
+    const uintptr_t dvar = iw6_dvar_find(name);
+
+    if (!dvar)
+        return false;
+
+    const uint32_t flags = *(const uint32_t*)(dvar + IW6_DVAR_FLAGS);
+    const char* const real = *(const char* const*)(dvar + IW6_DVAR_NAME);
+    const char* reason = nullptr;
+
+    if (flags & DVAR_FLAG_WRITE)
+        reason = "is write protected";
+    else if (flags & DVAR_FLAG_READ)
+        reason = "is read only";
+    else if ((flags & DVAR_FLAG_REPLICATED) && iw6_dvar_on("cl_ingame", false) && !hosting())
+        reason = "can only be changed by the server";
+    else if ((flags & DVAR_FLAG_CHEAT) && g_cheats && !cheats_on())
+        reason = "is cheat protected";
+
+    if (!reason)
+        return false;
+
+    console_error("dvar", "%s %s", real, reason);
+    return true;
+}
+
+bool iw6_server_ready()
+{
+    return g_ready;
+}
+
+static void register_dvars()
+{
+    const register_string_t reg = (register_string_t)(g_base + iw6_addr::console::Dvar_RegisterString);
+    static const char* const DVARS[][2] = {
+        { "sv_sayName", DEFAULT_SAY_NAME },
+        { "sv_mapRotation", "" },
+        { "sv_mapRotationCurrent", "" },
+        { "sv_randomMapRotation", "0" },
+    };
+
+    for (const auto& dvar : DVARS)
+        if (!iw6_dvar_find(dvar[0]))
+            reg(dvar[0], dvar[1], 0);
+
+    g_online = iw6_dvar_find("onlinegame");
+    g_cheats = iw6_dvar_find(CHEATS_DVAR);
+
+    if (!g_cheats)
+        g_cheats = ((register_bool_t)(g_base + iw6_addr::console::Dvar_RegisterBool))(CHEATS_DVAR, false, DVAR_FLAG_REPLICATED);
+
+    __sync_synchronize();
+    g_ready = true;
+}
+
+static int g_cheats_seen = -1;
+
+static void save_cheats()
+{
+    if (!g_cheats || !iw6_console_ready())
+        return;
+
+    const int now = cheats_on() ? 1 : 0;
+
+    if (now == g_cheats_seen)
+        return;
+
+    const bool first = g_cheats_seen < 0;
+    g_cheats_seen = now;
+
+    if (first)
+        return;
+
+    char path[256];
+    char line[32];
+    snprintf(line, sizeof(line), "%s %d", CHEATS_DVAR, now);
+
+    if (iw6_user_config(path, sizeof(path)) && console_config_set_in(path, CHEATS_DVAR, line))
+        printf("[server] %s is %d, saved to config.cfg\n", CHEATS_DVAR, now);
+}
+
+void iw6_server_frame()
+{
+    if (!iw6_console_ready())
+        return;
+
+    if (!g_registered)
+    {
+        g_registered = true;
+        register_dvars();
+    }
+
+    save_cheats();
+
+    if (g_pending_map[0])
+    {
+        char map[64];
+        str_copy(map, sizeof(map), g_pending_map);
+        g_pending_map[0] = 0;
+
+        volatile uint8_t* const remote_map = (volatile uint8_t*)(g_base + iw6_addr::client::cls_remoteMap);
+
+        if (!hosting() && *(const volatile int32_t*)(g_base + iw6_addr::client::connectionStatus) == 0 && *remote_map)
+        {
+            *remote_map = 0;
+            printf("[map] the last match was on another host, its map is unloaded first like the game's connect command does\n");
+        }
+
+        ((start_map_t)(g_base + iw6_addr::server::SV_StartMapForParty))(0, map, false, false);
+    }
+
+    while (g_tail != g_head)
+    {
+        char line[SERVER_LINE];
+        str_copy(line, sizeof(line), g_queue[g_tail]);
+        __sync_synchronize();
+        g_tail = (g_tail + 1) % QUEUE_SLOTS;
+        run(line);
+    }
+}
+
+bool iw6_server_install()
+{
+    g_base = (uintptr_t)get_base_address();
+    bool all = true;
+
+    for (const server_command_t& command : COMMANDS)
+        all = console_command(command.name, queue_command) && all;
+
+    if (!HOOK(Dvar_SetVariant, g_base + iw6_addr::console::Dvar_SetVariant))
+        printf("[server] the dvar setter could not be hooked, sv_cheats does not protect cheat dvars\n");
+
+    if (!HOOK(ClientCommand, g_base + iw6_addr::server::ClientCommand))
+        printf("[server] ClientCommand could not be hooked, chat from players in your match is not shown\n");
+
+    printf("[server] %d host commands %s\n", (int)(sizeof(COMMANDS) / sizeof(COMMANDS[0])), all ? "registered" : "registered with failures");
+
+    return all;
+}

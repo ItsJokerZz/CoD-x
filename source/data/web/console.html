@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoD-x Console</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<div id="frame">
+  <header id="bar">
+    <span id="title">CoD-x</span>
+    <nav id="tabs">
+      <button type="button" id="tab-console" class="on">Console</button>
+      <button type="button" id="tab-logs">Logs<i id="unread" hidden></i></button>
+    </nav>
+    <span id="state">connecting</span>
+  </header>
+  <div id="top">
+  <form id="entry" autocomplete="off">
+    <span id="prompt">CoD-x: v1.00&gt;</span>
+    <input id="line" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="255" autofocus>
+  </form>
+  <div id="suggest" hidden></div>
+  </div>
+  <section id="window">
+    <main id="output" class="pane" aria-live="polite"></main>
+    <div id="build">Build 1.00 orbis</div>
+  </section>
+  <section id="logs" class="pane" hidden>
+    <div id="logbar">
+      <input id="filter" type="text" placeholder="filter the log" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <div id="logout"></div>
+  </section>
+</div>
+<script src="console.js"></script>
+</body>
+</html>

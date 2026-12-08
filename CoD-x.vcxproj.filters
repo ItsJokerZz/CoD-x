@@ -1,0 +1,1113 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="source\headers\SHARED\gsc\Common">
+      <UniqueIdentifier>{b46ea35f-6b21-44e1-a94a-90984b972193}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Reader">
+      <UniqueIdentifier>{f4777946-59b3-42ec-b44a-6fc19d56c11c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\gsc">
+      <UniqueIdentifier>{2715a3a9-653e-447e-9ab2-739a650ac973}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\gsc">
+      <UniqueIdentifier>{d7188745-0837-41db-8e74-05e5b2ded72f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\gsc">
+      <UniqueIdentifier>{c92b58ab-c656-4dfa-83d9-43a78a59abf2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Writer">
+      <UniqueIdentifier>{7dec82ff-8d6f-43e4-9c24-43041195fff5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Syntax\Parser">
+      <UniqueIdentifier>{f1d7f918-174c-438f-88b8-02f232de63b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Syntax">
+      <UniqueIdentifier>{1990f74f-30ce-4fab-8f99-38f3fb1150b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Opcodes">
+      <UniqueIdentifier>{32ba67ae-5caa-482b-b1a0-b2e7fab6f6d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Names">
+      <UniqueIdentifier>{c7d25004-f86f-435f-9bbd-78d82277af24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Formats">
+      <UniqueIdentifier>{f52566d2-c25f-4b94-94e2-cd03c0404ee8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc\Emitter">
+      <UniqueIdentifier>{95caa9e7-2d79-434e-914e-4a8b43f661b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\gsc">
+      <UniqueIdentifier>{6965502e-a952-49f2-9999-1a140fef7515}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\shader">
+      <UniqueIdentifier>{7d735c46-da9f-46d6-b913-90dacaa504ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\shader">
+      <UniqueIdentifier>{c9c0f2b4-7d8b-4b74-92f6-92f0bb8ddaa4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source">
+      <UniqueIdentifier>{c2b958f1-1f92-40a6-9f91-dd4091e0480c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES">
+      <UniqueIdentifier>{541d30c9-4e8b-41e9-b203-9c8018c285f5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers">
+      <UniqueIdentifier>{e1a99af0-6570-4d78-aa2b-8bfb759336df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES">
+      <UniqueIdentifier>{c6c813d0-3bb9-4e84-819c-1ebc1d7c2d64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6">
+      <UniqueIdentifier>{dfa7bfcc-34e1-4fc9-b2dd-8614308e2ac6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED">
+      <UniqueIdentifier>{8e2a41b3-8038-4c5d-9535-59f84924c243}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6">
+      <UniqueIdentifier>{9f783df8-a509-48ab-99d0-8f65eacb977b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\stats">
+      <UniqueIdentifier>{5aa8a731-6e38-4b31-922f-35581bbdfa17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\stats">
+      <UniqueIdentifier>{59ca87fc-391f-42a4-8809-a7153650c60e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\net">
+      <UniqueIdentifier>{17c95b35-6ae8-4166-9d58-bd6bee362e6d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\net">
+      <UniqueIdentifier>{eb094815-7b2f-4590-8507-8bb6d6e05e67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\online">
+      <UniqueIdentifier>{c3954ae2-180b-4cee-a551-a7a7b32e832b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\online">
+      <UniqueIdentifier>{ecfc5897-9f78-4634-8b5b-0742f614a10a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\core">
+      <UniqueIdentifier>{0e12240e-d8e4-4b1a-807c-c5b3ba7c2654}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\console">
+      <UniqueIdentifier>{0872baac-bfcb-4052-a83a-927da5eb2764}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\ui">
+      <UniqueIdentifier>{1e767173-e8f4-49ca-9fe0-536b5d18cfe9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\core">
+      <UniqueIdentifier>{ca4f0496-e1b9-4aa9-b295-770cafda57fe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\input">
+      <UniqueIdentifier>{f6deb4f5-c098-4fb3-b7c6-9daa99831ee4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\input">
+      <UniqueIdentifier>{af7104b0-4ea5-43bc-881b-e8f8a2d2b7e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\console">
+      <UniqueIdentifier>{f9c86229-e94b-492c-8438-06f8f363a10c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\ui">
+      <UniqueIdentifier>{e1236e39-eafe-4e67-b3e8-d9e64cb29de9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED">
+      <UniqueIdentifier>{363385d3-f372-49d3-b72b-7c0ef66f481e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\7zip">
+      <UniqueIdentifier>{9f00b8f5-a506-44c9-b7b9-5da43c88ee72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\libjbc">
+      <UniqueIdentifier>{5b8e2c41-7d3a-4f19-9c6e-2a1d4b7e8f30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\minhook">
+      <UniqueIdentifier>{360dc94a-a4e8-4be9-aac9-93c558d887a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party">
+      <UniqueIdentifier>{7d9acc44-a065-45f8-b9f1-44ac2c1e5199}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\game">
+      <UniqueIdentifier>{87920fd5-55fc-4e38-914a-c484408a27a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\memory">
+      <UniqueIdentifier>{eec1e31d-2dd6-4386-9262-88821d0ba32c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\core">
+      <UniqueIdentifier>{9d0ace3f-3965-436c-960c-ec046f1aadcd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\storage">
+      <UniqueIdentifier>{ef7e1d99-ffa2-45a4-a161-1b910d12dcfd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\image">
+      <UniqueIdentifier>{b69b6723-7039-4dd0-8862-4a9e235a68ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\codec">
+      <UniqueIdentifier>{6c0dec01-7a1e-4f3b-9c55-0d2a1b3c4e51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\codec">
+      <UniqueIdentifier>{6c0dec02-7a1e-4f3b-9c55-0d2a1b3c4e52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\game">
+      <UniqueIdentifier>{c5ea82b4-2276-446e-8710-0aa903acd0b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\memory">
+      <UniqueIdentifier>{56d5d42e-69f4-4764-be3e-c3869bc5ef0e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\core">
+      <UniqueIdentifier>{8e25bfb7-3cd3-4e4b-a9d8-9f415fdfda4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\storage">
+      <UniqueIdentifier>{c356b655-5143-4ee9-b908-649ece442a4e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\image">
+      <UniqueIdentifier>{4c4e19bb-9d8f-41fc-bec0-51d2b51e2dc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\net">
+      <UniqueIdentifier>{08f2cbb9-dc4c-4b80-a733-5a3328974d31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\net">
+      <UniqueIdentifier>{9766f513-b358-4501-a531-009201807976}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\crypto">
+      <UniqueIdentifier>{180d5207-1a37-4ec8-810a-6f5f9e53b18f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\crypto">
+      <UniqueIdentifier>{e410bd7f-f3f7-423a-83ad-aa3ce7128f32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\console">
+      <UniqueIdentifier>{74a5484a-2ebb-47a5-a522-8f7e7ba73ce6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\console">
+      <UniqueIdentifier>{ad768b78-d2f2-483a-92e8-2fcb537d87a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\crash">
+      <UniqueIdentifier>{50767579-cc31-4239-be7d-12e037799dbd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\crash">
+      <UniqueIdentifier>{ba77871f-c85c-484d-b741-473906fc6a40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\overlay">
+      <UniqueIdentifier>{577e5ef5-504c-4812-9c48-970ce5298d43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\overlay">
+      <UniqueIdentifier>{c0115ca5-d4d3-439e-915b-9575737bc1cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\input">
+      <UniqueIdentifier>{3b9e2f64-7a15-4c8d-9e31-5d0a6c4f8b27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\input">
+      <UniqueIdentifier>{8d4a1c73-2e69-4b05-a7f8-1c3e9b6d5042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools">
+      <UniqueIdentifier>{c52e91d7-3a48-4f06-8b1d-6e20f7a493b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\IW6\lua">
+      <UniqueIdentifier>{7ac5c943-56be-4a9f-8b70-01f52e0d084f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\IW6\lua\menus">
+      <UniqueIdentifier>{c3e2a637-9f8d-48e0-b88e-5b9a42b2ebf7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\web">
+      <UniqueIdentifier>{ED3F799A-A089-4EA5-BB8E-469988F3E9E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data">
+      <UniqueIdentifier>{02582ee7-0ee8-43ec-acd4-fe401cb6b3e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\IW6\localize">
+      <UniqueIdentifier>{5d1e7a42-8c3b-4f9e-a6d2-91b0c7e4f318}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\IW6">
+      <UniqueIdentifier>{bfb2f195-abc4-4db9-8b78-d6d5fd9b530c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="source\TITLES\IW6\gsc\loader.cpp">
+      <Filter>source\TITLES\IW6\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\gsc\mods.cpp">
+      <Filter>source\TITLES\IW6\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\gsc\names_ps4.cpp">
+      <Filter>source\TITLES\IW6\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\gsc\gsc.cpp">
+      <Filter>source\TITLES\IW6\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\gsc\titles.cpp">
+      <Filter>source\SHARED\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\gsc\compile.cpp">
+      <Filter>source\SHARED\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\roots.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\json.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\https.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\lua.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\Container.h">
+      <Filter>source\headers\SHARED\gsc\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Zlib.h">
+      <Filter>source\headers\SHARED\gsc\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Strings.h">
+      <Filter>source\headers\SHARED\gsc\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Files.h">
+      <Filter>source\headers\SHARED\gsc\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Common\Detection.h">
+      <Filter>source\headers\SHARED\gsc\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Reader\Reader.h">
+      <Filter>source\headers\SHARED\gsc\Reader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Reader\IW.h">
+      <Filter>source\headers\SHARED\gsc\Reader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp">
+      <Filter>source\headers\TITLES\IW6\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\mods.hpp">
+      <Filter>source\headers\TITLES\IW6\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\Console.h">
+      <Filter>source\headers\TITLES\IW6\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Writer\Writer.h">
+      <Filter>source\headers\SHARED\gsc\Writer</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Writer\IW.h">
+      <Filter>source\headers\SHARED\gsc\Writer</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Statements.h">
+      <Filter>source\headers\SHARED\gsc\Syntax\Parser</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Items.h">
+      <Filter>source\headers\SHARED\gsc\Syntax\Parser</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Expressions.h">
+      <Filter>source\headers\SHARED\gsc\Syntax\Parser</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser\Core.h">
+      <Filter>source\headers\SHARED\gsc\Syntax\Parser</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Preprocessor.h">
+      <Filter>source\headers\SHARED\gsc\Syntax</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Parser.h">
+      <Filter>source\headers\SHARED\gsc\Syntax</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Lexer.h">
+      <Filter>source\headers\SHARED\gsc\Syntax</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Syntax\Ast.h">
+      <Filter>source\headers\SHARED\gsc\Syntax</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Opcodes\Opcodes.h">
+      <Filter>source\headers\SHARED\gsc\Opcodes</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Opcodes\Op.h">
+      <Filter>source\headers\SHARED\gsc\Opcodes</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Names\Rows.h">
+      <Filter>source\headers\SHARED\gsc\Names</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Names\Names.h">
+      <Filter>source\headers\SHARED\gsc\Names</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\Vm.h">
+      <Filter>source\headers\SHARED\gsc\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\T7.h">
+      <Filter>source\headers\SHARED\gsc\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\IW.h">
+      <Filter>source\headers\SHARED\gsc\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Formats\Code.h">
+      <Filter>source\headers\SHARED\gsc\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Statements.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Locals.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwStatements.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwScopes.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwProcess.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwFirst.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwExpressions.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\IwCalls.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Items.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Expressions.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Emitter.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Core.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Classes.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Emitter\Calls.h">
+      <Filter>source\headers\SHARED\gsc\Emitter</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\compiler.hpp">
+      <Filter>source\headers\SHARED\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\compile.hpp">
+      <Filter>source\headers\SHARED\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\Titles.h">
+      <Filter>source\headers\SHARED\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\roots.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\json.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\https.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\lua.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <None Include="source\data\IW6\lua\menus\kbm.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\browser_rows.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\browser_menu.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\stats_menu.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\pc_options.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\localize\menus.ini">
+      <Filter>source\data\IW6\localize</Filter>
+    </None>
+    <None Include="source\data\IW6\localize\keyboard.ini">
+      <Filter>source\data\IW6\localize</Filter>
+    </None>
+    <None Include="source\data\IW6\localize\browser.ini">
+      <Filter>source\data\IW6\localize</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\buttons.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\hooks.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <ClCompile Include="source\TITLES\IW6\core\users.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\core\name.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\core\errors.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\core\users.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\core\name.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\core\errors.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\stats\storage.cpp">
+      <Filter>source\TITLES\IW6\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\stats\playerdata.cpp">
+      <Filter>source\TITLES\IW6\stats</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\stats\storage.hpp">
+      <Filter>source\headers\TITLES\IW6\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\stats\playerdata.hpp">
+      <Filter>source\headers\TITLES\IW6\stats</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\stats\content.cpp">
+      <Filter>source\TITLES\IW6\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\stats\unlock.cpp">
+      <Filter>source\TITLES\IW6\stats</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\stats\content.hpp">
+      <Filter>source\headers\TITLES\IW6\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\stats\unlock.hpp">
+      <Filter>source\headers\TITLES\IW6\stats</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\net\protocol.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\net\ncs.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\net\netfields.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\net\protocol.hpp">
+      <Filter>source\headers\TITLES\IW6\net</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\net\join.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\net\wire.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\net\host.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\net\serve.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\net\join.hpp">
+      <Filter>source\headers\TITLES\IW6\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\net\wire.hpp">
+      <Filter>source\headers\TITLES\IW6\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\net\host.hpp">
+      <Filter>source\headers\TITLES\IW6\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\net\serve.hpp">
+      <Filter>source\headers\TITLES\IW6\net</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\online\party.cpp">
+      <Filter>source\TITLES\IW6\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\online\psn.cpp">
+      <Filter>source\TITLES\IW6\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\online\demonware.cpp">
+      <Filter>source\TITLES\IW6\online</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\online\party.hpp">
+      <Filter>source\headers\TITLES\IW6\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\online\psn.hpp">
+      <Filter>source\headers\TITLES\IW6\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\online\demonware.hpp">
+      <Filter>source\headers\TITLES\IW6\online</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\core\title.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\core\frame.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\core\addresses.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\core\title.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\core\frame.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\input\kbm.cpp">
+      <Filter>source\TITLES\IW6\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\input\keys.cpp">
+      <Filter>source\TITLES\IW6\input</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\input\kbm.hpp">
+      <Filter>source\headers\TITLES\IW6\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\input\keys.hpp">
+      <Filter>source\headers\TITLES\IW6\input</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\console\binds.cpp">
+      <Filter>source\TITLES\IW6\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\console.cpp">
+      <Filter>source\TITLES\IW6\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\dvars.cpp">
+      <Filter>source\TITLES\IW6\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\server.cpp">
+      <Filter>source\TITLES\IW6\console</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\console\binds.hpp">
+      <Filter>source\headers\TITLES\IW6\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\console.hpp">
+      <Filter>source\headers\TITLES\IW6\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\dvars.hpp">
+      <Filter>source\headers\TITLES\IW6\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\server.hpp">
+      <Filter>source\headers\TITLES\IW6\console</Filter>
+    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\ui\draw.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\overlay.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\population.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\chat.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\fps.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\graphics.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\browser.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\colors.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\localize.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\draw.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\overlay.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\population.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\chat.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\fps.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\graphics.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\browser.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\colors.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\localize.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\includes.hpp">
+      <Filter>source\headers\TITLES\IW6</Filter>
+    </ClInclude>
+    <ClCompile Include="source\main.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\args.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\storage\block.cpp">
+      <Filter>source\SHARED\storage</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\storage\cfg.cpp">
+      <Filter>source\SHARED\storage</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\code.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\config.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\connect.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\np.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\title.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\titles.cpp">
+      <Filter>source\TITLES</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\password.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\fragments.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\overlay\commands.cpp">
+      <Filter>source\SHARED\overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\input\pad.cpp">
+      <Filter>source\SHARED\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\input\keyboard.cpp">
+      <Filter>source\SHARED\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\input\mouse.cpp">
+      <Filter>source\SHARED\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\console.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\webconsole.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\system.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\edit.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crash\crash.cpp">
+      <Filter>source\SHARED\crash</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\storage\data.cpp">
+      <Filter>source\SHARED\storage</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\storage\sandbox.cpp">
+      <Filter>source\SHARED\storage</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\heap.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\der.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\storage\file.cpp">
+      <Filter>source\SHARED\storage</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\game.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\hook.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\identity.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\scan.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\info.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\overlay\lines.cpp">
+      <Filter>source\SHARED\overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\core\log.cpp">
+      <Filter>source\SHARED\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\lua.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\lua_files.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\lua_parts.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\localize.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\memory.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crash\modules.cpp">
+      <Filter>source\SHARED\crash</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\net.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\addresses.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\p521.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\packet.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\overlay\overlay.cpp">
+      <Filter>source\SHARED\overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\patch.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\random.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crash\report.cpp">
+      <Filter>source\SHARED\crash</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crash\threads.cpp">
+      <Filter>source\SHARED\crash</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\serverlist.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\web.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\geoip.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\sha1.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\sha512.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\seal.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\core\text.cpp">
+      <Filter>source\SHARED\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\core\utilities.cpp">
+      <Filter>source\SHARED\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\libjbc\libjbc.c">
+      <Filter>source\third_party\libjbc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\minhook\hde64.c">
+      <Filter>source\third_party\minhook</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\7zip\C\LzmaDec.c">
+      <Filter>source\third_party\7zip</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\core\embed.cpp">
+      <Filter>source\SHARED\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\core\clock.cpp">
+      <Filter>source\SHARED\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\image\png.cpp">
+      <Filter>source\SHARED\image</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\image\draw.cpp">
+      <Filter>source\SHARED\image</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\image\bc.cpp">
+      <Filter>source\SHARED\image</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\codec\deflate.cpp">
+      <Filter>source\SHARED\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\codec\flac.cpp">
+      <Filter>source\SHARED\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\dxbc.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\dxbc_text.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\gcn.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\gnm_program.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\translate.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\translate_emit.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\shader\translate_ops.cpp">
+      <Filter>source\SHARED\shader</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\codec\flacvoice.cpp">
+      <Filter>source\SHARED\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\pool.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\memory\arena.cpp">
+      <Filter>source\SHARED\memory</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="source\headers\includes.hpp">
+      <Filter>source\headers</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\addresses.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\args.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\storage\block.hpp">
+      <Filter>source\headers\SHARED\storage</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\storage\cfg.hpp">
+      <Filter>source\headers\SHARED\storage</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\code.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\config.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\connect.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\np.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\title.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\titles.hpp">
+      <Filter>source\headers\TITLES</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\password.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\fragments.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\overlay\commands.hpp">
+      <Filter>source\headers\SHARED\overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\input\pad.hpp">
+      <Filter>source\headers\SHARED\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\input\keyboard.hpp">
+      <Filter>source\headers\SHARED\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\input\mouse.hpp">
+      <Filter>source\headers\SHARED\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\console.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\webconsole.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\system.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\edit.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crash\crash.hpp">
+      <Filter>source\headers\SHARED\crash</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\storage\data.hpp">
+      <Filter>source\headers\SHARED\storage</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\storage\sandbox.hpp">
+      <Filter>source\headers\SHARED\storage</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\heap.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\der.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\storage\file.hpp">
+      <Filter>source\headers\SHARED\storage</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\game.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\hook.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\identity.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\scan.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\info.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\overlay\lines.hpp">
+      <Filter>source\headers\SHARED\overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\lua.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\lua_files.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\lua_parts.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\localize.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\memory.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crash\modules.hpp">
+      <Filter>source\headers\SHARED\crash</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\net.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\addresses.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\p521.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\packet.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\overlay\overlay.hpp">
+      <Filter>source\headers\SHARED\overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\patch.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\sdk_defs.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\random.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crash\report.hpp">
+      <Filter>source\headers\SHARED\crash</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\serverlist.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\web.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\geoip.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\sha1.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\sha512.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\seal.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\text.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\embed.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\clock.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\utilities.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\bytes.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\libjbc\libjbc.h">
+      <Filter>source\third_party\libjbc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\minhook\hde64.h">
+      <Filter>source\third_party\minhook</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\7zip\C\LzmaDec.h">
+      <Filter>source\third_party\7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\7zip\C\7zTypes.h">
+      <Filter>source\third_party\7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\7zip\C\Precomp.h">
+      <Filter>source\third_party\7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\7zip\C\Compiler.h">
+      <Filter>source\third_party\7zip</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\minhook\table64.h">
+      <Filter>source\third_party\minhook</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\image\png.hpp">
+      <Filter>source\headers\SHARED\image</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\image\draw.hpp">
+      <Filter>source\headers\SHARED\image</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\image\bc.hpp">
+      <Filter>source\headers\SHARED\image</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\codec\deflate.hpp">
+      <Filter>source\headers\SHARED\codec</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\codec\flac.hpp">
+      <Filter>source\headers\SHARED\codec</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\shader\dxbc.hpp">
+      <Filter>source\headers\SHARED\shader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\shader\gcn.hpp">
+      <Filter>source\headers\SHARED\shader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\shader\gnm_program.hpp">
+      <Filter>source\headers\SHARED\shader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\shader\translate.hpp">
+      <Filter>source\headers\SHARED\shader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\shader\translate_context.hpp">
+      <Filter>source\headers\SHARED\shader</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\codec\flacvoice.hpp">
+      <Filter>source\headers\SHARED\codec</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\pool.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\memory\arena.hpp">
+      <Filter>source\headers\SHARED\memory</Filter>
+    </ClInclude>
+    <None Include="tools\deploy.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="source\data\web\console.html">
+      <Filter>source\data\web</Filter>
+    </None>
+    <None Include="source\data\web\console.css">
+      <Filter>source\data\web</Filter>
+    </None>
+    <None Include="source\data\web\console.js">
+      <Filter>source\data\web</Filter>
+    </None>
+  </ItemGroup>
+</Project>
