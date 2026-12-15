@@ -4,8 +4,6 @@ Everything CoD-x keeps is in `/data/CoD-x/`. The game and the menus write these 
 
 - [Folder layout](#folder-layout)
 - [Config files](#config-files)
-- [Console commands](#console-commands)
-- [Web console](#web-console)
 
 ## Folder layout
 
@@ -17,11 +15,16 @@ CoD-x/
 └── <game>/
     ├── log.txt              this session's log
     ├── log_previous.txt     the session before
+    ├── servers.txt          the last server list from the master
     ├── storage/<user>/
-    │   └── config/
-    │       ├── config.cfg   general settings, sv_cheats, name and console
-    │       ├── graphics.cfg video settings and the FPS counter
-    │       └── binds.cfg    keyboard and controller binds
+    │   ├── config/
+    │   │   ├── config.cfg   general settings, sv_cheats, name and console
+    │   │   ├── graphics.cfg video settings and the FPS counter
+    │   │   └── binds.cfg    keyboard and controller binds
+    │   ├── stats/           stats and unlocks
+    │   ├── modified/earned  sealed earned stats, kept while the STATS menu has changed them
+    │   ├── favorites.txt    favorite servers
+    │   └── recent.txt       recently joined servers
     └── mods/                see mods.md
 ```
 
@@ -38,16 +41,4 @@ The `.cfg` files are plain console commands, one per line, run when the game sta
 | `graphics.cfg` | **Options > Graphics** and the FPS counter |
 | `binds.cfg` | **Options > Controls**. Starts with `unbindall`, then one `bind` per key |
 
-## Console commands
-
-Open the console with L1 + R1 + touchpad, or `~` on a USB keyboard. Every command of the game's PC client works, plus these. Commands only one game has are in its document.
-
-| Command | What it does |
-| --- | --- |
-| `player [1-2]` | Shows or picks which local player the console types for |
-| `dumpfile <path>` | Copies a file the game can read to `/data/CoD-x/dump` |
-| `overlay [0/1]`, `overlaylog [0/1]` | Shows or hides the console prompt and the log panel |
-
-## Web console
-
-Open `http://<console address>:8080` in a browser on the same network. If 8080 is taken, the next free port is used.
+Console commands and the web console are in [client.md](client.md).

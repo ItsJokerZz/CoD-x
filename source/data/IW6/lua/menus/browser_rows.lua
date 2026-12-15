@@ -4,19 +4,18 @@ local sl_detail_left = 850
 local sl_detail_right = 1240
 local sl_top = 150
 local sl_bottom = 640
-local sl_column = { 0, 30, 300, 445, 625, 730, 780 }
+local sl_column = { 0, 30, 315, 445, 625, 730, 780 }
 local sl_map_chars = 16
-local sl_host_chars = 30
 local sl_text_height = 14
 local sl_row_height = 26
 local sl_max_rows = 64
-local sl_accent = { r = 0.13, g = 0.36, b = 0.58 }
+local sl_accent = { r = 0.31, g = 0.42, b = 0.5 }
 
 local function sl_set_accent()
-	local columns = { 0, 30, 300, 445, 625, 730, 780 }
+	local columns = { 0, 30, 315, 445, 625, 730, 780 }
 	sl_map_chars = 16
 	if Engine.IsAliensMode() then
-		columns = { 0, 30, 300, 480, 625, 730, 780 }
+		columns = { 0, 30, 315, 480, 625, 730, 780 }
 		sl_map_chars = 20
 	end
 	for index = 1, #columns, 1 do
@@ -27,9 +26,9 @@ local function sl_set_accent()
 		sl_accent.g = 0.24
 		sl_accent.b = 0.14
 	else
-		sl_accent.r = 0.13
-		sl_accent.g = 0.36
-		sl_accent.b = 0.58
+		sl_accent.r = 0.31
+		sl_accent.g = 0.42
+		sl_accent.b = 0.5
 	end
 end
 local sl_bonus_image = "loadscreen_mp_bonusmaps"
@@ -210,6 +209,28 @@ local function clip_text( text, limit )
 	return text
 end
 
+local function fit_text( text, width, font, height )
+	if not text then
+		return ""
+	end
+	local _, _, full = GetTextDimensions( text, font, height )
+	if (full or 0) <= width then
+		return text
+	end
+	local low = 0
+	local high = string.len( text )
+	while low < high do
+		local middle = math.floor( (low + high + 1) / 2 )
+		local _, _, size = GetTextDimensions( clip_text( text, middle ), font, height )
+		if (size or 0) <= width then
+			low = middle
+		else
+			high = middle - 1
+		end
+	end
+	return clip_text( text, low )
+end
+
 local function players_text( row )
 	local text = row.clients .. " / " .. row.maxClients
 	if row.bots ~= "0" then
@@ -250,12 +271,125 @@ local function row_background( color, alpha )
 				red = sl_accent.r,
 				green = sl_accent.g,
 				blue = sl_accent.b,
-				alpha = 0.85
+				alpha = 0.35
 			}
 		},
 		handlers = {
 			button_over = MBh.AnimateToState( "over" ),
 			button_up = MBh.AnimateToState( "default" )
+		}
+	}
+end
+
+local function outline_edge( id, state, color, alpha )
+	state.material = RegisterMaterial( "white" )
+	state.red = color.r
+	state.green = color.g
+	state.blue = color.b
+	state.alpha = alpha
+	return {
+		type = "UIImage",
+		id = id,
+		states = {
+			default = state
+		}
+	}
+end
+
+local function outline_frame( id, inset, size, color, alpha )
+	return {
+		type = "UIElement",
+		id = id,
+		states = {
+			default = {
+				topAnchor = true,
+				bottomAnchor = true,
+				leftAnchor = true,
+				rightAnchor = true,
+				top = -inset,
+				bottom = inset,
+				left = 1 - inset,
+				right = inset - 1
+			}
+		},
+		children = {
+			outline_edge( id .. "_top", {
+				topAnchor = true,
+				bottomAnchor = false,
+				leftAnchor = true,
+				rightAnchor = true,
+				top = 0,
+				height = size,
+				left = 0,
+				right = 0
+			}, color, alpha ),
+			outline_edge( id .. "_bottom", {
+				topAnchor = false,
+				bottomAnchor = true,
+				leftAnchor = true,
+				rightAnchor = true,
+				bottom = 0,
+				height = size,
+				left = 0,
+				right = 0
+			}, color, alpha ),
+			outline_edge( id .. "_left", {
+				topAnchor = true,
+				bottomAnchor = true,
+				leftAnchor = true,
+				rightAnchor = false,
+				top = size,
+				bottom = -size,
+				left = 0,
+				width = size
+			}, color, alpha ),
+			outline_edge( id .. "_right", {
+				topAnchor = true,
+				bottomAnchor = true,
+				leftAnchor = false,
+				rightAnchor = true,
+				top = size,
+				bottom = -size,
+				right = 0,
+				width = size
+			}, color, alpha )
+		}
+	}
+end
+
+local function row_outline()
+	local top = math.max( sl_accent.r, sl_accent.g, sl_accent.b, 0.01 )
+	local light = {
+		r = sl_accent.r * 0.9 / top,
+		g = sl_accent.g * 0.9 / top,
+		b = sl_accent.b * 0.9 / top
+	}
+	return {
+		type = "UIElement",
+		id = "iw6_sl_outline",
+		states = {
+			default = {
+				topAnchor = true,
+				bottomAnchor = true,
+				leftAnchor = true,
+				rightAnchor = true,
+				top = 0,
+				bottom = 0,
+				left = 0,
+				right = 0,
+				alpha = 0
+			},
+			over = {
+				alpha = 1
+			}
+		},
+		handlers = {
+			button_over = MBh.AnimateToState( "over" ),
+			button_up = MBh.AnimateToState( "default", 150 )
+		},
+		children = {
+			outline_frame( "iw6_sl_outline_glow", 2, 2, light, 0.25 ),
+			outline_frame( "iw6_sl_outline_line", 0, 2, light, 1 )
 		}
 	}
 end
@@ -319,69 +453,126 @@ local function lock_icon( shown )
 	}
 end
 
-local sl_scroll_speed = 55
-local sl_scroll_pause = 1500
-local sl_scroll_room = 4000
+local sl_marquee = {
+	tick = 140,
+	pause = 10,
+	room = 4000
+}
 
-local function scroll_state( name, element, offset )
-	element:registerAnimationState( name, {
-		leftAnchor = true,
-		rightAnchor = false,
-		left = -offset,
-		right = sl_scroll_room - offset
-	} )
+function sl_marquee.tokens( text )
+	local tokens = {}
+	local color = ""
+	local length = string.len( text )
+	local position = 1
+	while position <= length do
+		local char = string.sub( text, position, position )
+		if char == "^" and position < length then
+			color = string.sub( text, position, position + 1 )
+			position = position + 2
+		else
+			tokens[#tokens + 1] = {
+				char = char,
+				color = color
+			}
+			position = position + 1
+		end
+	end
+	return tokens
+end
+
+function sl_marquee.build( tokens, first, count )
+	local parts = {}
+	local color = ""
+	for index = first, first + count - 1, 1 do
+		local token = tokens[index]
+		if token.color ~= color then
+			parts[#parts + 1] = token.color == "" and "^7" or token.color
+			color = token.color
+		end
+		parts[#parts + 1] = token.char
+	end
+	return table.concat( parts )
+end
+
+function sl_marquee.window( state, first )
+	local tokens = state.tokens
+	local low = 0
+	local high = #tokens - first + 1
+	while low < high do
+		local middle = math.floor( (low + high + 1) / 2 )
+		local _, _, size = GetTextDimensions( sl_marquee.build( tokens, first, middle ), state.font, state.height )
+		if (size or 0) <= state.width then
+			low = middle
+		else
+			high = middle - 1
+		end
+	end
+	return sl_marquee.build( tokens, first, low ), first + low - 1 >= #tokens
+end
+
+function sl_marquee.step( element, event )
+	local state = element.codx_marquee
+	if not state then
+		return
+	end
+	if state.hold > 0 then
+		state.hold = state.hold - 1
+		return
+	end
+	if state.ended then
+		state.first = 1
+		state.ended = false
+		state.hold = sl_marquee.pause
+	else
+		state.first = state.first + 1
+	end
+	local text, ended = sl_marquee.window( state, state.first )
+	element:setText( text )
+	if ended then
+		state.ended = true
+		state.hold = sl_marquee.pause
+	end
 end
 
 local function scroll_stop( element, text )
-	element.codx_scroll = nil
-	scroll_state( "codx_home", element, 0 )
-	element:animateToState( "codx_home", 0 )
+	element.codx_marquee = nil
+	if element.codx_marquee_timer then
+		element.codx_marquee_timer:close()
+		element.codx_marquee_timer = nil
+	end
 	element:setText( text or "" )
 end
 
 local function scroll_start( element, text, width, font, height )
-	scroll_stop( element, text )
+	scroll_stop( element, nil )
 	if type( GetTextDimensions ) ~= "function" or not text or text == "" then
+		element:setText( text or "" )
 		return
 	end
 	local _, _, text_width = GetTextDimensions( text, font, height )
-	local distance = math.floor( (text_width or 0) - width + 4 )
-	if distance <= 0 then
+	if (text_width or 0) <= width then
+		element:setText( text )
 		return
 	end
-	local parent = element:getParent()
-	if parent then
-		parent:setUseStencil( true )
-	end
-	scroll_state( "codx_wait", element, 0 )
-	scroll_state( "codx_reset", element, 0 )
-	scroll_state( "codx_end", element, distance )
-	scroll_state( "codx_hold", element, distance )
-	element.codx_scroll = math.max( 1, math.floor( distance * 1000 / sl_scroll_speed ) )
-	element:animateToState( "codx_wait", sl_scroll_pause )
+	local state = {
+		tokens = sl_marquee.tokens( text ),
+		width = width,
+		font = font,
+		height = height,
+		first = 1,
+		hold = sl_marquee.pause,
+		ended = false
+	}
+	element.codx_marquee = state
+	element:setText( ( sl_marquee.window( state, 1 ) ) )
+	element:registerEventHandler( "codx_marquee_tick", sl_marquee.step )
+	local timer = LUI.UITimer.new( sl_marquee.tick, "codx_marquee_tick" )
+	timer.id = "codx_marquee_timer"
+	element.codx_marquee_timer = timer
+	element:addElement( timer )
 end
 
 local function scroll_handlers( handlers )
-	handlers.transition_complete_codx_wait = function ( element, event )
-		if element.codx_scroll then
-			element:animateToState( "codx_end", element.codx_scroll )
-		end
-	end
-	handlers.transition_complete_codx_end = function ( element, event )
-		if element.codx_scroll then
-			element:animateToState( "codx_hold", sl_scroll_pause )
-		end
-	end
-	handlers.transition_complete_codx_hold = function ( element, event )
-		if element.codx_scroll then
-			element:animateToState( "codx_reset", 1 )
-		end
-	end
-	handlers.transition_complete_codx_reset = function ( element, event )
-		if element.codx_scroll then
-			element:animateToState( "codx_wait", sl_scroll_pause )
-		end
-	end
 	return handlers
 end
 
@@ -414,7 +605,7 @@ local function scroll_text( id, text, height, font, color )
 				topAnchor = false,
 				bottomAnchor = false,
 				left = 0,
-				right = sl_scroll_room,
+				right = sl_marquee.room,
 				top = -height / 2,
 				bottom = height / 2,
 				red = color.r,
@@ -428,8 +619,8 @@ end
 
 local function host_cell( row )
 	local font = CoD.TextSettings.NormalFont.Font
-	local width = sl_column[3] - sl_column[2] - 6
-	local short = clip_text( row.host, sl_host_chars )
+	local width = sl_column[3] - sl_column[2] - 36
+	local short = fit_text( row.host, width, font, sl_text_height )
 	local text = scroll_text( "iw6_sl_cell_1", short, sl_text_height, font, Colors.cac_label_text )
 	text.states.over = {
 		red = 1,
@@ -541,6 +732,7 @@ local function row_def( row, number, total )
 		},
 		children = {
 			row_background( Colors.white, shade ),
+			row_outline(),
 			lock_icon( row.locked ),
 			host_cell( row ),
 			column_text( "iw6_sl_cell_2", clip_text( map_display_name( row.map, row.longname ), sl_map_chars ), sl_column[3], sl_column[4] ),

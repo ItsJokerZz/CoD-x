@@ -22,8 +22,9 @@
 #include <libssl.h>
 #include <libhttp.h>
 
+#define CODX_VERSION "2.00"
+
 #include "third_party/minhook/hde64.h"
-#include "third_party/libjbc/libjbc.h"
 
 #include "SHARED/console/args.hpp"
 #include "SHARED/console/console.hpp"
@@ -102,5 +103,25 @@
 #include "SHARED/net/geoip.hpp"
 
 #include "SHARED/gsc/compile.hpp"
+
+#include "SHARED/game/engine.hpp"
+#include "SHARED/console/dvars.hpp"
+#include "SHARED/console/bridge.hpp"
+#include "SHARED/console/binds.hpp"
+#include "SHARED/console/server.hpp"
+#include "SHARED/input/keys.hpp"
+#include "SHARED/input/kbm.hpp"
+#include "SHARED/ui/draw.hpp"
+#include "SHARED/ui/overlay.hpp"
+#include "SHARED/ui/colors.hpp"
+#include "SHARED/ui/chat.hpp"
+#include "SHARED/ui/browser.hpp"
+#include "SHARED/ui/localize.hpp"
+#include "SHARED/gsc/mods.hpp"
+#include "SHARED/gsc/loader.hpp"
+#include "SHARED/console/commands/dvars.hpp"
+#include "SHARED/console/commands/mods.hpp"
+#include "SHARED/console/commands/server.hpp"
+#include "SHARED/console/commands/commands.hpp"
 
 #include "TITLES/titles.hpp"

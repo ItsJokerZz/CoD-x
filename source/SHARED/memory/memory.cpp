@@ -279,25 +279,6 @@ bool bytes_match(uintptr_t address, const void* expected, size_t size)
     return expected && size && readable(address, size) && !memcmp((const void*)address, expected, size);
 }
 
-size_t bytes_format(uintptr_t address, size_t size, char* out, size_t capacity)
-{
-    if (!out || !capacity)
-        return 0;
-
-    out[0] = 0;
-
-    if (!readable(address, size))
-        return str_copy(out, capacity, "unreadable");
-
-    const uint8_t* bytes = (const uint8_t*)address;
-    size_t length = 0;
-
-    for (size_t i = 0; i < size && length + 4 <= capacity; ++i)
-        length += (size_t)snprintf(out + length, capacity - length, i ? " %02X" : "%02X", bytes[i]);
-
-    return length;
-}
-
 static constexpr size_t STREAM_LINE = 64;
 static constexpr uintptr_t STREAM_ALIGN = 15;
 

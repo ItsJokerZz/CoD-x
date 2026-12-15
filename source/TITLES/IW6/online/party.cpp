@@ -33,7 +33,6 @@ static void* Party_Update_s = nullptr;
 using controller_t = int32_t (*)(int32_t index);
 
 static volatile bool g_update_ran = false;
-static bool g_noted = false;
 
 static uint64_t Party_Update_d(HOOK_ARGS)
 {
@@ -55,12 +54,6 @@ static uint64_t NP_Tick_d(HOOK_ARGS)
     if (!g_update_ran)
     {
         const uint32_t controller = (uint32_t)((controller_t)(g_base + iw6_addr::party::NP_GetController))(0);
-
-        if (!g_noted)
-        {
-            g_noted = true;
-            printf("[party] the network tick skips the party update without Demonware, CoD-x runs it (controller %u)\n", controller);
-        }
 
         run_party_update(g_base + iw6_addr::party::Party_Main, controller, (uint32_t)a1);
         run_party_update(g_base + iw6_addr::party::Party_Lobby, controller, (uint32_t)a1);
@@ -85,10 +78,7 @@ static uint64_t CL_SyncSlot_d(HOOK_ARGS)
         const int32_t* const slots = (const int32_t*)(g_base + iw6_addr::party::CL_SyncSlots);
 
         if (!slots[SYNC_SLOT_INTS * client + SYNC_SLOT_READY])
-        {
-            printf("[party] client %u sync slot was never set up on this local server, setting it up instead of dropping with EXE_TRANSMITERROR\n", client);
             a3 = 0;
-        }
     }
 
     return ((hook_passthrough_t)CL_SyncSlot_s)(HOOK_FORWARD);
@@ -98,13 +88,9 @@ bool iw6_party_install()
 {
     g_base = (uintptr_t)get_base_address();
 
-    int applied = 0;
-
     for (const party_patch_t& patch : PARTY_PATCHES)
     {
-        if (patch_code(g_base + patch.address, NOPS, patch.size))
-            ++applied;
-        else
+        if (!patch_code(g_base + patch.address, NOPS, patch.size))
             printf("[party] %s could not be patched\n", patch.what);
     }
 
@@ -123,9 +109,8 @@ bool iw6_party_install()
     const bool update = HOOK(Party_Update, g_base + iw6_addr::party::Party_Update);
     const bool tick = update && HOOK(NP_Tick, g_base + iw6_addr::party::NP_Tick);
 
-    printf("[party] private match: %d of %d start match checks open, party update without Demonware %s, session task failures %s, session member check %s, local sync slot fix %s\n",
-           applied, (int)(sizeof(PARTY_PATCHES) / sizeof(PARTY_PATCHES[0])), tick ? "on" : "FAILED", quiet ? "quiet" : "FAILED",
-           members ? "open" : "FAILED", sync ? "on" : "FAILED");
+    if (!tick || !sync)
+        printf("[party] private match hooks failed: party update without Demonware %s, local sync slot fix %s\n", tick ? "on" : "FAILED", sync ? "on" : "FAILED");
 
     return sync && tick && quiet && members;
 }

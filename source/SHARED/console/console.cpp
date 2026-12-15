@@ -288,6 +288,47 @@ bool console_inspect(const char* name, char* out, size_t size)
     return inspector && name && name[0] && inspector(name, out, size);
 }
 
+static constexpr uint64_t BUILD_LINE_INTERVAL_US = 1000000;
+static constexpr char BUILD_LINE_DVAR[] = "version";
+static constexpr size_t BUILD_LINE_SIZE = 128;
+
+static char g_build_lines[2][BUILD_LINE_SIZE];
+static volatile int g_build_current = -1;
+static uint64_t g_build_checked = 0;
+
+const char* console_build_line()
+{
+    const int current = g_build_current;
+
+    return current < 0 ? OVERLAY_BUILD_LINE : g_build_lines[current];
+}
+
+static void refresh_build_line()
+{
+    const uint64_t now = sceKernelGetProcessTime();
+
+    if (g_build_checked && now - g_build_checked < BUILD_LINE_INTERVAL_US)
+        return;
+
+    g_build_checked = now;
+
+    char value[BUILD_LINE_SIZE];
+
+    if (!console_inspect(BUILD_LINE_DVAR, value, sizeof(value)) || !value[0])
+        return;
+
+    const int current = g_build_current;
+
+    if (current >= 0 && !strcmp(g_build_lines[current], value))
+        return;
+
+    const int next = current == 0 ? 1 : 0;
+
+    str_copy(g_build_lines[next], sizeof(g_build_lines[next]), value);
+    __sync_synchronize();
+    g_build_current = next;
+}
+
 static constexpr uint64_t SNAPSHOT_INTERVAL_US = 3000000;
 
 static constexpr size_t SNAPSHOT_START = 32768;
@@ -399,6 +440,7 @@ static void service_describe();
 
 void console_service()
 {
+    refresh_build_line();
     refresh_snapshot();
     service_describe();
 

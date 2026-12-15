@@ -166,6 +166,63 @@ bool file_write_atomic(const char* path, const void* data, size_t size)
     return true;
 }
 
+static constexpr size_t ASYNC_STACK = 0x8000;
+
+static volatile int g_async_busy = 0;
+static uint8_t* g_async_data = nullptr;
+static size_t g_async_capacity = 0;
+static size_t g_async_size = 0;
+static char g_async_path[PATH_BUFFER];
+
+static void* async_writer(void*)
+{
+    const bool saved = file_write_atomic(g_async_path, g_async_data, g_async_size);
+
+    if (!saved)
+        printf("[file] could not save %s\n", g_async_path);
+
+    __sync_lock_release(&g_async_busy);
+
+    return nullptr;
+}
+
+bool file_write_atomic_async(const char* path, const void* data, size_t size)
+{
+    if (!path || !data || !size || strlen(path) >= sizeof(g_async_path) || __sync_lock_test_and_set(&g_async_busy, 1))
+        return false;
+
+    if (size > g_async_capacity)
+    {
+        uint8_t* const grown = (uint8_t*)pool_alloc(size);
+
+        if (!grown)
+        {
+            __sync_lock_release(&g_async_busy);
+            return false;
+        }
+
+        if (g_async_data)
+            pool_free(g_async_data);
+
+        g_async_data = grown;
+        g_async_capacity = size;
+    }
+
+    memcpy(g_async_data, data, size);
+    g_async_size = size;
+    snprintf(g_async_path, sizeof(g_async_path), "%s", path);
+
+    ScePthread thread;
+
+    if (!thread_start(&thread, async_writer, "CoD-x save", ASYNC_STACK, true))
+    {
+        __sync_lock_release(&g_async_busy);
+        return false;
+    }
+
+    return true;
+}
+
 bool file_copy(const char* from, const char* to)
 {
     char temp[PATH_BUFFER];

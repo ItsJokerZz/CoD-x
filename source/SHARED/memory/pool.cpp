@@ -38,6 +38,11 @@ static size_t pool_page_round(size_t size)
     return (size + POOL_PAGE - 1) & ~(POOL_PAGE - 1);
 }
 
+static bool c_heap()
+{
+    return !g_game_detected || g_game == game::T7;
+}
+
 static void* map_anonymous(size_t size)
 {
     void* at = nullptr;
@@ -131,6 +136,9 @@ void* pool_alloc(size_t size)
     if (!size)
         size = 1;
 
+    if (c_heap())
+        return malloc(size);
+
     if (size >= POOL_BIG_SIZE)
         return big_alloc(size);
 
@@ -203,6 +211,8 @@ void pool_free(void* pointer)
 
     if (big_header_t* const header = big_of(pointer))
         big_free(header);
+    else if (c_heap())
+        free(pointer);
 }
 
 void* pool_realloc(void* pointer, size_t size)
@@ -215,6 +225,9 @@ void* pool_realloc(void* pointer, size_t size)
         pool_free(pointer);
         return nullptr;
     }
+
+    if (c_heap() && !pool_owns(pointer))
+        return realloc(pointer, size);
 
     lock();
 

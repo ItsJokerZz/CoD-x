@@ -207,7 +207,8 @@ static void* geoip_thread(void*)
         body[used] = 0;
 
         const bool ok = http_post("/batch?fields=status,lat,lon,query", body, g_reply, sizeof(g_reply));
-        const int found = ok ? apply_reply(g_reply) : 0;
+        if (ok)
+            apply_reply(g_reply);
 
         spin_lock(&g_lock);
 
@@ -218,9 +219,7 @@ static void* geoip_thread(void*)
         g_revision = g_revision + 1;
         spin_unlock(&g_lock);
 
-        if (ok)
-            printf("[geoip] %d of %d server location(s) found\n", found, asked);
-        else
+        if (!ok)
             printf("[geoip] %s did not answer, trying again in a minute\n", GEOIP_HOST);
 
         sceKernelUsleep(ok ? GEOIP_SPACING_US : GEOIP_BACKOFF_US);

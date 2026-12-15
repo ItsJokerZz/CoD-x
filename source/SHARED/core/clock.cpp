@@ -81,7 +81,6 @@ uint32_t codx_clock_now()
     {
         g_started = ticks ? ticks : 1;
         g_base = real > g_seen ? real : g_seen;
-        printf("[clock] CoD-x last ran at %u and the console clock reads %u, timers count from %u\n", g_seen, real, g_base);
     }
 
     const uint32_t running = g_base + (uint32_t)((ticks - g_started) / MICROSECONDS);

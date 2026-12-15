@@ -45,20 +45,48 @@ static bool hook_kernel_call(const char* name, const void* import, void* detour,
     return hook_kernel_import(name, detour, original);
 }
 
+static constexpr int SYMBOL_COPIES = 8;
+
+static bool game_imports(const char* name, const void* import)
+{
+    void* const bound = find_kernel_import(import);
+
+    if (bound && import_slot(bound))
+        return true;
+
+    void* const kernel = find_kernel_symbol(name);
+
+    if (kernel && import_slot(kernel))
+        return true;
+
+    for (int index = 0; index < SYMBOL_COPIES; ++index)
+    {
+        void* const address = find_symbol_nth(name, index);
+
+        if (!address)
+            break;
+
+        if (import_slot(address))
+            return true;
+    }
+
+    return false;
+}
+
 bool crash_hook_threads()
 {
     if (g_hooked)
         return true;
 
     const bool create = hook_kernel_call("scePthreadCreate", (const void*)&scePthreadCreate, (void*)create_d, &g_create);
-    const bool posix = hook_kernel_call("pthread_create_name_np", (const void*)&pthread_create_name_np, (void*)create_posix_d, &g_create_posix);
+    const bool posix = !game_imports("pthread_create_name_np", (const void*)&pthread_create_name_np) || hook_kernel_call("pthread_create_name_np", (const void*)&pthread_create_name_np, (void*)create_posix_d, &g_create_posix);
     const bool leave = hook_kernel_call("scePthreadExit", (const void*)&scePthreadExit, (void*)exit_d, &g_exit);
     const bool stack = hook_kernel_call("__stack_chk_fail", (const void*)&__stack_chk_fail, (void*)stack_fail_d, &g_stack_fail);
 
-    g_hooked = create || posix || leave || stack;
+    g_hooked = create || g_create_posix || leave || stack;
 
-    printf("[crash] game threads get emergency stacks (scePthreadCreate %s, pthread_create_name_np %s, scePthreadExit %s); stack overruns are logged %s; %d game import slots found\n",
-        create ? "on" : "FAILED", posix ? "on" : "FAILED", leave ? "on" : "FAILED", stack ? "on" : "FAILED", import_slot_count());
+    if (!create || !posix || !leave || !stack)
+        printf("[crash] thread hooks failed:%s%s%s%s\n", create ? "" : " scePthreadCreate", posix ? "" : " pthread_create_name_np", leave ? "" : " scePthreadExit", stack ? "" : " __stack_chk_fail");
 
     return create;
 }
@@ -73,7 +101,6 @@ void crash_threads_frame()
     if (!crash_stacks_available())
         return;
 
-    const bool main_stack = crash_stack_install_current();
-
-    printf("[crash] the main thread %s an emergency stack, %d threads have one\n", main_stack ? "has" : "could not get", crash_stack_count());
+    if (!crash_stack_install_current())
+        printf("[crash] the main thread could not get an emergency stack\n");
 }

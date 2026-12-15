@@ -217,7 +217,8 @@
 
           var kind = parseInt(parts[1], 10);
           var source = parts.slice(2).join('\t');
-          var command = kind === 0 && source.indexOf('[console] ') === 0;
+          var body = source.replace(/^\[\d+\.\d+\] /, '');
+          var command = kind === 0 && body.indexOf('[console] ') === 0;
           var row = makeRow(source, kind, false);
 
           since = Math.max(since, seq);
@@ -229,7 +230,7 @@
 
           if (command) {
             lastCommandAt = Date.now();
-            consoleRows.push(makeRow(source, kind, true));
+            consoleRows.push(makeRow(body, kind, true));
           } else if (kind === 2 || kind === 3 || (kind === 1 && Date.now() - lastCommandAt < REPLY_WINDOW)) {
             consoleRows.push(makeRow(source, kind, false));
           }
@@ -976,6 +977,17 @@
   clear.addEventListener('click', function () {
     logOut.textContent = '';
   });
+
+  fetch('/api/version', { cache: 'no-store' })
+    .then(function (response) { return response.text(); })
+    .then(function (text) {
+      var lines = text.split('\n');
+      var version = lines[0];
+      if (!version) return;
+      document.getElementById('prompt').textContent = 'CoD-x: v' + version + '>';
+      document.getElementById('build').textContent = lines[1] || ('Build ' + version + ' orbis');
+    })
+    .catch(function () {});
 
   loadNames();
   loadMatchMode();

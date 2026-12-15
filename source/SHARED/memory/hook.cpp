@@ -200,13 +200,13 @@ static bool legacy_shape(uintptr_t address, size_t offset, insn_shape_t& shape)
 
     if ((decoded.flags & F_ERROR) || !shape.size)
     {
-        printf("[hook] can't decode 0x%llX+0x%zX: %02X %02X %02X %02X\n", (unsigned long long)address, offset, at[0], at[1], at[2], at[3]);
+        printf("[hook] an instruction at the hook site can't be decoded\n");
         return false;
     }
 
     if ((decoded.flags & F_RELATIVE) && (decoded.flags & F_IMM8))
     {
-        printf("[hook] short branch at 0x%llX+0x%zX\n", (unsigned long long)address, offset);
+        printf("[hook] a short branch is in the bytes the hook replaces\n");
         return false;
     }
 
@@ -243,13 +243,13 @@ static bool decode_prologue(uintptr_t address, size_t min_size, prologue_t& prol
 
         if (total + shape.size > MAX_PROLOGUE)
         {
-            printf("[hook] prologue at 0x%llX is too long\n", (unsigned long long)address);
+            printf("[hook] the function start is too long to move\n");
             return false;
         }
 
         if (shape.ends_flow && total + shape.size < min_size)
         {
-            printf("[hook] function at 0x%llX ends before the hook fits\n", (unsigned long long)address);
+            printf("[hook] the function ends before the hook fits\n");
             return false;
         }
 
@@ -301,13 +301,13 @@ static bool relocate_prologue(const char* name, uintptr_t target, uint8_t* stub,
 
         if (to >= target && to < target + prologue.size)
         {
-            printf("[hook] %s: +0x%zX refers back into the bytes being replaced\n", name, insn.offset);
+            printf("[hook] %s: an instruction refers back into the bytes being replaced\n", name);
             return false;
         }
 
         if (!within_rel32(next, to))
         {
-            printf("[hook] %s: stub too far to relocate +0x%zX\n", name, insn.offset);
+            printf("[hook] %s: the stub is too far away to move an instruction\n", name);
             return false;
         }
 
@@ -323,14 +323,14 @@ static bool install_hook(const char* name, uintptr_t target, void* detour, void*
     if (!valid_address(target))
     {
         if (target)
-            printf("[hook] %s skipped, bad address 0x%llX\n", name, (unsigned long long)target);
+            printf("[hook] %s skipped, bad address\n", name);
 
         return false;
     }
 
     if (!readable(target, MAX_PROLOGUE + DECODE_REACH))
     {
-        printf("[hook] %s skipped, 0x%llX isn't readable\n", name, (unsigned long long)target);
+        printf("[hook] %s skipped, the address isn't readable\n", name);
         return false;
     }
 
@@ -338,7 +338,7 @@ static bool install_hook(const char* name, uintptr_t target, void* detour, void*
     {
         if (g_hooks.records[i].target == target)
         {
-            printf("[hook] %s skipped, 0x%llX is already hooked\n", name, (unsigned long long)target);
+            printf("[hook] %s skipped, already hooked\n", name);
             return false;
         }
     }
@@ -447,14 +447,14 @@ static bool install_mid(const char* name, uintptr_t target, hook_mid_t handler)
 {
     if (!valid_address(target) || !readable(target, MAX_PROLOGUE + DECODE_REACH))
     {
-        printf("[hook] %s skipped, bad address 0x%llX\n", name, (unsigned long long)target);
+        printf("[hook] %s skipped, bad address\n", name);
         return false;
     }
 
     for (int i = 0; i < g_hooks.count; ++i)
         if (g_hooks.records[i].target == target)
         {
-            printf("[hook] %s skipped, 0x%llX is already hooked\n", name, (unsigned long long)target);
+            printf("[hook] %s skipped, already hooked\n", name);
             return false;
         }
 
@@ -470,7 +470,7 @@ static bool install_mid(const char* name, uintptr_t target, hook_mid_t handler)
 
     if (!page)
     {
-        printf("[hook] %s: no stub memory within reach of 0x%llX\n", name, (unsigned long long)target);
+        printf("[hook] %s: no stub memory within reach\n", name);
         return false;
     }
 
@@ -562,9 +562,7 @@ bool hook_function_checked(const char* name, uint64_t target, const char* expect
 
     if (!pattern_match((uintptr_t)target, pattern))
     {
-        char found[3 * PATTERN_MAX];
-        bytes_format((uintptr_t)target, pattern.size, found, sizeof(found));
-        printf("[hook] %s at 0x%llX does not match this build, found %s\n", name, (unsigned long long)target, found);
+        printf("[hook] %s does not match this build\n", name);
         return false;
     }
 
@@ -579,7 +577,7 @@ bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original
     if (!valid_address(slot) || slot % sizeof(void*) || !readable(slot, sizeof(void*)))
     {
         if (slot)
-            printf("[hook] %s skipped, bad address 0x%llX\n", name, (unsigned long long)slot);
+            printf("[hook] %s skipped, bad address\n", name);
 
         return false;
     }
@@ -589,7 +587,7 @@ bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original
 
     if (original == detour)
     {
-        printf("[hook] %s skipped, 0x%llX already points at the detour\n", name, (unsigned long long)slot);
+        printf("[hook] %s skipped, already hooked\n", name);
         return false;
     }
 
@@ -598,7 +596,7 @@ bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original
     if (!patch_code(slot, &detour, sizeof(detour)))
     {
         *original_slot = nullptr;
-        printf("[hook] %s skipped, the slot at 0x%llX cannot be written\n", name, (unsigned long long)slot);
+        printf("[hook] %s skipped, the import slot cannot be written\n", name);
         return false;
     }
 
@@ -611,7 +609,7 @@ bool hook_import(const char* name, const void* function, void* detour, void** or
 
     if (!slot)
     {
-        printf("[hook] %s skipped, none of the game's %d import slots holds 0x%llX (%d still unbound)\n", name, import_slot_count(), (unsigned long long)(uintptr_t)function, import_slots_lazy());
+        printf("[hook] %s skipped, the game does not import it\n", name);
         return false;
     }
 
@@ -646,8 +644,7 @@ bool hook_kernel_import(const char* name, void* detour, void** original_slot)
     if (!copies)
         printf("[hook] %s skipped, no loaded module exports %s\n", name, name);
     else
-        printf("[hook] %s skipped, none of the game's %d import slots holds any of the %d copies of %s (%d still unbound)\n", name, import_slot_count(), copies, name,
-            import_slots_lazy());
+        printf("[hook] %s skipped, the game does not import it\n", name);
 
     return false;
 }

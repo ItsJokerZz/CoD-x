@@ -21,7 +21,6 @@ bool net_init(uint16_t bind_port = 0);
 void net_shutdown();
 bool net_ready();
 uint16_t net_port();
-void net_trace(bool on);
 
 bool net_adr_parse(const char* text, net_adr_t* out, uint16_t default_port);
 net_text_t net_adr_text(const net_adr_t& adr);

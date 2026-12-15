@@ -36,26 +36,6 @@ static console_args_t g_args;
 static char g_info[INFO_MAX];
 static char g_scratch[INFO_MAX];
 static char g_line[CONNECT_LINE_MAX];
-static bool g_noted_trailer = false;
-static bool g_noted_qport = false;
-static bool g_noted_stats = false;
-
-static uint16_t checksum(const uint8_t* data, size_t size)
-{
-    uint32_t sum = 0;
-    size_t i = 0;
-
-    for (; i + 1 < size; i += 2)
-        sum += (uint32_t)((data[i] << 8) | data[i + 1]);
-
-    if (i < size)
-        sum += data[i];
-
-    while (sum >> 16)
-        sum = (sum & 0xFFFF) + (sum >> 16);
-
-    return (uint16_t)~sum;
-}
 
 static bool trailer_valid(const uint8_t* data, size_t size)
 {
@@ -64,7 +44,7 @@ static bool trailer_valid(const uint8_t* data, size_t size)
 
     const size_t body = size - TRAILER;
 
-    return checksum(data, body) == (uint16_t)((data[body] << 8) | data[body + 1]);
+    return net_checksum(data, body) == (uint16_t)((data[body] << 8) | data[body + 1]);
 }
 
 static bool engine_socket(int s)
@@ -80,11 +60,6 @@ static bool from_target(const void* sockaddr)
     net_adr_t target;
 
     return sockaddr && iw6_join_target(&target) && !memcmp((const uint8_t*)sockaddr + SOCKADDR_ADDRESS, target.ip, sizeof(target.ip));
-}
-
-static bool is_oob(const uint8_t* data, size_t size)
-{
-    return size >= OOB_HEADER && data[0] == 0xFF && data[1] == 0xFF && data[2] == 0xFF && data[3] == 0xFF;
 }
 
 static bool replace(const char* key, const char* value)
@@ -118,6 +93,14 @@ static bool sign_connect(const uint8_t* body, size_t size, size_t* out_size)
         return false;
     }
 
+    const char* const password = iw6_join_password();
+
+    if (password[0] && !replace("password", password))
+    {
+        printf("[wire] the password did not fit in the connect userinfo, sending it unsigned\n");
+        return false;
+    }
+
     const int line_size = snprintf(g_line, sizeof(g_line), "%s %s \"%s\"", g_args.argv[0], g_args.argv[1], g_info);
 
     if (line_size <= 0 || (size_t)line_size >= sizeof(g_line))
@@ -132,12 +115,7 @@ static bool sign_connect(const uint8_t* body, size_t size, size_t* out_size)
         return false;
     }
 
-    if (!connect_build_proto(g_line, (size_t)line_size, identity_public_key(IDENTITY_SLOT), P521_PUBLIC_BYTES, signature, signature_size, g_signed, sizeof(g_signed), out_size))
-        return false;
-
-    printf("[wire] connect signed for xuid %s, %u byte stock packet sent as %u bytes\n", identity_xuid_text(IDENTITY_SLOT), (unsigned)size, (unsigned)*out_size);
-
-    return true;
+    return connect_build_proto(g_line, (size_t)line_size, identity_public_key(IDENTITY_SLOT), P521_PUBLIC_BYTES, signature, signature_size, g_signed, sizeof(g_signed), out_size);
 }
 
 static int sceNetRecvfrom_d(int s, void* buf, uint64_t len, int flags, void* from, void* from_len)
@@ -168,17 +146,11 @@ static int sceNetRecvfrom_d(int s, void* buf, uint64_t len, int flags, void* fro
     if (trailer_valid(data, (size_t)result) || (uint64_t)result + TRAILER > (uint32_t)len)
         return result;
 
-    const uint16_t sum = checksum(data, (size_t)result);
+    const uint16_t sum = net_checksum(data, (size_t)result);
 
     data[result] = (uint8_t)(sum >> 8);
     data[result + 1] = (uint8_t)sum;
     data[result + 2] = TRAILER_MARK;
-
-    if (!g_noted_trailer)
-    {
-        g_noted_trailer = true;
-        printf("[wire] first packet from the server (%lld bytes), trailer added for the engine\n", (long long)result);
-    }
 
     return result + (int)TRAILER;
 }
@@ -203,7 +175,7 @@ static int sendto_d(int s, const void* buf, uint64_t len, int flags, const void*
     size_t size = (size_t)len - TRAILER;
     const sendto_t send = (sendto_t)sendto_s;
 
-    if (is_oob(body, size) && size > STATS_HEADER && !memcmp(body + OOB_HEADER, STATS, sizeof(STATS)))
+    if (net_is_oob(body, size) && size > STATS_HEADER && !memcmp(body + OOB_HEADER, STATS, sizeof(STATS)))
     {
         const size_t payload = size - STATS_HEADER;
 
@@ -214,17 +186,11 @@ static int sendto_d(int s, const void* buf, uint64_t len, int flags, const void*
         g_out[13] = body[11];
         memcpy(g_out + STATS_PC_HEADER, body + STATS_HEADER, payload);
 
-        if (!g_noted_stats)
-        {
-            g_noted_stats = true;
-            printf("[wire] stats blocks sent in the PC framing\n");
-        }
-
         const int sent = send(s, g_out, STATS_PC_HEADER + payload, flags, to, to_len);
         return sent < 0 ? sent : (int)len;
     }
 
-    if (!is_oob(body, size) && size > SEQUENCE)
+    if (!net_is_oob(body, size) && size > SEQUENCE)
     {
         memcpy(g_out, body, SEQUENCE);
         g_out[SEQUENCE] = 0;
@@ -235,17 +201,11 @@ static int sendto_d(int s, const void* buf, uint64_t len, int flags, const void*
 
         iw6_protocol_note_send();
         iw6_protocol_retire_sync();
-
-        if (!g_noted_qport)
-        {
-            g_noted_qport = true;
-            printf("[wire] first netchan packet to the server, qport added\n");
-        }
     }
 
     size_t signed_size = 0;
 
-    if (is_oob(body, size) && sign_connect(body, size, &signed_size))
+    if (net_is_oob(body, size) && sign_connect(body, size, &signed_size))
         body = g_signed, size = signed_size;
 
     const int sent = send(s, body, size, flags, to, to_len);
@@ -257,7 +217,8 @@ static bool patch_sockaddr()
     const bool sockaddr = patch_code(g_base + iw6_addr::net::NET_AdrToSockaddr_spare, ADR_TO_SOCKADDR_TAIL, sizeof(ADR_TO_SOCKADDR_TAIL)) &&
                           patch_code(g_base + iw6_addr::net::NET_AdrToSockaddr_broadcast, ADR_TO_SOCKADDR_HEAD, sizeof(ADR_TO_SOCKADDR_HEAD));
 
-    printf("[wire] plain UDP addresses send to their own IP %s\n", sockaddr ? "on" : "FAILED");
+    if (!sockaddr)
+        printf("[wire] plain UDP addresses could not be patched\n");
 
     return sockaddr;
 }
@@ -270,7 +231,8 @@ bool iw6_wire_install()
     const bool recv = HOOK_POINTER(sceNetRecvfrom, g_base + iw6_addr::net::imp_sceNetRecvfrom);
     const bool send = HOOK_POINTER(sendto, g_base + iw6_addr::net::imp_sendto);
 
-    printf("[wire] server packets: receive %s, send %s\n", recv ? "on" : "FAILED", send ? "on" : "FAILED");
+    if (!recv || !send)
+        printf("[wire] server packet hooks failed: receive %s, send %s\n", recv ? "on" : "FAILED", send ? "on" : "FAILED");
 
     return protocol && recv && send;
 }

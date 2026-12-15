@@ -1,6 +1,5 @@
 #pragma once
 
-bool iw6_server_install();
-void iw6_server_frame();
-bool iw6_server_ready();
-bool iw6_cheat_refused(const char* line);
+bool iw6_in_match();
+void iw6_map_restart(bool load_scripts);
+void iw6_start_party_map(const char* map, bool hosting);

@@ -2,6 +2,15 @@
 
 static constexpr int BACKGROUND_PRIORITY = 750;
 
+struct sw_version_t
+{
+    uint64_t size;
+    char     text[0x1C];
+    uint32_t version;
+};
+
+extern "C" int sceKernelGetSystemSwVersion(sw_version_t* version);
+
 int run_thread(void* (*entry)(void*), const char* name)
 {
     int ret;
@@ -127,6 +136,26 @@ int ids_sort_unique(uint32_t* ids, int count)
             ids[unique++] = ids[i];
 
     return unique;
+}
+
+const char* platform_text()
+{
+    static char text[48];
+
+    if (text[0])
+        return text;
+
+    sw_version_t info = {};
+    info.size = sizeof(info);
+
+    const char* const console = is_ps5() ? "PS5" : "PS4";
+
+    if (sceKernelGetSystemSwVersion(&info) == SCE_OK && info.version)
+        snprintf(text, sizeof(text), "%s firmware %x.%02x", console, info.version >> 24, (info.version >> 16) & 0xFF);
+    else
+        snprintf(text, sizeof(text), "%s", console);
+
+    return text;
 }
 
 bool is_ps5()

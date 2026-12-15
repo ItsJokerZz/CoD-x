@@ -32,4 +32,3 @@ bool pattern_parse(const char* text, pattern_t& pattern);
 bool pattern_match(uintptr_t address, const pattern_t& pattern);
 bool pattern_match(uintptr_t address, const char* text);
 bool bytes_match(uintptr_t address, const void* expected, size_t size);
-size_t bytes_format(uintptr_t address, size_t size, char* out, size_t capacity);

@@ -27,29 +27,21 @@
 ## Features
 
 - **Crossplay with PC.** Browse and join the PC client's servers, and host matches PC players can join.
-- **Server browser.** Favorites, recent servers and a live player map, built into the game's menus.
+- **Server browser.** Favorites and recent servers, built into the game's menus.
 - **Mods.** The PC client's mod layout and GSC scripts, with a mods menu to load them.
 - **Keyboard and mouse.** Plug in a USB keyboard and mouse and play like on PC.
 - **Console.** An in-game console, plus the same console in your browser.
 - **Stats.** Set your prestige and rank, toggle unlocks, and reset to what you earned at any time.
 - **PC touches.** Chat, colored names, clan tags, options and more, the way the PC client has them.
 
-What each game has is listed on its own page under [Games](#games).
-
 ## Games
 
-| Game | PC client | Status |
-| --- | --- | :---: |
-| Black Ops (T5) | Plutonium | Planned |
-| Black Ops II (T6) | Plutonium | Planned |
-| **[Ghosts (IW6)](docs/IW6.md)** | iw6x / iw6-mod | Released |
-| Advanced Warfare (S1) | s1x / s1-mod | Next up |
-| Black Ops III (T7) | BOIII | Nearly done |
-| Infinite Warfare (IW7) | iw7x | Planned |
-| Modern Warfare Remastered (H1) | h1-mod / HorizonMW | In progress |
-| WWII (S2) | s2x | Planned |
-| Black Ops 4 (T8) | Shield / Project-BO4 | Planned |
-| Modern Warfare 2 Campaign Remastered (H2) | h2-mod | Planned |
+<p align="center"><a href="docs/games.md">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/status-dark.gif"/>
+    <img src="docs/status.gif" width="960" alt="CoD-x support status: Ghosts (IW6) Released, Advanced Warfare (S1) Released, Black Ops III (T7) Nearly done, Modern Warfare 2 Campaign Remastered (H2) Planned, Modern Warfare Remastered (H1) In progress, Infinite Warfare (IW7) Planned, WWII (S2) Planned, Black Ops 4 (T8) Planned, Black Ops (T5) Planned, Black Ops II (T6) Planned"/>
+  </picture>
+</a></p>
 
 ### Development Roadmap
 
@@ -71,17 +63,18 @@ swap positions depending on the state of s2x at the time of development.
 
 ## Install
 
-You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and your own copy of a supported game, on the update its page lists.
+You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and your own copy of a supported game, on the version its page lists (press Options on the game's tile and pick Information to check it).
 
 1. Download `CoD-x.sprx` from the [latest release](https://github.com/ItsJokerZz/CoD-x/releases/latest).
 2. Put it in `/data/nexHEN/plugins` on the console.
-3. In the nexHEN toolbox, set CoD-x to autoload for the game.
+3. In the nexHEN toolbox, set CoD-x to autoload for the game. To use mods or files from a USB or external drive, also turn on **Mount USB and External Drives**.
 4. Start the game. The CoD-x version shows in the top-left corner.
 
 ## Docs
 
 - [**How to Build**](docs/building.md): building CoD-x from source
-- [**Configuration**](docs/config.md): the files CoD-x keeps, config files and console commands
+- [**What CoD-x Adds**](docs/client.md): features every game shares, console commands and the web console
+- [**Configuration**](docs/config.md): the files CoD-x keeps and the config files
 - [**Mod Support**](docs/mods.md): where mods and GSC scripts go
 - **Games**: one page per game, linked from [Games](#games)
 
@@ -93,14 +86,15 @@ You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and
 
 ## Credits
 
+<div align="center">
 <table align="center">
   <tr>
     <td align="center" width="160"><a href="https://github.com/ItsJokerZz"><img src="https://github.com/ItsJokerZz.png?size=160" width="80" height="80" alt="ItsJokerZz"/><br/><b>ItsJokerZz</b></a><br/><sub>Creator</sub></td>
     <td align="center" width="160"><a href="https://github.com/TsudaKageyu/minhook"><img src="https://github.com/TsudaKageyu.png?size=160" width="80" height="80" alt="MinHook"/><br/><b>MinHook</b></a><br/><sub>HDE64 decoder</sub></td>
     <td align="center" width="160"><a href="https://github.com/ip7z/7zip"><img src="https://github.com/ip7z.png?size=160" width="80" height="80" alt="7-Zip"/><br/><b>7-Zip</b></a><br/><sub>LZMA decoder</sub></td>
-    <td align="center" width="160"><a href="https://github.com/ItsJokerZz/ps4-libjbc"><img src="https://github.com/sleirsgoevy.png?size=160" width="80" height="80" alt="libjbc"/><br/><b>libjbc</b></a><br/><sub>Sandbox escape</sub></td>
   </tr>
 </table>
+</div>
 
 <p align="center"><sub>Thanks to the teams behind every PC client under <a href="#games">Games</a>, the reference for each game's protocol, features, menus and mods.</sub></p>
 

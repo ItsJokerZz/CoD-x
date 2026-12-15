@@ -135,7 +135,6 @@ static int g_refresh = 0;
 static volatile int g_mail_lock = 0;
 static bool g_mail_waiting = false;
 static char g_mail[OVERLAY_INPUT_LEN];
-static char g_published[OVERLAY_INPUT_LEN];
 static match_pass_t g_pass;
 static overlay_matches_t g_matches;
 
@@ -363,10 +362,6 @@ static void publish_console()
     }
 
     overlay_set_edit(shown, cursor, g_line.overwrite);
-
-    spin_lock(&g_mail_lock);
-    str_copy(g_published, sizeof(g_published), g_line.text);
-    spin_unlock(&g_mail_lock);
 
     g_dirty = true;
 }
@@ -1329,13 +1324,6 @@ bool edit_chat_active()
 int edit_chat_player()
 {
     return g_chat ? g_chat_player : -1;
-}
-
-void edit_console_text(char* out, size_t size)
-{
-    spin_lock(&g_mail_lock);
-    str_copy(out, size, g_published);
-    spin_unlock(&g_mail_lock);
 }
 
 void edit_console_submit(const char* text)

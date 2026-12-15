@@ -16,12 +16,11 @@ struct net_state_t
     volatile int  socket;
     int           pool;
     uint16_t      port;
-    volatile bool trace;
     int           handler_count;
     net_binding_t handlers[NET_MAX_HANDLERS];
 };
 
-static net_state_t g_net = { 0, -1, -1, 0, false, 0, {} };
+static net_state_t g_net = { 0, -1, -1, 0, 0, {} };
 
 static bool command_valid(const char* command)
 {
@@ -330,11 +329,6 @@ bool net_ready()
 uint16_t net_port()
 {
     return g_net.port;
-}
-
-void net_trace(bool on)
-{
-    g_net.trace = on;
 }
 
 bool net_adr_parse(const char* text, net_adr_t* out, uint16_t default_port)

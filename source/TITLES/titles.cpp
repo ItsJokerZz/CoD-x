@@ -1,5 +1,6 @@
 #include "includes.hpp"
 #include "TITLES/IW6/core/title.hpp"
+#include "TITLES/S1/core/title.hpp"
 
 const title_t* title_for(game id)
 {
@@ -7,6 +8,8 @@ const title_t* title_for(game id)
     {
     case game::IW6:
         return iw6_title();
+    case game::S1:
+        return s1_title();
     default:
         return nullptr;
     }

@@ -17,6 +17,32 @@ static void exit_command(const console_args_t& args)
     system_exit();
 }
 
+static constexpr char APP_FOLDER[] = "/app0/";
+static constexpr size_t RESTART_PATH_SIZE = 128;
+static module_table_t g_restart_modules;
+
+static void vid_restart_command(const console_args_t&)
+{
+    modules_collect(&g_restart_modules);
+
+    const module_range_t* const game = module_find(g_restart_modules, get_base_address());
+
+    if (!game || !game->name[0])
+    {
+        printf("[system] vid_restart: the game's executable was not found\n");
+        overlay_add_line("vid_restart: the game's executable was not found");
+        return;
+    }
+
+    static char path[RESTART_PATH_SIZE];
+    snprintf(path, sizeof(path), "%s%s", APP_FOLDER, game->name);
+
+    printf("[system] vid_restart: starting %s again\n", path);
+    overlay_add_line("restarting the game");
+
+    sceSystemServiceLoadExec(path, nullptr);
+}
+
 static void player_command(const console_args_t& args)
 {
     const char* value = console_arg(args, 1);
@@ -149,6 +175,7 @@ void system_commands_register()
 {
     console_command("clear", clear_command);
     console_command("quit", exit_command);
+    console_command("vid_restart", vid_restart_command);
     console_command("player", player_command);
     console_command("dumpfile", dumpfile_command);
 }

@@ -1,26 +1,3 @@
-local reported_lists = {}
-local reported_text = ""
-
-local function report_list( list )
-	local ids = {}
-	for index = 1, #list, 1 do
-		local item = list[index]
-		if type( item ) == "table" and item.id then
-			ids[#ids + 1] = item.id
-		end
-	end
-	if #ids == 0 then
-		return
-	end
-	local text = table.concat( ids, " " )
-	if reported_lists[text] then
-		return
-	end
-	reported_lists[text] = true
-	reported_text = string.sub( reported_text .. "|" .. text, -900 )
-	Engine.Exec( "set codx_lua_ids \"" .. reported_text .. "\"" )
-end
-
 local function relabel( item )
 	local rework = reworked_buttons[item.id]
 	if rework then
@@ -82,7 +59,6 @@ local function filter_buttons( list )
 	if type( list ) ~= "table" then
 		return list
 	end
-	report_list( list )
 	local kept = {}
 	for index = 1, #list, 1 do
 		local item = list[index]
@@ -245,6 +221,53 @@ local function hook_prestige()
 	return true
 end
 
+local motd_hooked = false
+
+local function codx_open_motd()
+	if Lobby.IsInPrivateParty() and not Lobby.IsPrivatePartyHost() then
+		return false
+	end
+	local controller = Engine.GetFirstActiveController()
+	if not Engine.IsProfileSignedIn( controller ) then
+		return false
+	end
+	local utils = package.loaded["LUI.mp_menus.MOTDUtils"]
+	if type( utils ) == "table" and type( utils.HasSeenWelcomeScreen ) == "function" and type( utils.SetHasSeenWelcomeScreen ) == "function" and not utils.HasSeenWelcomeScreen( controller ) then
+		pcall( utils.SetHasSeenWelcomeScreen, controller )
+	end
+	if type( utils ) == "table" and type( utils.HasSeenMOTDToday ) == "function" and utils.HasSeenMOTDToday( controller ) then
+		return false
+	end
+	if Engine.GetDvarString( "motd" ) == "" then
+		return false
+	end
+	if type( utils ) == "table" and type( utils.SetHasSeenMOTDToday ) == "function" then
+		pcall( utils.SetHasSeenMOTDToday, controller )
+	end
+	LUI.FlowManager.RequestPopupMenu( nil, "motd_main", false, controller, false, {
+		layoutQueue = {
+			"motd"
+		}
+	} )
+	return true
+end
+
+local function hook_motd()
+	if motd_hooked then
+		return true
+	end
+	local utils = package.loaded["LUI.mp_menus.MOTDUtils"]
+	if type( utils ) ~= "table" or type( utils.TryForceOpenMOTD ) ~= "function" then
+		return false
+	end
+	utils.TryForceOpenMOTD = codx_open_motd
+	if rawget( _G, "TryForceOpenMOTD" ) ~= nil then
+		rawset( _G, "TryForceOpenMOTD", codx_open_motd )
+	end
+	motd_hooked = true
+	return true
+end
+
 local function hook_build_items()
 	if not LUI or not LUI.MenuBuilder or type( LUI.MenuBuilder.buildItems ) ~= "function" then
 		return false
@@ -255,6 +278,7 @@ local function hook_build_items()
 		hook_popup_feeders()
 		hook_camos()
 		hook_prestige()
+		hook_motd()
 		if type( def ) == "table" then
 			filter_children( def.children )
 		end
@@ -278,12 +302,19 @@ local function hook_build_add_child()
 		if type( def ) == "table" and def.id == pause_mute_id then
 			return nil
 		end
+		if type( def ) == "table" and def.id == "btn_MPTeamChange_3" then
+			local pc_server = Engine.GetDvarString( "codx_ks_selected" )
+			if type( pc_server ) == "string" and pc_server ~= "" then
+				return nil
+			end
+		end
 		local child = original( parent, def, ... )
 		if type( def ) == "table" and def.id == pause_quit_after and parent then
+			pcall( original, parent, pause_gap_def( parent ) )
 			local ok, failure = pcall( original, parent, pause_quit_def( def ) )
 			if not ok then
 				local reason = string.gsub( tostring( failure ), "\"", "'" )
-				Engine.Exec( "set codx_lua_pause \"quit row failed: " .. reason .. "\"" )
+				pcall( Engine.Exec, "set codx_lua_error \"pause quit row: " .. string.sub( reason, 1, 180 ) .. "\"" )
 			end
 		end
 		return child
@@ -333,18 +364,150 @@ end
 
 hide_widgets()
 
-local frontend_state = frontend_only() and "friends frontend only" or "friends missing"
+frontend_only()
 
-local pause_state = hook_build_add_child() and "pause hooked" or "pause missing"
+do
+	local PING_HEADER_WIDTH = 32
+	local PING_ROW_WIDTH = 40
+	local SCORELIST_WIDTH = 325
+	local SCORELIST_HEIGHT = 500
+	local SCORELIST_RIGHT = -10
 
-local popup_state = hook_popup_feeders() and "popup hooked" or "popup missing"
+	local function ping_column( list )
+		if type( list ) ~= "table" then
+			return
+		end
+		local count = #list
+		if count < 1 then
+			return
+		end
+		for index = 1, count do
+			local column = list[index]
+			if type( column ) ~= "table" or type( column[2] ) ~= "string" or type( column[3] ) ~= "number" or type( column[4] ) ~= "number" then
+				return
+			end
+			if column[2] == "ping" then
+				return
+			end
+		end
+		list[count + 1] = { Engine.Localize( "@CODX_PING" ), "ping", PING_HEADER_WIDTH, PING_ROW_WIDTH }
+	end
 
-local camo_state = hook_camos() and "camos hooked" or "camos later"
+	local function hook_scoreboard()
+		local base_ipairs = rawget( _G, "ipairs" )
+		local hooked = false
+		for name, module in pairs( package.loaded ) do
+			if type( name ) == "string" and type( module ) == "table" and string.find( string.lower( name ), "scorelisthud", 1, true ) then
+				if not rawget( module, "codxPing" ) then
+					rawset( module, "codxPing", true )
+					rawset( module, "ipairs", function ( list )
+						pcall( ping_column, list )
+						return base_ipairs( list )
+					end )
+				end
+				hooked = true
+			end
+		end
+		return hooked
+	end
+
+	local function wide_state( width, alpha )
+		return {
+			topAnchor = true,
+			leftAnchor = false,
+			bottomAnchor = false,
+			rightAnchor = true,
+			top = 0,
+			height = SCORELIST_HEIGHT,
+			right = SCORELIST_RIGHT,
+			width = width,
+			alpha = alpha
+		}
+	end
+
+	local function widen( hud )
+		hud:registerAnimationState( "codx_active", wide_state( SCORELIST_WIDTH + PING_ROW_WIDTH, 1 ) )
+		local animate = hud.animateToState
+		hud.animateToState = function ( self, name, ... )
+			if name == "active" then
+				name = "codx_active"
+			end
+			return animate( self, name, ... )
+		end
+	end
+
+	local function widen_scoreboard()
+		local types = LUI.MenuBuilder and LUI.MenuBuilder.m_types
+		local build = type( types ) == "table" and rawget( types, "scorelistHudDef" )
+		if type( build ) ~= "function" or rawget( types, "codxPingWide" ) then
+			return
+		end
+		rawset( types, "codxPingWide", true )
+		rawset( types, "scorelistHudDef", function ( ... )
+			local hud = build( ... )
+			local ok, failure = pcall( widen, hud )
+			if not ok then
+				local report = "scoreboard not widened: " .. string.gsub( tostring( failure ), "\"", "'" )
+				pcall( Engine.Exec, "set codx_lua_error \"" .. string.sub( report, 1, 200 ) .. "\"" )
+			end
+			return hud
+		end )
+	end
+
+	pcall( widen_scoreboard )
+
+	if not hook_scoreboard() and LUI.MenuBuilder and type( LUI.MenuBuilder.registerType ) == "function" then
+		local register = LUI.MenuBuilder.registerType
+		local done = false
+		LUI.MenuBuilder.registerType = function ( ... )
+			local result = register( ... )
+			if not done then
+				done = hook_scoreboard()
+			end
+			pcall( widen_scoreboard )
+			return result
+		end
+	end
+end
+
+hook_build_add_child()
+
+hook_popup_feeders()
+
+hook_camos()
 
 hook_prestige()
 
-if hook_build_items() then
-	Engine.Exec( "set codx_lua_menus \"hooked, " .. popup_state .. ", " .. pause_state .. ", " .. frontend_state .. ", " .. camo_state .. "\"" )
-else
-	Engine.Exec( "set codx_lua_menus \"missing, " .. popup_state .. ", " .. pause_state .. ", " .. frontend_state .. "\"" )
+Engine.AnyoneHasAliensDLC = function ( ... )
+	return true
 end
+
+Engine.AnyoneHasSeasonPass = function ( ... )
+	return true
+end
+
+do
+	local request_popup = LUI.FlowManager.RequestPopupMenu
+	LUI.FlowManager.RequestPopupMenu = function ( self, menu, ... )
+		if menu == "motd_main" then
+			local options = select( 4, ... )
+			if type( options ) == "table" and type( options.layoutQueue ) == "table" then
+				local kept = {}
+				for index = 1, #options.layoutQueue, 1 do
+					if options.layoutQueue[index] == "motd" then
+						kept[#kept + 1] = "motd"
+					end
+				end
+				if #kept == 0 then
+					return nil
+				end
+				options.layoutQueue = kept
+			end
+		end
+		return request_popup( self, menu, ... )
+	end
+end
+
+hook_motd()
+
+hook_build_items()

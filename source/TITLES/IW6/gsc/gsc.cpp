@@ -39,6 +39,5 @@ bool iw6_gsc_install()
         return false;
     }
 
-    printf("[gsc] engine ready\n");
-    return iw6_gsc_loader_install();
+    return iw_gsc_loader_install();
 }

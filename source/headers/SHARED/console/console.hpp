@@ -48,6 +48,7 @@ void console_set_inspector(console_inspect_t inspector);
 bool console_inspect_batch(console_inspect_batch_t* batch);
 bool console_describe_wait(const char* name, console_detail_t* out);
 bool console_inspect(const char* name, char* out, size_t size);
+const char* console_build_line();
 void console_service();
 void console_set_dictionary(const char* text);
 const char* console_dictionary();

@@ -35,8 +35,22 @@ local function status_text()
 	return codx_text( "CODX_SERVER_COUNT", count )
 end
 
+local function favorite_helper( element, favorite )
+	local data = LUI.FlowManager.GetMenuScopedDataFromElement( element )
+	if data and data.menu then
+		data.menu:processEvent( {
+			name = "add_button_helper_text",
+			button_ref = "button_alt2",
+			helper_text = codx_text( favorite and "CODX_UNFAVORITE" or "CODX_FAVORITE" ),
+			side = "left",
+			clickable = true
+		} )
+	end
+end
+
 local function browser_create( element, event )
 	local data = LUI.FlowManager.GetMenuScopedDataFromElement( element )
+	data.menu = element
 	data.signature = nil
 	element:processEvent( {
 		name = "add_button_helper_text",
@@ -68,6 +82,10 @@ local function browser_update( element, event )
 	if signature ~= data.signature then
 		data.signature = signature
 		list_rebuild( element )
+		element:dispatchEventToRoot( {
+			name = "iw6_sl_bar_hide",
+			dispatchChildren = true
+		} )
 		element:processEvent( {
 			name = "gain_focus",
 			immediate = true
@@ -88,13 +106,60 @@ local function browser_refresh( element, event )
 	end
 end
 
+local sl_password = { address = nil, text = "", waiting = false }
+
+function sl_password.clean( text )
+	return ( string.gsub( text or "", "[\"\\;%c]", "" ) )
+end
+
+function sl_password.connect( address, password )
+	Engine.Exec( "set iw6_sl_password \"" .. sl_password.clean( password ) .. "\"" )
+	Engine.Exec( "set iw6_sl_joined " .. address )
+	Engine.Exec( "set iw6_sl_connect " .. address )
+end
+
+function sl_password.ask( controller )
+	local lobby = rawget( _G, "Lobby" )
+	local codx_cod = rawget( _G, "CoD" )
+	local limit = type( lobby ) == "table" and tonumber( lobby.PasswordLength ) or 32
+	local kind = type( codx_cod ) == "table" and type( codx_cod.KeyboardInputTypes ) == "table" and tonumber( codx_cod.KeyboardInputTypes.Password ) or nil
+	sl_password.waiting = true
+	if kind then
+		Engine.OpenScreenKeyboard( controller, codx_text( "CODX_PASSWORD" ), sl_password.text, limit, false, false, kind )
+	else
+		Engine.OpenScreenKeyboard( controller, codx_text( "CODX_PASSWORD" ), sl_password.text, limit, false, false )
+	end
+end
+
+function sl_password.typed( element, event )
+	if not sl_password.waiting then
+		return
+	end
+	sl_password.waiting = false
+	local address = sl_password.address
+	if type( event.text ) ~= "string" or not address or address == "" then
+		return
+	end
+	sl_password.text = sl_password.clean( event.text )
+	sl_password.connect( address, sl_password.text )
+end
+
 local function browser_join( element, event )
 	local record = Engine.GetDvarString( string.format( "iw6_sl_%02d", event.idx ) )
-	local address = split_record( record or "" )[7]
-	if address and address ~= "" then
-		Engine.Exec( "set iw6_sl_joined " .. address )
-		Engine.Exec( "set iw6_sl_connect " .. address )
+	local fields = split_record( record or "" )
+	local address = fields[7]
+	if not address or address == "" then
+		return
 	end
+	if fields[12] == "1" then
+		if sl_password.address ~= address then
+			sl_password.text = ""
+		end
+		sl_password.address = address
+		sl_password.ask( event.controller or Engine.GetFirstActiveController() )
+		return
+	end
+	sl_password.connect( address, "" )
 end
 
 local function box( id, left, top, right, bottom, color, alpha )
@@ -378,8 +443,6 @@ local function detail_panel()
 	local image_top = sl_top + 30
 	local image_bottom = image_top + sl_image_height
 	local info_top = image_bottom + 14
-	local label_width = 100
-	local grey = Colors.cac_label_text
 	return {
 		type = "UIElement",
 		id = "iw6_sl_detail_id",
@@ -435,22 +498,7 @@ local function detail_panel()
 			label( "iw6_sl_detail_address", "", left + 10, image_bottom - 20, right - 10, 14, nil, Colors.white, function ( row )
 				return row.address
 			end, LUI.Alignment.Right ),
-			label( "iw6_sl_detail_players_label", codx_text( "CODX_PLAYERS" ), left, info_top, left + label_width, 16, nil, grey ),
-			label( "iw6_sl_detail_players", "", left + label_width, info_top, right, 16, nil, Colors.white, function ( row )
-				local text = row.clients .. " / " .. row.maxClients
-				if row.bots ~= "0" then
-					text = text .. "  (" .. codx_text( "CODX_BOT_COUNT", row.bots ) .. ")"
-				end
-				return text
-			end ),
-			label( "iw6_sl_detail_ping_label", codx_text( "CODX_PING" ), left, info_top + 26, left + label_width, 16, nil, grey ),
-			label( "iw6_sl_detail_ping", "", left + label_width, info_top + 26, right, 16, nil, Colors.white, function ( row )
-				if row.ping < 0 then
-					return "--"
-				end
-				return codx_text( "CODX_PING_MS", row.ping )
-			end ),
-			label( "iw6_sl_detail_lock", "", left, info_top + 52, right, 16, nil, sl_accent, function ( row )
+			label( "iw6_sl_detail_lock", "", left, info_top, right, 16, nil, sl_accent, function ( row )
 				if row.locked then
 					return codx_text( "CODX_PASSWORD_PROTECTED" )
 				end
@@ -470,10 +518,10 @@ local function detail_panel()
 						bottomAnchor = false,
 						leftAnchor = true,
 						rightAnchor = false,
-						left = left,
-						top = sl_top + 4,
-						width = right - left,
-						height = 16,
+						left = left + 10,
+						top = image_bottom - 40,
+						width = right - left - 20,
+						height = 14,
 						red = sl_accent.r,
 						green = sl_accent.g,
 						blue = sl_accent.b,
@@ -483,16 +531,100 @@ local function detail_panel()
 				handlers = {
 					iw6_sl_focus = function ( element, event )
 						sl_focused = event.row
-						element:setText( is_favorite( event.row.address ) and codx_text( "CODX_FAVORITE_CAPS" ) or "" )
+						local favorite = is_favorite( event.row.address )
+						element:setText( favorite and codx_text( "CODX_FAVORITE_CAPS" ) or "" )
+						favorite_helper( element, favorite )
 					end,
 					iw6_sl_fav_state = function ( element, event )
 						element:setText( event.favorite and codx_text( "CODX_FAVORITE_CAPS" ) or "" )
+						favorite_helper( element, event.favorite )
 					end,
 					iw6_sl_tab = function ( element, event )
 						element:setText( "" )
 					end
 				}
 			}
+		}
+	}
+end
+
+local function scroll_bar()
+	local track_top = sl_top + 30
+	local track_height = sl_bottom - track_top
+	local visible = math.max( 1, math.floor( track_height / sl_row_height ) )
+	local first = 1
+	local width = 5
+	local track = box( "iw6_sl_bar_track", 0, 0, width, track_height, { r = 0.75, g = 0.75, b = 0.75 }, 0 )
+	local thumb = box( "iw6_sl_bar_thumb", 0, 0, width, track_height, sl_accent, 0 )
+	local function place( element, event, is_thumb )
+		local total = event.total or 0
+		local number = event.number or 0
+		local state = {
+			topAnchor = true,
+			bottomAnchor = false,
+			leftAnchor = true,
+			rightAnchor = false,
+			left = 0,
+			width = width,
+			top = 0,
+			height = track_height,
+			alpha = 0
+		}
+		if visible < total and 0 < number then
+			if number < first then
+				first = number
+			elseif first + visible - 1 < number then
+				first = number - visible + 1
+			end
+			first = math.max( 1, math.min( first, total - visible + 1 ) )
+			if is_thumb then
+				local size = math.max( 18, math.floor( track_height * visible / total ) )
+				state.top = math.floor( (track_height - size) * (first - 1) / (total - visible) )
+				state.height = size
+				state.alpha = 1
+			else
+				state.alpha = 0.25
+			end
+		else
+			first = 1
+		end
+		element:registerAnimationState( "codx_bar", state )
+		element:animateToState( "codx_bar", is_thumb and 120 or 0 )
+	end
+	track.handlers = {
+		iw6_sl_focus = function ( element, event )
+			place( element, event, false )
+		end,
+		iw6_sl_bar_hide = function ( element, event )
+			place( element, {}, false )
+		end
+	}
+	thumb.handlers = {
+		iw6_sl_focus = function ( element, event )
+			place( element, event, true )
+		end,
+		iw6_sl_bar_hide = function ( element, event )
+			place( element, {}, true )
+		end
+	}
+	return {
+		type = "UIElement",
+		id = "iw6_sl_bar",
+		states = {
+			default = {
+				topAnchor = true,
+				bottomAnchor = false,
+				leftAnchor = true,
+				rightAnchor = false,
+				left = sl_list_right + 10,
+				top = track_top,
+				width = width,
+				height = track_height
+			}
+		},
+		children = {
+			track,
+			thumb
 		}
 	}
 end
@@ -515,7 +647,8 @@ local function server_browser_def()
 		},
 		handlers = {
 			menu_create = browser_create,
-			iw6_select_server = browser_join
+			iw6_select_server = browser_join,
+			text_input_complete = sl_password.typed
 		},
 		children = {
 			{
@@ -565,8 +698,7 @@ local function server_browser_def()
 						id = "iw6_sl_list_id",
 						focusable = true,
 						properties = {
-							use_scrollbar = true,
-							bar_width = 6
+							use_scrollbar = false
 						},
 						states = {
 							default = {
@@ -590,6 +722,7 @@ local function server_browser_def()
 					}
 				}
 			},
+			scroll_bar(),
 			label( "iw6_sl_counter_id", "0 / 0", sl_list_left, sl_bottom + 10, sl_list_left + 200, 16, nil, Colors.white, function ( row, event )
 				return event.number .. " / " .. event.total
 			end ),

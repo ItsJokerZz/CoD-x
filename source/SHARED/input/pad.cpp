@@ -16,14 +16,15 @@ static constexpr uint8_t STICK_HIGH = 192;
 static constexpr uint8_t STICK_CENTER = 128;
 static constexpr uint8_t TRIGGER_ACTIVE = 64;
 static constexpr int PRESS_SLOTS = 8;
-static constexpr uint32_t OPEN_CHORD = SCE_PAD_BUTTON_L1 | SCE_PAD_BUTTON_R1;
+static constexpr int SWIPE_TRAVEL = 300;
+static constexpr int SWIPE_TICKS = 60;
 static constexpr char PAD_MODULE[] = "libScePad.sprx";
 static constexpr char USER_MODULE[] = "libSceUserService.sprx";
 static constexpr char KEYBOARD_TITLE[] = "CoD-x console";
 
 struct buttons_t
 {
-    bool touch;
+    bool press;
     bool circle;
     bool cross;
     bool up;
@@ -37,6 +38,14 @@ struct pad_t
     buttons_t was;
     int       repeat;
     bool      cross_held;
+    bool      touching;
+    bool      touch_used;
+    uint8_t   touch_id;
+    int       touch_ticks;
+    int       start_x;
+    int       start_y;
+    int       last_x;
+    int       last_y;
 };
 
 static ScePthread g_thread;
@@ -73,11 +82,6 @@ static void filter(int32_t handle, ScePadData* data)
         data->rightStick.y = STICK_CENTER;
         data->analogButtons.l2 = 0;
         data->analogButtons.r2 = 0;
-        data->touchData.touchNum = 0;
-    }
-    else if (g_enabled && (data->buttons & OPEN_CHORD) == OPEN_CHORD && (data->buttons & SCE_PAD_BUTTON_TOUCH_PAD))
-    {
-        data->buttons &= ~(OPEN_CHORD | SCE_PAD_BUTTON_TOUCH_PAD);
         data->touchData.touchNum = 0;
     }
 }
@@ -213,14 +217,16 @@ static void refresh_pads()
         {
             if (g_pads[j].handle == found[i].handle)
             {
-                found[i].was = g_pads[j].was;
-                found[i].repeat = g_pads[j].repeat;
+                const int32_t user = found[i].user;
+
+                found[i] = g_pads[j];
+                found[i].user = user;
             }
         }
     }
 
     if (count != g_pad_count)
-        printf("[input] %d pad(s) found, hold L1 and R1 and press the touchpad on any of them to open the console\n", count);
+        printf("[input] %d pad(s) found, swipe down on the touchpad of any of them to open the console\n", count);
 
     memcpy(g_pads, found, sizeof(found));
     g_pad_count = count;
@@ -239,16 +245,11 @@ static bool open_dialog(const char* title, const char* initial, char* typed, siz
 
 static void type_command()
 {
-    static char last[KEYBOARD_TEXT_MAX] = "";
-    char shown[KEYBOARD_TEXT_MAX];
     char typed[KEYBOARD_TEXT_MAX];
 
-    edit_console_text(shown, sizeof(shown));
-
-    if (!open_dialog(KEYBOARD_TITLE, shown[0] ? shown : last, typed, sizeof(typed)))
+    if (!open_dialog(KEYBOARD_TITLE, "", typed, sizeof(typed)))
         return;
 
-    str_copy(last, sizeof(last), typed);
     edit_console_submit(typed);
 }
 
@@ -360,6 +361,63 @@ uint8_t input_left_stick_y(int player)
     return player >= 0 && player < USERS_MAX ? g_stick_y[player] : STICK_CENTER;
 }
 
+static void open_from_pad(pad_t* pad)
+{
+    g_owner = pad->handle;
+    console_set_player(player_of(pad->user));
+    overlay_set_visible(true);
+    overlay_scroll(-SCROLL_END);
+}
+
+static void track_touch(const ScePadData& data, pad_t* pad)
+{
+    if (data.touchData.touchNum > 0)
+    {
+        const ScePadTouch& point = data.touchData.touch[0];
+
+        if (!pad->touching || point.id != pad->touch_id)
+        {
+            pad->touching = true;
+            pad->touch_used = data.touchData.touchNum > 1;
+            pad->touch_id = point.id;
+            pad->touch_ticks = 0;
+            pad->start_x = pad->last_x = point.x;
+            pad->start_y = pad->last_y = point.y;
+            return;
+        }
+
+        pad->last_x = point.x;
+        pad->last_y = point.y;
+        ++pad->touch_ticks;
+
+        if (data.touchData.touchNum > 1)
+            pad->touch_used = true;
+
+        const int across = abs(pad->last_x - pad->start_x);
+        const int down = pad->last_y - pad->start_y;
+
+        if (pad->touch_used || g_dialog || pad->touch_ticks > SWIPE_TICKS)
+            return;
+
+        if (!overlay_visible() && down >= SWIPE_TRAVEL && down > across * 2)
+        {
+            pad->touch_used = true;
+            open_from_pad(pad);
+        }
+        else if (overlay_visible() && -down >= SWIPE_TRAVEL && -down > across * 2)
+        {
+            pad->touch_used = true;
+            g_owner = pad->handle;
+            close_console();
+            g_grace = CLOSE_GRACE_TICKS;
+        }
+
+        return;
+    }
+
+    pad->touching = false;
+}
+
 static void run_tick(const ScePadData& data, pad_t* pad)
 {
     buttons_t* const was = &pad->was;
@@ -373,8 +431,6 @@ static void run_tick(const ScePadData& data, pad_t* pad)
         (data.buttons & SCE_PAD_BUTTON_DOWN) != 0 || data.rightStick.y > STICK_HIGH
     };
 
-    const bool chord = (data.buttons & OPEN_CHORD) == OPEN_CHORD;
-
     if (now.cross && !pad->cross_held && !overlay_visible() && !g_dialog)
         __sync_fetch_and_add(&g_cross_presses, 1u);
 
@@ -384,28 +440,14 @@ static void run_tick(const ScePadData& data, pad_t* pad)
     {
         *was = {};
         *repeat = 0;
+        pad->touching = false;
         return;
     }
 
-    if (now.touch && !was->touch)
-    {
-        if (!overlay_visible())
-        {
-            if (chord)
-            {
-                const int player = player_of(pad->user);
+    track_touch(data, pad);
 
-                g_owner = pad->handle;
-                console_set_player(player);
-                overlay_set_visible(true);
-                overlay_scroll(-SCROLL_END);
-            }
-        }
-        else
-        {
-            toggle_log();
-        }
-    }
+    if (now.press && !was->press && overlay_visible())
+        toggle_log();
 
     if (now.circle && !was->circle && overlay_visible())
     {
@@ -419,7 +461,7 @@ static void run_tick(const ScePadData& data, pad_t* pad)
 
     if (!overlay_visible())
     {
-        *was = { now.touch, now.circle, false, false, false };
+        *was = { now.press, now.circle, false, false, false };
         *repeat = 0;
         return;
     }
@@ -468,6 +510,7 @@ static void* run(void*)
             if (scePadReadState(g_pads[i].handle, &data) < 0 || !data.connected)
             {
                 g_pads[i].was = {};
+                g_pads[i].touching = false;
 
                 if (const int player = player_of(g_pads[i].user); player >= 0 && player < USERS_MAX)
                     g_stick_y[player] = STICK_CENTER;

@@ -3,26 +3,10 @@
 static constexpr size_t PATH_BUFFER = 256;
 static constexpr int IDENTITY_SLOT = 0;
 
-struct user_kind_t
-{
-    const char* folder;
-    const char* prefix;
-    const char* suffix;
-};
-
-static constexpr user_kind_t USER_KINDS[] = {
-    { "config", nullptr, ".cfg" },
-    { "config", nullptr, ".cfg.bak" },
-    { "stats", "stats_", nullptr },
-    { "loadouts", "loadouts_", nullptr },
-    { "modified", "earned", nullptr },
-};
-
 static constexpr int USER_WAIT_TICKS = 1200;
 static constexpr char LOCAL_FOLDER[] = "storage/local";
 
 static uint32_t g_user = 0;
-static uint32_t g_made = 0;
 static bool g_announced = false;
 static bool g_local = false;
 static int g_waited = 0;
@@ -81,57 +65,11 @@ bool iw6_user_folder(char* out, size_t size)
     return g_local && data_path(out, size, LOCAL_FOLDER) && (dir_exists(out) || dir_make_all(out));
 }
 
-static const char* user_kind(const char* leaf, size_t* index)
-{
-    if (strchr(leaf, '/'))
-        return nullptr;
-
-    const size_t length = strlen(leaf);
-
-    for (size_t i = 0; i < sizeof(USER_KINDS) / sizeof(USER_KINDS[0]); ++i)
-    {
-        const user_kind_t& kind = USER_KINDS[i];
-
-        if (kind.prefix && strncmp(leaf, kind.prefix, strlen(kind.prefix)))
-            continue;
-
-        if (kind.suffix && (length < strlen(kind.suffix) || strcmp(leaf + length - strlen(kind.suffix), kind.suffix)))
-            continue;
-
-        *index = i;
-        return kind.folder;
-    }
-
-    return nullptr;
-}
-
 bool iw6_user_file(const char* leaf, char* out, size_t size)
 {
     char folder[PATH_BUFFER];
 
-    if (!leaf || !iw6_user_folder(folder, sizeof(folder)))
-        return false;
-
-    size_t index = 0;
-    const char* const kind = user_kind(leaf, &index);
-
-    if (!kind)
-        return snprintf(out, size, "%s/%s", folder, leaf) < (int)size;
-
-    char sub[PATH_BUFFER + 16];
-
-    if (snprintf(sub, sizeof(sub), "%s/%s", folder, kind) >= (int)sizeof(sub))
-        return false;
-
-    const uint32_t bit = 1u << index;
-
-    if (!(g_made & bit))
-    {
-        dir_make_all(sub);
-        g_made |= bit;
-    }
-
-    return snprintf(out, size, "%s/%s", sub, leaf) < (int)size;
+    return leaf && iw6_user_folder(folder, sizeof(folder)) && data_user_sorted(folder, leaf, out, size);
 }
 
 bool iw6_user_config(char* out, size_t size)

@@ -5,7 +5,8 @@ enum class game : uint8_t
     Unsupported,
     IW6,
     H1,
-    T7
+    T7,
+    S1
 };
 
 inline constexpr int LOCAL_PLAYERS = 2;

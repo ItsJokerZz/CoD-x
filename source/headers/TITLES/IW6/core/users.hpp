@@ -2,7 +2,6 @@
 
 inline constexpr char IW6_SETTINGS_FILE[] = "config.cfg";
 inline constexpr char IW6_GRAPHICS_FILE[] = "graphics.cfg";
-inline constexpr char IW6_BINDS_FILE[] = "binds.cfg";
 inline constexpr char IW6_STATS_FILE[] = "stats_profile";
 inline constexpr char IW6_STATS_BACKUP[] = "stats_profile.bak";
 

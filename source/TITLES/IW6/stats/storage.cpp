@@ -11,6 +11,8 @@ static constexpr int ENSURE_ATTEMPTS = 8;
 static constexpr int ENSURE_GAP_FRAMES = 120;
 static constexpr int AUTOSAVE_FRAMES = 256;
 static constexpr int AUTOSAVE_SETTLE = 4;
+static constexpr uint32_t IN_GAME_SAVE_FRAMES = 1800;
+static uint32_t g_in_game_frames = 0;
 static constexpr char IN_GAME_DVAR[] = "cl_ingame";
 
 static uint8_t g_scratch[IW6_PROFILE_SIZE];
@@ -23,6 +25,19 @@ static int g_since_save = 0;
 static bool g_primed = false;
 static bool g_was_in_game = false;
 static bool g_backed_up = false;
+static void* LiveStorage_CompareStatsVsStableBuffer_s = nullptr;
+
+static void LiveStorage_CompareStatsVsStableBuffer_d(uint32_t)
+{
+}
+
+void iw6_storage_install()
+{
+    const bool hooked = HOOK(LiveStorage_CompareStatsVsStableBuffer, (uintptr_t)get_base_address() + iw6_addr::profile::LiveStorage_CompareStatsVsStableBuffer);
+
+    if (!hooked)
+        printf("[storage] the stats revert check could not be hooked, stats earned on a server may be LOST after leaving\n");
+}
 
 static uintptr_t base()
 {
@@ -76,7 +91,9 @@ bool iw6_profile_backup()
         return g_backed_up;
 
     g_backed_up = file_copy(path, backup);
-    printf("[storage] %s %s to %s\n", g_backed_up ? "backed up" : "could NOT back up", path, backup);
+
+    if (!g_backed_up)
+        printf("[storage] could NOT back up %s to %s\n", path, backup);
 
     return g_backed_up;
 }
@@ -100,7 +117,7 @@ static bool load(uint32_t client)
 
     if (stored != computed)
     {
-        printf("[storage] %s has crc %08X but its data checks out as %08X, it is ignored and the game's defaults are used\n", path, stored, computed);
+        printf("[storage] %s fails its checksum, it is ignored and the game's defaults are used\n", path);
         return false;
     }
 
@@ -113,12 +130,12 @@ static bool load(uint32_t client)
 
     const bool loaded = iw6_profile_loaded(client);
 
-    printf("[storage] profile restored from %s (crc %08X), the game %s it\n", path, stored, loaded ? "accepted" : "still refused");
+    printf("[storage] profile restored from %s, the game %s it\n", path, loaded ? "accepted" : "still refused");
 
     return loaded;
 }
 
-bool iw6_profile_save(uint32_t client)
+static bool profile_save(uint32_t client, bool background)
 {
     char path[256];
 
@@ -130,11 +147,20 @@ bool iw6_profile_save(uint32_t client)
 
     *(uint32_t*)block = crc;
 
+    if (background)
+        return file_write_atomic_async(path, block, IW6_PROFILE_SIZE);
+
     const bool saved = file_write_atomic(path, block, IW6_PROFILE_SIZE);
 
-    printf("[storage] profile %s %s (crc %08X)\n", saved ? "saved to" : "could NOT be saved to", path, crc);
+    if (!saved)
+        printf("[storage] the profile could NOT be saved to %s\n", path);
 
     return saved;
+}
+
+bool iw6_profile_save(uint32_t client)
+{
+    return profile_save(client, false);
 }
 
 static bool ensure(uint32_t client)
@@ -180,9 +206,30 @@ static uint32_t block_hash(uint32_t client)
     return hash;
 }
 
+static void save_in_game()
+{
+    if (++g_in_game_frames < IN_GAME_SAVE_FRAMES || !iw6_profile_loaded(PLAYER))
+        return;
+
+    g_in_game_frames = 0;
+
+    const uint32_t now = block_hash(PLAYER);
+
+    if (now != g_last_saved && profile_save(PLAYER, true))
+        g_last_saved = now;
+}
+
 static void autosave(bool in_game)
 {
-    if (in_game || ++g_frames % AUTOSAVE_FRAMES || !iw6_profile_loaded(PLAYER))
+    if (in_game)
+    {
+        save_in_game();
+        return;
+    }
+
+    g_in_game_frames = 0;
+
+    if (++g_frames % AUTOSAVE_FRAMES || !iw6_profile_loaded(PLAYER))
         return;
 
     const uint32_t now = block_hash(PLAYER);
@@ -214,7 +261,7 @@ static void autosave(bool in_game)
 
 void iw6_storage_frame()
 {
-    if (!iw6_console_ready() || !iw6_user_ready())
+    if (!iw_console_ready() || !iw6_user_ready())
         return;
 
     if (!iw6_profile_loaded(PLAYER) && g_ensure_attempts < ENSURE_ATTEMPTS && g_ensure_wait-- <= 0)
@@ -224,7 +271,7 @@ void iw6_storage_frame()
         ensure(PLAYER);
     }
 
-    const bool in_game = iw6_dvar_on(IN_GAME_DVAR, false);
+    const bool in_game = iw_dvar_on(IN_GAME_DVAR, false);
 
     if (g_was_in_game && !in_game)
         iw6_profile_save(PLAYER);

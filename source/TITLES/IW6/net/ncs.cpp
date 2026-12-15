@@ -221,9 +221,68 @@ static const ncs_asset_t PC_NCS[] = {
 
 static constexpr uint32_t PC_NCS_COUNT = sizeof(PC_NCS) / sizeof(PC_NCS[0]);
 
+static constexpr uint32_t NCS_INDEXED_GROUPS = 0x47FFBF;
+static constexpr uint32_t NCS_GROUP_COUNT = 23;
+static constexpr size_t NCS_GROUP_LIST_STRIDE = 16;
+static constexpr size_t NCS_GROUP_LIST_USED = 8;
+
 static uintptr_t g_base = 0;
 static void* DB_GetAllXAssetOfType_s = nullptr;
-static bool g_ncs_logged = false;
+static void* NCS_AddList_s = nullptr;
+static ncs_asset_t g_trimmed[NCS_LIST_MAX] = {};
+static const ncs_asset_t* g_trimmed_from[NCS_LIST_MAX] = {};
+static uint32_t g_trimmed_count = 0;
+static uint32_t g_trim_logged = 0;
+
+static const ncs_asset_t* trimmed_copy(const ncs_asset_t* list, uint32_t keep)
+{
+    uint32_t slot = 0;
+
+    while (slot < g_trimmed_count && g_trimmed_from[slot] != list)
+        ++slot;
+
+    if (slot == g_trimmed_count)
+    {
+        if (g_trimmed_count >= NCS_LIST_MAX)
+            return nullptr;
+
+        ++g_trimmed_count;
+    }
+
+    g_trimmed_from[slot] = list;
+    g_trimmed[slot] = *list;
+    g_trimmed[slot].count = keep;
+    return &g_trimmed[slot];
+}
+
+static uint64_t NCS_AddList_d(const ncs_asset_t* list)
+{
+    using add_list_t = uint64_t (*)(const ncs_asset_t*);
+
+    if (!list || list->type >= NCS_GROUP_COUNT || !((NCS_INDEXED_GROUPS >> list->type) & 1))
+        return ((add_list_t)NCS_AddList_s)(list);
+
+    const uint64_t range = *(const uint64_t*)(g_base + iw6_addr::net::ncsGroupRanges + 8 * (size_t)list->type);
+    const uint32_t room = (uint32_t)(range >> 32) ? (uint32_t)(range >> 32) - 1 : 0;
+    const uint32_t used = *(const uint32_t*)(g_base + iw6_addr::net::ncsGroupLists + NCS_GROUP_LIST_STRIDE * list->type + NCS_GROUP_LIST_USED);
+
+    if (list->count + used <= room)
+        return ((add_list_t)NCS_AddList_s)(list);
+
+    const uint32_t keep = used < room ? room - used : 0;
+    const ncs_asset_t* const trimmed = trimmed_copy(list, keep);
+
+    if (!trimmed)
+        return ((add_list_t)NCS_AddList_s)(list);
+
+    if (!((g_trim_logged >> list->type) & 1))
+    {
+        g_trim_logged |= 1u << list->type;
+        printf("[ncs] %s has %u more strings than this console has room for, they are left out\n", list->name ? list->name : "a net constant list", list->count - keep);
+    }
+
+    return ((add_list_t)NCS_AddList_s)(trimmed);
+}
 
 static uint32_t DB_GetAllXAssetOfType_d(int64_t type, uintptr_t* out)
 {
@@ -232,11 +291,10 @@ static uint32_t DB_GetAllXAssetOfType_d(int64_t type, uintptr_t* out)
     if (type != NCS_ASSET_TYPE || !iw6_protocol_pc_on())
         return count;
 
+    const bool extinction = *(const volatile uint8_t*)(g_base + iw6_addr::net::aliensMode) != 0;
+
     if (!out)
         return count + PC_NCS_COUNT;
-
-    int replaced = 0;
-    int added = 0;
 
     for (uint32_t p = 0; p < PC_NCS_COUNT; ++p)
     {
@@ -246,21 +304,9 @@ static uint32_t DB_GetAllXAssetOfType_d(int64_t type, uintptr_t* out)
             ++i;
 
         if (i < count)
-        {
             out[i] = (uintptr_t)&PC_NCS[p];
-            ++replaced;
-        }
-        else if (count < NCS_LIST_MAX)
-        {
+        else if (!extinction && count < NCS_LIST_MAX)
             out[count++] = (uintptr_t)&PC_NCS[p];
-            ++added;
-        }
-    }
-
-    if (!g_ncs_logged)
-    {
-        g_ncs_logged = true;
-        printf("[ncs] PC server: %d of this console's net constant lists swapped for the PC's and %d PC-only lists added, so model, effect, string and menu numbers match the server\n", replaced, added);
     }
 
     return count;
@@ -272,7 +318,13 @@ bool iw6_ncs_install()
 
     const bool lists = HOOK(DB_GetAllXAssetOfType, g_base + iw6_addr::net::DB_GetAllXAssetOfType);
 
-    printf("[ncs] PC net constant lists %s\n", lists ? "on" : "FAILED");
+    if (!lists)
+        printf("[ncs] the PC net constant lists could not be hooked\n");
 
-    return lists;
+    const bool room = HOOK(NCS_AddList, g_base + iw6_addr::net::NCS_AddList);
+
+    if (!room)
+        printf("[ncs] net constant lists that overflow the console's room still end the join\n");
+
+    return lists && room;
 }

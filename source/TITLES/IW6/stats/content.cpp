@@ -224,7 +224,8 @@ bool iw6_content_install()
     count(HOOK(ClanWars_GetPosition, g_base + iw6_addr::content::ClanWars_GetPosition));
     count(HOOK(ClanWars_GetDivision, g_base + iw6_addr::content::ClanWars_GetDivision));
 
-    printf("[content] %d of %d content hooks on; DLC, class slots and Clan Wars always owned, the rest follow their unlock toggle (weapons_mp, attachments_mp, camos_mp, reticles_mp, killstreaks_mp, perks_mp, class_slots_mp, items_mp, challenges_mp), off by default like BO3\n", hooked, total);
+    if (hooked != total)
+        printf("[content] only %d of %d content hooks are on, some DLC or unlocks may stay locked\n", hooked, total);
 
     return hooked == total;
 }

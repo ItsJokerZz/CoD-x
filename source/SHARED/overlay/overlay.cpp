@@ -535,7 +535,7 @@ static void draw_output(const overlay_backend_t& b, const console_frame_t& f)
     const float w = (f.max_x - f.min_x) - 2.0f * f.pad;
     const float h = (f.max_y - top) - 2.0f * f.pad;
 
-    b.text(b.user, OVERLAY_BUILD_LINE, x, (y + h - CON_BUILD_RAISE * f.scale) + f.line, CON_PROMPT_COLOR);
+    b.text(b.user, console_build_line(), x, (y + h - CON_BUILD_RAISE * f.scale) + f.line, CON_PROMPT_COLOR);
 
     const int stored = lines_count(&g_overlay.log);
     const int visible = (int)(((f.max_y - f.min_y) - 2.0f * f.line - CON_LINES_RESERVE * f.scale) / f.line);

@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="source\data\S1\localize">
+      <UniqueIdentifier>{632e1fbd-608c-4ef9-abdd-e71de06e8de1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include=".github">
+      <UniqueIdentifier>{a22e709d-917d-4e95-abab-8356e8499f44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include=".github\ISSUE_TEMPLATE">
+      <UniqueIdentifier>{5f591469-c8cf-460c-9f68-a20f4c159d8a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="docs">
+      <UniqueIdentifier>{919f2906-580b-410d-a4bb-df3e036604ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="LICENSES">
+      <UniqueIdentifier>{a6a2ffb4-f2b1-4b39-a5f6-89e7d9464351}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\stubs">
+      <UniqueIdentifier>{0dbbaffa-191e-4086-b4cc-0aa8f398be4c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\headers\SHARED\gsc\Common">
       <UniqueIdentifier>{b46ea35f-6b21-44e1-a94a-90984b972193}</UniqueIdentifier>
     </Filter>
@@ -10,11 +28,17 @@
     <Filter Include="source\TITLES\IW6\gsc">
       <UniqueIdentifier>{2715a3a9-653e-447e-9ab2-739a650ac973}</UniqueIdentifier>
     </Filter>
+    <Filter Include="source\TITLES\S1\gsc">
+      <UniqueIdentifier>{5a1c0d3e-7b2f-4e61-9c84-2d6f1e9a0b31}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\SHARED\gsc">
       <UniqueIdentifier>{d7188745-0837-41db-8e74-05e5b2ded72f}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\headers\TITLES\IW6\gsc">
       <UniqueIdentifier>{c92b58ab-c656-4dfa-83d9-43a78a59abf2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\gsc">
+      <UniqueIdentifier>{8e2b4f17-3c9a-4d05-b6e1-7f0a2c5d9e48}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\headers\SHARED\gsc\Writer">
       <UniqueIdentifier>{7dec82ff-8d6f-43e4-9c24-43041195fff5}</UniqueIdentifier>
@@ -48,6 +72,42 @@
     </Filter>
     <Filter Include="source">
       <UniqueIdentifier>{c2b958f1-1f92-40a6-9f91-dd4091e0480c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1">
+      <UniqueIdentifier>{04ae679b-b207-4ff7-b136-6306f976d203}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1">
+      <UniqueIdentifier>{aba88593-5e5a-4188-a8ef-2a521d462632}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1\console">
+      <UniqueIdentifier>{4ecf1b5b-dcf7-41a9-b04f-ef671aadd9ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1\core">
+      <UniqueIdentifier>{f460b612-04d7-43cd-97ca-ebd05efe4a03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1\ui">
+      <UniqueIdentifier>{8788239e-32bf-43ac-8559-28be24fecf5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1\net">
+      <UniqueIdentifier>{e4566d92-e3a3-45ef-adee-3c07ba4f4b41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\net">
+      <UniqueIdentifier>{31d46e44-7361-4f41-880c-955288569f2d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\console">
+      <UniqueIdentifier>{cd937c1d-d79a-4072-9339-20345e7c2304}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\core">
+      <UniqueIdentifier>{14bc18c8-1db0-41c3-9fbd-7d569ec1f1e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\ui">
+      <UniqueIdentifier>{57f85d52-311d-47e2-992c-00f69db99b84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1\online">
+      <UniqueIdentifier>{1faf77fd-d072-4892-8e27-0098ca558714}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\online">
+      <UniqueIdentifier>{c3aee870-d05c-4fc7-af29-7df943dbfcd4}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\TITLES">
       <UniqueIdentifier>{541d30c9-4e8b-41e9-b203-9c8018c285f5}</UniqueIdentifier>
@@ -97,12 +157,6 @@
     <Filter Include="source\TITLES\IW6\core">
       <UniqueIdentifier>{ca4f0496-e1b9-4aa9-b295-770cafda57fe}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\IW6\input">
-      <UniqueIdentifier>{f6deb4f5-c098-4fb3-b7c6-9daa99831ee4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\headers\TITLES\IW6\input">
-      <UniqueIdentifier>{af7104b0-4ea5-43bc-881b-e8f8a2d2b7e7}</UniqueIdentifier>
-    </Filter>
     <Filter Include="source\TITLES\IW6\console">
       <UniqueIdentifier>{f9c86229-e94b-492c-8438-06f8f363a10c}</UniqueIdentifier>
     </Filter>
@@ -114,9 +168,6 @@
     </Filter>
     <Filter Include="source\third_party\7zip">
       <UniqueIdentifier>{9f00b8f5-a506-44c9-b7b9-5da43c88ee72}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\third_party\libjbc">
-      <UniqueIdentifier>{5b8e2c41-7d3a-4f19-9c6e-2a1d4b7e8f30}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\third_party\minhook">
       <UniqueIdentifier>{360dc94a-a4e8-4be9-aac9-93c558d887a8}</UniqueIdentifier>
@@ -214,16 +265,61 @@
     <Filter Include="source\data\IW6\localize">
       <UniqueIdentifier>{5d1e7a42-8c3b-4f9e-a6d2-91b0c7e4f318}</UniqueIdentifier>
     </Filter>
+    <Filter Include="source\data\S1\netconst">
+      <UniqueIdentifier>{8a2d1cb5-843d-489e-b98f-d4ded79741ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\S1">
+      <UniqueIdentifier>{b612e1e0-3a09-42d3-96e6-875e01e2688d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\SHARED">
+      <UniqueIdentifier>{7abf3e21-179c-4ca5-bee0-fa8e45b4c9ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\SHARED\localize">
+      <UniqueIdentifier>{cbc4795c-2315-418c-bcd0-a2453dfdb9a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\S1\emblems">
+      <UniqueIdentifier>{7930c65e-f019-45f3-afb9-41cdf2f06ead}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\S1\lua">
+      <UniqueIdentifier>{e58409f8-8fce-4831-aa5c-28fce8662fa8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\S1\lua\menus">
+      <UniqueIdentifier>{af743b53-e25c-4b72-9872-2669d0fa383e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\data\IW6">
       <UniqueIdentifier>{bfb2f195-abc4-4db9-8b78-d6d5fd9b530c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="source\SHARED\ui">
+      <UniqueIdentifier>{f162748b-86d6-42c2-aa8d-d10956fbc432}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\ui">
+      <UniqueIdentifier>{45953b81-6cc0-4464-a3c6-03b5af200349}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\console\commands">
+      <UniqueIdentifier>{ff3e5a1c-5db9-4dd7-abae-9a2d51af2622}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\console\commands">
+      <UniqueIdentifier>{addff9c3-c406-45fe-b097-c75adda20f01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\IW6\console\commands">
+      <UniqueIdentifier>{ec8c49d7-9a65-4c75-ae3e-99ad0796c2de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\IW6\console\commands">
+      <UniqueIdentifier>{a9789595-2472-443c-909a-ff39753616d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\S1\console\commands">
+      <UniqueIdentifier>{a74dcb48-539e-47a6-8341-6c788684b776}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\S1\console\commands">
+      <UniqueIdentifier>{949041cd-66aa-4007-83e8-2d7232e22210}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="source\TITLES\IW6\gsc\loader.cpp">
-      <Filter>source\TITLES\IW6\gsc</Filter>
+    <ClCompile Include="source\TITLES\S1\gsc\names_ps4.cpp">
+      <Filter>source\TITLES\S1\gsc</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\gsc\mods.cpp">
-      <Filter>source\TITLES\IW6\gsc</Filter>
+    <ClCompile Include="source\TITLES\S1\gsc\gsc.cpp">
+      <Filter>source\TITLES\S1\gsc</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\IW6\gsc\names_ps4.cpp">
       <Filter>source\TITLES\IW6\gsc</Filter>
@@ -235,6 +331,12 @@
       <Filter>source\SHARED\gsc</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\gsc\compile.cpp">
+      <Filter>source\SHARED\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\gsc\mods.cpp">
+      <Filter>source\SHARED\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\gsc\loader.cpp">
       <Filter>source\SHARED\gsc</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\net\roots.cpp">
@@ -270,10 +372,13 @@
     <ClInclude Include="source\headers\SHARED\gsc\Reader\IW.h">
       <Filter>source\headers\SHARED\gsc\Reader</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp">
-      <Filter>source\headers\TITLES\IW6\gsc</Filter>
+    <ClInclude Include="source\headers\TITLES\S1\gsc\gsc.hpp">
+      <Filter>source\headers\TITLES\S1\gsc</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\gsc\mods.hpp">
+    <ClInclude Include="source\headers\TITLES\S1\gsc\Console.h">
+      <Filter>source\headers\TITLES\S1\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp">
       <Filter>source\headers\TITLES\IW6\gsc</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\IW6\gsc\Console.h">
@@ -384,6 +489,12 @@
     <ClInclude Include="source\headers\SHARED\gsc\Titles.h">
       <Filter>source\headers\SHARED\gsc</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\mods.hpp">
+      <Filter>source\headers\SHARED\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\loader.hpp">
+      <Filter>source\headers\SHARED\gsc</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\SHARED\net\roots.hpp">
       <Filter>source\headers\SHARED\net</Filter>
     </ClInclude>
@@ -397,6 +508,9 @@
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
     <None Include="source\data\IW6\lua\menus\kbm.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\killstreaks.lua">
       <Filter>source\data\IW6\lua\menus</Filter>
     </None>
     <None Include="source\data\IW6\lua\menus\browser_rows.lua">
@@ -422,6 +536,63 @@
     </None>
     <None Include="source\data\IW6\lua\menus\buttons.lua">
       <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\emblems\codx_ps4.emblem">
+      <Filter>source\data\S1\emblems</Filter>
+    </None>
+    <None Include="source\data\S1\emblems\codx_ps5.emblem">
+      <Filter>source\data\S1\emblems</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\loot.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\stats_menu.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\pc_options.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\kbm.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\buttons.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\netconst\mp_zombie_ark.txt">
+      <Filter>source\data\S1\netconst</Filter>
+    </None>
+    <None Include="source\data\S1\netconst\mp_zombie_brg.txt">
+      <Filter>source\data\S1\netconst</Filter>
+    </None>
+    <None Include="source\data\S1\netconst\mp_zombie_h2o.txt">
+      <Filter>source\data\S1\netconst</Filter>
+    </None>
+    <None Include="source\data\S1\netconst\mp_zombie_lab.txt">
+      <Filter>source\data\S1\netconst</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\hooks.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\browser_rows.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\browser_menu.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\localize\browser.ini">
+      <Filter>source\data\SHARED\localize</Filter>
+    </None>
+    <None Include="source\data\SHARED\localize\menus.ini">
+      <Filter>source\data\SHARED\localize</Filter>
+    </None>
+    <None Include="source\data\SHARED\localize\keyboard.ini">
+      <Filter>source\data\SHARED\localize</Filter>
+    </None>
+    <None Include="source\data\S1\localize\menus.ini">
+      <Filter>source\data\S1\localize</Filter>
+    </None>
+    <None Include="source\data\S1\localize\browser.ini">
+      <Filter>source\data\S1\localize</Filter>
     </None>
     <None Include="source\data\IW6\lua\menus\hooks.lua">
       <Filter>source\data\IW6\lua\menus</Filter>
@@ -471,6 +642,9 @@
     <ClCompile Include="source\TITLES\IW6\net\protocol.cpp">
       <Filter>source\TITLES\IW6\net</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\net\streaks.cpp">
+      <Filter>source\TITLES\IW6\net</Filter>
+    </ClCompile>
     <ClCompile Include="source\TITLES\IW6\net\ncs.cpp">
       <Filter>source\TITLES\IW6\net</Filter>
     </ClCompile>
@@ -478,6 +652,9 @@
       <Filter>source\TITLES\IW6\net</Filter>
     </ClCompile>
     <ClInclude Include="source\headers\TITLES\IW6\net\protocol.hpp">
+      <Filter>source\headers\TITLES\IW6\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\net\streaks.hpp">
       <Filter>source\headers\TITLES\IW6\net</Filter>
     </ClInclude>
     <ClCompile Include="source\TITLES\IW6\net\join.cpp">
@@ -528,6 +705,9 @@
     <ClCompile Include="source\TITLES\IW6\core\frame.cpp">
       <Filter>source\TITLES\IW6\core</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\core\engine.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
     <ClInclude Include="source\headers\TITLES\IW6\core\addresses.hpp">
       <Filter>source\headers\TITLES\IW6\core</Filter>
     </ClInclude>
@@ -537,48 +717,21 @@
     <ClInclude Include="source\headers\TITLES\IW6\core\frame.hpp">
       <Filter>source\headers\TITLES\IW6\core</Filter>
     </ClInclude>
-    <ClCompile Include="source\TITLES\IW6\input\kbm.cpp">
-      <Filter>source\TITLES\IW6\input</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\input\keys.cpp">
-      <Filter>source\TITLES\IW6\input</Filter>
-    </ClCompile>
-    <ClInclude Include="source\headers\TITLES\IW6\input\kbm.hpp">
-      <Filter>source\headers\TITLES\IW6\input</Filter>
+    <ClInclude Include="source\headers\TITLES\IW6\core\engine.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\input\keys.hpp">
-      <Filter>source\headers\TITLES\IW6\input</Filter>
-    </ClInclude>
-    <ClCompile Include="source\TITLES\IW6\console\binds.cpp">
-      <Filter>source\TITLES\IW6\console</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\IW6\console\console.cpp">
-      <Filter>source\TITLES\IW6\console</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\dvars.cpp">
       <Filter>source\TITLES\IW6\console</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\IW6\console\server.cpp">
       <Filter>source\TITLES\IW6\console</Filter>
     </ClCompile>
-    <ClInclude Include="source\headers\TITLES\IW6\console\binds.hpp">
-      <Filter>source\headers\TITLES\IW6\console</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\IW6\console\console.hpp">
-      <Filter>source\headers\TITLES\IW6\console</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\dvars.hpp">
       <Filter>source\headers\TITLES\IW6\console</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\IW6\console\server.hpp">
       <Filter>source\headers\TITLES\IW6\console</Filter>
     </ClInclude>
-    <ClCompile Include="source\TITLES\IW6\ui\draw.cpp">
-      <Filter>source\TITLES\IW6\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\ui\overlay.cpp">
-      <Filter>source\TITLES\IW6\ui</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\IW6\ui\population.cpp">
       <Filter>source\TITLES\IW6\ui</Filter>
     </ClCompile>
@@ -594,18 +747,12 @@
     <ClCompile Include="source\TITLES\IW6\ui\browser.cpp">
       <Filter>source\TITLES\IW6\ui</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\ui\colors.cpp">
-      <Filter>source\TITLES\IW6\ui</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\IW6\ui\localize.cpp">
       <Filter>source\TITLES\IW6\ui</Filter>
     </ClCompile>
-    <ClInclude Include="source\headers\TITLES\IW6\ui\draw.hpp">
-      <Filter>source\headers\TITLES\IW6\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\ui\overlay.hpp">
-      <Filter>source\headers\TITLES\IW6\ui</Filter>
-    </ClInclude>
+    <ClCompile Include="source\TITLES\IW6\ui\kbm.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
     <ClInclude Include="source\headers\TITLES\IW6\ui\population.hpp">
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
@@ -621,10 +768,10 @@
     <ClInclude Include="source\headers\TITLES\IW6\ui\browser.hpp">
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\ui\colors.hpp">
+    <ClInclude Include="source\headers\TITLES\IW6\ui\localize.hpp">
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\ui\localize.hpp">
+    <ClInclude Include="source\headers\TITLES\IW6\ui\kbm.hpp">
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\IW6\includes.hpp">
@@ -657,6 +804,114 @@
     <ClCompile Include="source\SHARED\game\title.cpp">
       <Filter>source\SHARED\game</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\title.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\frame.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\errors.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\storage.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\mode.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\name.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\engine.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\console.cpp">
+      <Filter>source\TITLES\S1\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\server.cpp">
+      <Filter>source\TITLES\S1\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\lua.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\localize.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\browser.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\netfields.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\omnvars.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\netconst.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\events.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\usercmd.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\streaks.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\join.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\content.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\cards.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\wire.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\host.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\serve.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\fps.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\graphics.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\chat.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\kbm.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\psn.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\demonware.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\party.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\emblems.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\unlock.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\stats.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\loot.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\online\vlobby.cpp">
+      <Filter>source\TITLES\S1\online</Filter>
+    </ClCompile>
     <ClCompile Include="source\TITLES\titles.cpp">
       <Filter>source\TITLES</Filter>
     </ClCompile>
@@ -678,6 +933,12 @@
     <ClCompile Include="source\SHARED\input\mouse.cpp">
       <Filter>source\SHARED\input</Filter>
     </ClCompile>
+    <ClCompile Include="source\SHARED\input\keys.cpp">
+      <Filter>source\SHARED\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\input\kbm.cpp">
+      <Filter>source\SHARED\input</Filter>
+    </ClCompile>
     <ClCompile Include="source\SHARED\console\console.cpp">
       <Filter>source\SHARED\console</Filter>
     </ClCompile>
@@ -688,6 +949,18 @@
       <Filter>source\SHARED\console</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\console\edit.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\dvars.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\bridge.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\binds.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\server.cpp">
       <Filter>source\SHARED\console</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\crash\crash.cpp">
@@ -798,9 +1071,6 @@
     <ClCompile Include="source\SHARED\core\utilities.cpp">
       <Filter>source\SHARED\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\third_party\libjbc\libjbc.c">
-      <Filter>source\third_party\libjbc</Filter>
-    </ClCompile>
     <ClCompile Include="source\third_party\minhook\hde64.c">
       <Filter>source\third_party\minhook</Filter>
     </ClCompile>
@@ -858,6 +1128,66 @@
     <ClCompile Include="source\SHARED\memory\arena.cpp">
       <Filter>source\SHARED\memory</Filter>
     </ClCompile>
+    <ClCompile Include="source\SHARED\ui\draw.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\overlay.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\colors.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\chat.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\browser.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\localize.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\dvars.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\mods.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\server.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\commands.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\commands\network.cpp">
+      <Filter>source\TITLES\IW6\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\commands\stats.cpp">
+      <Filter>source\TITLES\IW6\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\commands\ui.cpp">
+      <Filter>source\TITLES\IW6\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\commands\profile.cpp">
+      <Filter>source\TITLES\IW6\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\console\commands\commands.cpp">
+      <Filter>source\TITLES\IW6\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\commands\network.cpp">
+      <Filter>source\TITLES\S1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\commands\stats.cpp">
+      <Filter>source\TITLES\S1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\commands\ui.cpp">
+      <Filter>source\TITLES\S1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\commands\profile.cpp">
+      <Filter>source\TITLES\S1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\console\commands\commands.cpp">
+      <Filter>source\TITLES\S1\console\commands</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\headers\includes.hpp">
@@ -890,6 +1220,120 @@
     <ClInclude Include="source\headers\SHARED\game\title.hpp">
       <Filter>source\headers\SHARED\game</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\includes.hpp">
+      <Filter>source\headers\TITLES\S1</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\addresses.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\title.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\frame.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\errors.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\storage.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\mode.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\name.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\engine.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\console.hpp">
+      <Filter>source\headers\TITLES\S1\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\server.hpp">
+      <Filter>source\headers\TITLES\S1\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\lua.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\localize.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\browser.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\join.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\content.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\cards.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\wire.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\host.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\serve.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\netfields.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\omnvars.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\netconst.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\events.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\usercmd.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\streaks.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\fps.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\graphics.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\chat.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\kbm.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\psn.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\demonware.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\party.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\emblems.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\unlock.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\stats.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\loot.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\online\vlobby.hpp">
+      <Filter>source\headers\TITLES\S1\online</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\TITLES\titles.hpp">
       <Filter>source\headers\TITLES</Filter>
     </ClInclude>
@@ -911,6 +1355,12 @@
     <ClInclude Include="source\headers\SHARED\input\mouse.hpp">
       <Filter>source\headers\SHARED\input</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\SHARED\input\keys.hpp">
+      <Filter>source\headers\SHARED\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\input\kbm.hpp">
+      <Filter>source\headers\SHARED\input</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\SHARED\console\console.hpp">
       <Filter>source\headers\SHARED\console</Filter>
     </ClInclude>
@@ -921,6 +1371,18 @@
       <Filter>source\headers\SHARED\console</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\console\edit.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\dvars.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\bridge.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\binds.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\server.hpp">
       <Filter>source\headers\SHARED\console</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\crash\crash.hpp">
@@ -969,6 +1431,9 @@
       <Filter>source\headers\SHARED\game</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\game\localize.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\engine.hpp">
       <Filter>source\headers\SHARED\game</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\memory\memory.hpp">
@@ -1037,9 +1502,6 @@
     <ClInclude Include="source\headers\SHARED\core\bytes.hpp">
       <Filter>source\headers\SHARED\core</Filter>
     </ClInclude>
-    <ClInclude Include="source\third_party\libjbc\libjbc.h">
-      <Filter>source\third_party\libjbc</Filter>
-    </ClInclude>
     <ClInclude Include="source\third_party\minhook\hde64.h">
       <Filter>source\third_party\minhook</Filter>
     </ClInclude>
@@ -1097,6 +1559,129 @@
     <ClInclude Include="source\headers\SHARED\memory\arena.hpp">
       <Filter>source\headers\SHARED\memory</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\draw.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\overlay.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\colors.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\chat.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\browser.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\localize.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\dvars.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\mods.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\server.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\commands.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\commands\network.hpp">
+      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\commands\stats.hpp">
+      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\commands\ui.hpp">
+      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\commands\profile.hpp">
+      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\console\commands\commands.hpp">
+      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\commands\network.hpp">
+      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\commands\stats.hpp">
+      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\commands\ui.hpp">
+      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\commands\profile.hpp">
+      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\console\commands\commands.hpp">
+      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    </ClInclude>
+    <None Include=".gitignore" />
+    <None Include=".gitmodules" />
+    <None Include="CHANGELOG.md" />
+    <None Include="LICENSE" />
+    <None Include="README.md" />
+    <None Include="REUSE.toml" />
+    <None Include=".github\ISSUE_TEMPLATE\bug_report.yml">
+      <Filter>.github\ISSUE_TEMPLATE</Filter>
+    </None>
+    <None Include=".github\ISSUE_TEMPLATE\config.yml">
+      <Filter>.github\ISSUE_TEMPLATE</Filter>
+    </None>
+    <None Include=".github\ISSUE_TEMPLATE\feature_request.yml">
+      <Filter>.github\ISSUE_TEMPLATE</Filter>
+    </None>
+    <None Include="docs\building.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\config.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\IW6.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\mods.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\S1.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="LICENSES\BSD-2-Clause.txt">
+      <Filter>LICENSES</Filter>
+    </None>
+    <None Include="LICENSES\GPL-3.0-or-later.txt">
+      <Filter>LICENSES</Filter>
+    </None>
+    <None Include="LICENSES\LicenseRef-Public-Domain.txt">
+      <Filter>LICENSES</Filter>
+    </None>
+    <None Include="source\stubs\libkernel_gen_stub_weak.a">
+      <Filter>source\stubs</Filter>
+    </None>
+    <None Include="source\stubs\libkernel_unity_stub_weak.a">
+      <Filter>source\stubs</Filter>
+    </None>
+    <None Include="tools\downgrade_elf.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\make_fself.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\pack_data.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="source\data\S1\localize\options_video.ini">
+      <Filter>source\data\S1\localize</Filter>
+    </None>
+    <None Include="source\data\S1\localize\options_controls.ini">
+      <Filter>source\data\S1\localize</Filter>
+    </None>
+    <None Include="source\data\S1\localize\keyboard.ini">
+      <Filter>source\data\S1\localize</Filter>
+    </None>
     <None Include="tools\deploy.py">
       <Filter>tools</Filter>
     </None>

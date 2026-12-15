@@ -74,7 +74,6 @@ static bool g_tables_are_pc = false;
 static bool g_ready = false;
 static int32_t g_gamestate_last = -1;
 static int32_t g_rewritten[CLIENTS_MAX][RELIABLE_RING];
-static uint32_t g_pc_packets = 0;
 
 static void* SV_ExecuteClientMessage_s = nullptr;
 static void* SV_SendClientGameState_s = nullptr;
@@ -141,9 +140,6 @@ static uint64_t SV_SendClientGameState_d(uint64_t client, uint64_t a2, uint64_t 
     const scope_t previous = enter((const void*)client);
     g_gamestate_last = -1;
 
-    if (g_scope.pc)
-        printf("[serve] sending the match state to a PC player in the PC's format\n");
-
     const uint64_t result = ((client_t)SV_SendClientGameState_s)(client, a2, a3);
     leave(previous);
     return result;
@@ -160,10 +156,6 @@ static uint64_t SV_BeginClientMessage_d(uint64_t client, uint64_t msg, uint64_t 
 static uint64_t SV_WriteSnapshotToClient_d(uint64_t client, uint64_t msg, uint64_t a3)
 {
     const scope_t previous = enter((const void*)client);
-
-    if (g_scope.pc && !g_pc_packets++)
-        printf("[serve] first snapshot for a PC player written with the PC's Huffman table, field tables, configstring numbers and fragment size\n");
-
     const uint64_t result = ((client_t)SV_WriteSnapshotToClient_s)(client, msg, a3);
     leave(previous);
     return result;
@@ -365,8 +357,9 @@ bool iw6_serve_install()
 
     g_ready = sites && scopes && wire;
 
-    printf("[serve] PC players in a hosted match get the PC wire (server field tables %s, per-player scopes %s, Huffman, usercmd buttons, configstring numbers and playerState %s)\n",
-           sites ? "on" : "FAILED", scopes ? "on" : "FAILED", wire ? "on" : "FAILED");
+    if (!g_ready)
+        printf("[serve] PC players in a hosted match may not get the PC wire: server field tables %s, per-player scopes %s, wire hooks %s\n",
+               sites ? "on" : "FAILED", scopes ? "on" : "FAILED", wire ? "on" : "FAILED");
 
     return g_ready;
 }

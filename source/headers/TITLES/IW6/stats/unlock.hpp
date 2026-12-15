@@ -17,7 +17,8 @@ enum iw6_unlock_t : int
     IW6_UNLOCK_COUNT
 };
 
-void iw6_unlock_install();
 void iw6_unlock_frame();
 bool iw6_unlock_ready();
 bool iw6_unlock_on(iw6_unlock_t toggle);
+void iw6_unlockall(const char* value);
+void iw6_unlock(const char* name, const char* value);

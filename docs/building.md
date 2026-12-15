@@ -16,7 +16,7 @@ CoD-x builds on Windows with Visual Studio and the SCE ORBIS SDK 12.00.
 
 ## 2. Build CoD-x
 
-Clone with the submodules (7-Zip and libjbc):
+Clone with the 7-Zip submodule:
 
 ```powershell
 git clone --recursive https://github.com/ItsJokerZz/CoD-x.git
@@ -51,6 +51,8 @@ MSBuild.exe CoD-x.vcxproj -p:Configuration=Release -p:Platform=ORBIS -p:PostBuil
 | After linking | `tools/make_fself.py` | Wraps the module as a fake-signed `CoD-x.sprx` |
 | After linking | `tools/deploy.py` | Copies the plugin to the console |
 
+`tools/status_gif.py` is not part of the build. It reads the table in `docs/games.md`, so edit that when a game's status changes or a game is added, then run `python tools/status_gif.py` to redraw `docs/status.gif` and `docs/status-dark.gif`, the chart in the README. It also rewrites the chart's alt text in the README to match.
+
 When you change a file in `source/data/` and the build does not pick it up, touch the game's `source/TITLES/<game>/ui/lua.cpp` (Lua) or `source/TITLES/<game>/ui/localize.cpp` (strings) and build again.
 
 ## Project layout
@@ -58,12 +60,14 @@ When you change a file in `source/data/` and the build does not pick it up, touc
 | Folder | What is in it |
 | --- | --- |
 | `source/main.cpp` | Module entry points and the start-up thread |
-| `source/SHARED`, `source/headers/SHARED` | Code every game shares: console, crash handler, crypto, networking, HTTPS, JSON, storage, input, overlay, the memory pool and the GSC compiler |
-| `source/TITLES/<game>`, `source/headers/TITLES/<game>` | Everything specific to one game. `core/addresses.hpp` holds the game's addresses and nothing else |
+| `source/SHARED`, `source/headers/SHARED` | Code every game shares: console, crash handler, crypto, networking, HTTPS, JSON, storage, input, keyboard and mouse, overlay, chat, the server browser, strings, mods, the memory pool and the GSC compiler |
+| `source/SHARED/console/commands` | Console commands every game has, grouped by area |
+| `source/TITLES/<game>`, `source/headers/TITLES/<game>` | Everything specific to one game. `core/addresses.hpp` holds the game's addresses and nothing else, `core/engine.cpp` hands the shared code the game's addresses and layouts, and `console/commands` registers the game's own commands |
 | `source/data/<game>/lua` | Lua that runs in the game's UI: menus, the server browser, the mods menu |
 | `source/data/<game>/localize` | Strings in each of the game's languages |
+| `source/data/SHARED/localize` | Strings that are the same in every game |
 | `source/data/web` | The web console |
-| `source/third_party` | HDE64 from MinHook, plus the 7-Zip (LZMA decoder) and libjbc submodules |
+| `source/third_party` | HDE64 from MinHook, plus the 7-Zip submodule (LZMA decoder) |
 | `source/stubs` | Library stubs for weak imports |
 | `tools` | Build and deploy scripts |
 | `output` | Build output, not committed |

@@ -88,8 +88,8 @@ static void save(const char* value)
 
     snprintf(line, sizeof(line), "%s \"%s\"", NAME_DVAR, value);
 
-    if (iw6_user_config(path, sizeof(path)) && console_config_set_in(path, NAME_DVAR, line))
-        printf("[name] saved to config.cfg\n");
+    if (!iw6_user_config(path, sizeof(path)) || !console_config_set_in(path, NAME_DVAR, line))
+        printf("[name] the name could not be saved to config.cfg\n");
 }
 
 static constexpr size_t ELITE_STRIDE = 7148;
@@ -171,25 +171,54 @@ static void clan_frame()
     }
 }
 
-static void clanname(const console_args_t& args)
+static constexpr char DEFAULT_CLAN_TAG[] = "CoDx";
+static constexpr char DEFAULT_CLAN_MARKER[] = "clan_default";
+static constexpr int DEFAULT_CLAN_DELAY = 600;
+static constexpr size_t DEFAULT_CLAN_PATH = 256;
+
+static bool g_default_clan_done = false;
+static int g_default_clan_frames = 0;
+
+static void default_clan_frame()
 {
-    int player = console_player();
-
-    if (player < 0 || player >= LOCAL_PLAYERS)
-        player = 0;
-
-    if (args.argc < 2)
-    {
-        char tag[CLAN_TAG_SIZE];
-
-        str_copy(tag, sizeof(tag), (const char*)elite_user(player) + ELITE_CLAN_ABBREV);
-        console_reply("clanname", "clan tag of player %d is \"%s\", change it with clanname <tag> (up to %d characters)", player + 1, tag, (int)CLAN_TAG_SIZE - 1);
+    if (g_default_clan_done || ++g_default_clan_frames < DEFAULT_CLAN_DELAY)
         return;
+
+    if (!(elite_user(0)[0]))
+        return;
+
+    g_default_clan_done = true;
+
+    char folder[DEFAULT_CLAN_PATH];
+    char marker[DEFAULT_CLAN_PATH];
+
+    if (!data_user_folder(iw6_user_id(), folder, sizeof(folder)) || snprintf(marker, sizeof(marker), "%s/%s", folder, DEFAULT_CLAN_MARKER) >= (int)sizeof(marker))
+        return;
+
+    if (file_exists(marker))
+        return;
+
+    if (!((const char*)elite_user(0) + ELITE_CLAN_ABBREV)[0])
+    {
+        str_copy(g_clan_tag[0], CLAN_TAG_SIZE, DEFAULT_CLAN_TAG);
+        __sync_synchronize();
+        g_clan_pending[0] = true;
+        printf("[name] first load with CoD-x, clan tag set to %s\n", DEFAULT_CLAN_TAG);
     }
 
-    char typed[CONSOLE_LINE_MAX];
+    file_write(marker, "1", 1);
+}
 
-    console_join(args, 1, typed, sizeof(typed));
+void iw6_clanname_show(int player)
+{
+    char tag[CLAN_TAG_SIZE];
+
+    str_copy(tag, sizeof(tag), (const char*)elite_user(player) + ELITE_CLAN_ABBREV);
+    console_reply("clanname", "clan tag of player %d is \"%s\", change it with clanname <tag> (up to %d characters)", player + 1, tag, (int)CLAN_TAG_SIZE - 1);
+}
+
+void iw6_clanname_set(int player, const char* typed)
+{
     clan_tag_text(g_clan_tag[player], CLAN_TAG_SIZE, typed);
     __sync_synchronize();
     g_clan_pending[player] = true;
@@ -203,22 +232,24 @@ bool iw6_name_ready()
 void iw6_name_frame()
 {
     if (g_ready)
+    {
+        default_clan_frame();
         clan_frame();
+    }
 
     if (!g_ready)
     {
-        if (!iw6_console_ready())
+        if (!iw_console_ready())
             return;
 
-        g_dvar = iw6_dvar_find(NAME_DVAR);
+        g_dvar = iw_dvar_find(NAME_DVAR);
 
         if (!g_dvar)
             return;
 
-        iw6_dvar_text(g_dvar, IW6_DVAR_CURRENT, g_seen, sizeof(g_seen));
+        iw_dvar_text(g_dvar, IW_DVAR_CURRENT, g_seen, sizeof(g_seen));
         __sync_synchronize();
         g_ready = true;
-        printf("[name] the game's name dvar is \"%s\"\n", g_seen);
         return;
     }
 
@@ -228,7 +259,7 @@ void iw6_name_frame()
     char text[64];
     char next[NAME_LENGTH + 1];
 
-    if (!iw6_dvar_text(g_dvar, IW6_DVAR_CURRENT, text, sizeof(text)) || !strcmp(text, g_seen))
+    if (!iw_dvar_text(g_dvar, IW_DVAR_CURRENT, text, sizeof(text)) || !strcmp(text, g_seen))
         return;
 
     str_copy(g_seen, sizeof(g_seen), text);
@@ -261,9 +292,8 @@ bool iw6_name_install()
     const bool profanity = patch_code(g_base + iw6_addr::online::Live_IsProfanity, NOT_PROFANITY, sizeof(NOT_PROFANITY));
     const bool characters = patch_code(g_base + iw6_addr::online::Keyboard_Update_characterCheck, SKIP_CHARACTER_CHECK, sizeof(SKIP_CHARACTER_CHECK));
 
-    const bool clan = console_command("clanname", clanname) && console_command("setClanName", clanname);
-
-    printf("[name] text checks: profanity filter %s, keyboard character check %s\n", profanity ? "off" : "FAILED", characters ? "off" : "FAILED");
+    if (!profanity || !characters)
+        printf("[name] text checks could not be turned off: profanity filter %s, keyboard character check %s\n", profanity ? "off" : "FAILED", characters ? "off" : "FAILED");
 
     if (!hooked)
         printf("[name] the local name lookup could not be hooked, the name dvar has no effect\n");
@@ -271,8 +301,5 @@ bool iw6_name_install()
     if (!sign_in)
         printf("[name] the sign-in could not be hooked, signing in puts the PlayStation name back\n");
 
-    if (!clan)
-        printf("[name] the clanname command could not be added\n");
-
-    return hooked && sign_in && clan;
+    return hooked && sign_in;
 }

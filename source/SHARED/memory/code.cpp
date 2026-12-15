@@ -139,17 +139,6 @@ uintptr_t import_slot(const void* function)
     return 0;
 }
 
-int import_slots_lazy()
-{
-    int lazy = 0;
-
-    for (int i = 0; i < import_slot_count(); ++i)
-        if (readable(g_plt_slots[i], sizeof(uintptr_t)) && in_exec(*(const uintptr_t*)g_plt_slots[i], 1))
-            ++lazy;
-
-    return lazy;
-}
-
 void* resolve_import(const void* stub, const char* name)
 {
     const uintptr_t target = import_target((uintptr_t)stub);

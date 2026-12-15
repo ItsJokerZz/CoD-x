@@ -12,6 +12,7 @@ struct localize_entry_t
 bool localize_load(const char* text, const char* fallback_section);
 void localize_select(const char* section);
 const char* localize_section();
+const char* localize_section_for_yes(const char* yes, const char* fallback);
 const localize_entry_t* localize_find(const char* name);
 int localize_section_count();
 int localize_key_count();

@@ -19,6 +19,7 @@ namespace iw6_addr
         inline constexpr uintptr_t Dvar_SetVariant = 0x47B300;
         inline constexpr uintptr_t Dvar_Reset = 0x47D650;
         inline constexpr uintptr_t Dvar_SetBoolFromSource = 0x47C130;
+        inline constexpr uintptr_t Dvar_SetFromStringByNameFromSource = 0x47D430;
         inline constexpr uintptr_t dvarHashTable = 0x6C2A9F0;
         inline constexpr uintptr_t playerKeys = 0x34FE618;
         inline constexpr uintptr_t keyNames = 0x34DEF20;
@@ -34,6 +35,7 @@ namespace iw6_addr
         inline constexpr uintptr_t Key_GetCommandAssignmentInternal = 0x1C8220;
         inline constexpr uintptr_t Key_KeynumToString = 0x1C6AC0;
         inline constexpr uintptr_t Sys_ShowKeyboard = 0x457C10;
+        inline constexpr uintptr_t scePadSetVibration = 0x7E4D30;
         inline constexpr uintptr_t IsGamepadEnabled_slot = 0x34DBE58;
         inline constexpr uintptr_t CL_CharEvent = 0x1C7D80;
         inline constexpr uintptr_t LUI_SetTableString = 0xAB780;
@@ -67,6 +69,7 @@ namespace iw6_addr
         inline constexpr uintptr_t SV_GameSendServerCommand = 0x3E8510;
         inline constexpr uintptr_t ClientCommand = 0x2D9630;
         inline constexpr uintptr_t sv_cmd_args = 0x6031948;
+        inline constexpr uintptr_t SV_BindNotify = 0x35A640;
         inline constexpr uintptr_t SV_GetProtocolVersion = 0x477C40;
         inline constexpr uintptr_t sv_checksum = 0x2736A88;
         inline constexpr uintptr_t DDL_GetVersion = 0x4738E0;
@@ -201,6 +204,7 @@ namespace iw6_addr
         inline constexpr uintptr_t LiveStorage_MarkProfileValid = 0x363990;
         inline constexpr uintptr_t LiveStorage_MakeDefaultProfile = 0x362BC0;
         inline constexpr uintptr_t LiveStorage_GetActiveSlot = 0x363E50;
+        inline constexpr uintptr_t LiveStorage_CompareStatsVsStableBuffer = 0x368FF0;
         inline constexpr uintptr_t LiveStorage_GetReservedByName = 0x3671A0;
         inline constexpr uintptr_t LiveStorage_SetReservedByName = 0x368070;
         inline constexpr uintptr_t reservedCounts = 0x8535F0;
@@ -231,7 +235,12 @@ namespace iw6_addr
         inline constexpr uintptr_t LuaFile_Reader = 0xA69C0;
         inline constexpr uintptr_t LUI_ReportError = 0xA7A70;
         inline constexpr uintptr_t LUI_Restart = 0x1D72E0;
+        inline constexpr uintptr_t Parser_LocalVarLimitBranch = 0x63D82;
         inline constexpr uintptr_t LUI_OpenMenu = 0xAB4C0;
+        inline constexpr uintptr_t Code_RegisterLimitImmediates[] = {
+            0x5F1D6, 0x5F91C, 0x5F996, 0x5FAE6, 0x60D5F, 0x61838, 0x62430, 0x641FD, 0x64253, 0x642CB,
+            0x6600D, 0x673B2, 0x674B3, 0x6779F, 0x67A26, 0x691AE, 0x69943, 0x69AAD, 0x6B8F8,
+        };
         inline constexpr uintptr_t hks_tolstring = 0x70500;
         inline constexpr uintptr_t luiState = 0x392A2E0;
         inline constexpr uintptr_t luiFFotDChecked = 0x39E05B8;
@@ -302,6 +311,8 @@ namespace iw6_addr
         inline constexpr uintptr_t ncsConfigstringGroups = 0x39E9250;
         inline constexpr uintptr_t NCS_GetConfigstring = 0xF3730;
         inline constexpr uintptr_t ncsGroupLists = 0xB36410;
+        inline constexpr uintptr_t ncsGroupRanges = 0x7E6AA0;
+        inline constexpr uintptr_t NCS_AddList = 0xF2E70;
         inline constexpr uintptr_t DB_GetAllXAssetOfType = 0x260ED0;
         inline constexpr uintptr_t NCS_Mismatch = 0xF27F0;
         inline constexpr uintptr_t CL_ParseGamestate_checksumJz = 0x1D2EBB;
@@ -314,6 +325,7 @@ namespace iw6_addr
         inline constexpr uintptr_t clientConnection = 0x3A59B68;
         inline constexpr uintptr_t clientActive = 0x3A59B60;
         inline constexpr uintptr_t CL_ParseServerMessage = 0x1D2B70;
+        inline constexpr uintptr_t CL_SendBindNotify = 0x1CFB60;
         inline constexpr uintptr_t maxAgents = 0x3B38B68;
         inline constexpr uintptr_t NET_FreeHostHandle = 0x4E7210;
         inline constexpr uintptr_t databaseThread = 0x62DC968;
@@ -330,6 +342,7 @@ namespace iw6_addr
         inline constexpr uintptr_t CL_CheckActivation = 0x1BCEF0;
         inline constexpr uintptr_t DB_FinishedLoading = 0x38D5D0;
         inline constexpr uintptr_t NCS_GetAnimClass = 0x3D50;
+        inline constexpr uintptr_t Com_LoadInfoString = 0x35F7B0;
         inline constexpr uintptr_t Com_UseBotsZone = 0x107280;
         inline constexpr uintptr_t aliensMode = 0x5A66E9E;
         inline constexpr uintptr_t Playlist_GetImageName = 0x44B530;

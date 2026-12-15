@@ -101,7 +101,7 @@ static bool open_handle(mouse_port_t& port)
         if (g_open_logs < OPEN_LOGS_MAX)
         {
             ++g_open_logs;
-            printf("[mouse] sceMouseOpen for user 0x%08X answered 0x%08X\n", (uint32_t)port.user, (uint32_t)handle);
+            printf("[mouse] the mouse could not be opened (0x%08X)\n", (uint32_t)handle);
         }
 
         return false;
@@ -147,7 +147,7 @@ int mouse_poll(int32_t user, mouse_record_t* out, int max)
         if (record.connected != port->connected)
         {
             port->connected = record.connected;
-            printf("[mouse] mouse %s for user 0x%08X\n", record.connected ? "connected" : "removed", (uint32_t)user);
+            printf("[mouse] mouse %s\n", record.connected ? "connected" : "removed");
 
             if (record.connected)
                 notify("CoD-x: mouse connected");

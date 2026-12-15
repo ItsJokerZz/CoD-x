@@ -392,6 +392,37 @@ static void* web_thread(void*)
     return nullptr;
 }
 
+static bool local_address(char* out, size_t size)
+{
+    static const uint8_t ROUTE_IP[4] = { 1, 1, 1, 1 };
+    static constexpr uint16_t ROUTE_PORT = 53;
+
+    const SceNetId s = sceNetSocket("CoD-x web address", SCE_NET_AF_INET, SCE_NET_SOCK_DGRAM, 0);
+
+    if (s < 0)
+        return false;
+
+    SceNetSockaddrIn route;
+    SceNetSockaddrIn self;
+    SceNetSocklen_t length = sizeof(self);
+
+    net_sockaddr_make(ROUTE_IP, ROUTE_PORT, &route);
+    memset(&self, 0, sizeof(self));
+
+    const bool found = sceNetConnect(s, (const SceNetSockaddr*)&route, sizeof(route)) >= 0 &&
+        sceNetGetsockname(s, (SceNetSockaddr*)&self, &length) >= 0 && self.sin_addr.s_addr != 0;
+
+    sceNetSocketClose(s);
+
+    if (!found)
+        return false;
+
+    const uint8_t* const ip = (const uint8_t*)&self.sin_addr.s_addr;
+
+    snprintf(out, size, "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+    return true;
+}
+
 bool web_start(uint16_t first_port, int attempts)
 {
     if (g_running)
@@ -446,7 +477,12 @@ bool web_start(uint16_t first_port, int attempts)
         return false;
     }
 
-    printf("[web] console page is up on port %u, open http://<this console's address>:%u/ from a computer on the same network\n", (unsigned)bound, (unsigned)bound);
+    char address[16];
+
+    if (local_address(address, sizeof(address)))
+        printf("[web] console page is up, open http://%s:%u/ from a computer on the same network\n", address, (unsigned)bound);
+    else
+        printf("[web] console page is up on port %u, open http://<this console's address>:%u/ from a computer on the same network\n", (unsigned)bound, (unsigned)bound);
 
     return true;
 }

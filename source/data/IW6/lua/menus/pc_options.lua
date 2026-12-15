@@ -27,6 +27,7 @@ local PC_MOTION_BLUR_ON = "On, all but script-disabled ents"
 
 local pc_video_dvars = {
 	{ ui = "ui_r_vsync", real = "r_vsync" },
+	{ ui = "ui_com_maxfps", real = "com_maxfps" },
 	{ ui = "ui_cg_fov", real = "cg_fov", step = 5 },
 	{ ui = "ui_r_dof_enable", real = "r_dof_enable" },
 	{ ui = "ui_r_ssao", real = "r_ssao" },
@@ -122,20 +123,28 @@ local function pc_mark_saved( names )
 	pcall( pc_engine_exec, "set codx_graphics_save \"" .. pending .. "\"" )
 end
 
+local function pc_ui_value( pair )
+	local value = pc_dvar_text( pair.real ) or pair.default
+	if not value then
+		return nil
+	end
+	if pair.blur and pc_dvar_text( pair.blur ) == "Off" then
+		value = "0"
+	end
+	if pair.to_ui and pair.to_ui[value] then
+		value = pair.to_ui[value]
+	end
+	if pair.step and tonumber( value ) then
+		value = tostring( math.floor( tonumber( value ) / pair.step + 0.5 ) * pair.step )
+	end
+	return value
+end
+
 local function pc_load_ui()
 	for index = 1, #pc_video_dvars, 1 do
 		local pair = pc_video_dvars[index]
-		local value = pc_dvar_text( pair.real ) or pair.default
+		local value = pc_ui_value( pair )
 		if value then
-			if pair.blur and pc_dvar_text( pair.blur ) == "Off" then
-				value = "0"
-			end
-			if pair.to_ui and pair.to_ui[value] then
-				value = pair.to_ui[value]
-			end
-			if pair.step and tonumber( value ) then
-				value = tostring( math.floor( tonumber( value ) / pair.step + 0.5 ) * pair.step )
-			end
 			pc_run_now( "set " .. pair.ui .. " \"" .. value .. "\"" )
 		end
 	end
@@ -143,6 +152,9 @@ end
 
 local function pc_apply_ui()
 	local saved = {}
+	if pc_dvar_text( "ui_r_vsync" ) == "0" and pc_dvar_text( "r_vsync" ) == "1" then
+		pc_run_now( "set ui_com_maxfps \"0\"" )
+	end
 	for index = 1, #pc_video_dvars, 1 do
 		local pair = pc_video_dvars[index]
 		local value = pc_dvar_text( pair.ui )
@@ -297,16 +309,12 @@ end
 
 local function pc_load_modules()
 	local modules = Engine.InFrontend() and pc_frontend_modules or pc_game_modules
-	local loaded = 0
 	for index = 1, #modules, 1 do
-		local ok = pcall( require, modules[index] )
-		if ok then
+		if pcall( require, modules[index] ) then
 			pc_wrap_module( modules[index] )
-			loaded = loaded + 1
 		end
 	end
 	pc_widen_fov()
-	return loaded
 end
 
 local function pc_options_ready()
@@ -330,6 +338,86 @@ local function pc_wrap_flow()
 	end
 end
 
+local pc_title_keys = {
+	"LUA_MENU_ADVANCED_VIDEO",
+	"LUA_MENU_ACTIONS",
+	"LUA_MENU_MOVEMENT",
+	"LUA_MENU_LOOK",
+	"LUA_MENU_CHAT",
+	"LUA_MENU_GAMEPAD"
+}
+
+local function pc_title_caps( def )
+	if type( def ) ~= "table" or def.type ~= "generic_menu_title" or type( def.properties ) ~= "table" then
+		return
+	end
+	local title = def.properties.menu_title
+	if type( title ) ~= "string" then
+		return
+	end
+	for index = 1, #pc_title_keys, 1 do
+		local key = pc_title_keys[index]
+		if title == Engine.Localize( "@" .. key ) then
+			def.properties.menu_title = Engine.Localize( "@" .. key .. "_CAPS" )
+			return
+		end
+	end
+end
+
+local function pc_wrap_titles()
+	local builder = LUI.MenuBuilder
+	if pc_wrapped.titles or type( builder ) ~= "table" or type( builder.buildItems ) ~= "function" then
+		return
+	end
+	pc_wrapped.titles = true
+	local build = builder.buildItems
+	builder.buildItems = function ( def, ... )
+		pc_title_caps( def )
+		return build( def, ... )
+	end
+end
+
+local function pc_same( left, right )
+	if left == right then
+		return true
+	end
+	local a = tonumber( left )
+	local b = tonumber( right )
+	return a ~= nil and b ~= nil and math.abs( a - b ) < 0.001
+end
+
+local function pc_settings_changed()
+	for index = 1, #pc_video_dvars, 1 do
+		local pair = pc_video_dvars[index]
+		local current = pc_dvar_text( pair.ui )
+		local stored = pc_ui_value( pair )
+		if current and current ~= "" and stored and not pc_same( current, stored ) then
+			return true
+		end
+	end
+	return false
+end
+
+local pc_apply_popups = {
+	apply_settings_popmenu = true,
+	apply_settings_restart_popmenu = true
+}
+
+local function pc_wrap_popups()
+	local flow = LUI.FlowManager
+	if pc_wrapped.popups or type( flow ) ~= "table" or type( flow.RequestPopupMenu ) ~= "function" then
+		return
+	end
+	pc_wrapped.popups = true
+	local request_popup = flow.RequestPopupMenu
+	flow.RequestPopupMenu = function ( element, menu, ... )
+		if pc_apply_popups[menu] and not pc_settings_changed() then
+			return nil
+		end
+		return request_popup( element, menu, ... )
+	end
+end
+
 local function pc_advanced_module()
 	if Engine.InFrontend() then
 		return package.loaded["LUI.AdvancedVideo"]
@@ -348,6 +436,23 @@ local function pc_fps_option( anchor )
 	} )
 end
 
+local function pc_maxfps_option( anchor )
+	local pc_max_fps_values = { 30, 45, 60, 75, 90, 100, 120, 144, 165, 200, 240, 0 }
+	local module = pc_advanced_module()
+	if type( module ) ~= "table" or type( module.OptionFactory ) ~= "function" then
+		return nil
+	end
+	local choices = {}
+	for index = 1, #pc_max_fps_values, 1 do
+		local value = pc_max_fps_values[index]
+		choices[index] = {
+			text = value == 0 and "@CODX_UNLIMITED" or Engine.MarkLocalized( tostring( value ) ),
+			value = tostring( value )
+		}
+	end
+	return module.OptionFactory( "ui_com_maxfps", "@CODX_MAX_FPS", choices )
+end
+
 local function pc_weaponfov_option( anchor )
 	local module = pc_advanced_module()
 	if type( module ) ~= "table" or type( module.OptionFactory ) ~= "function" then
@@ -362,7 +467,7 @@ end
 
 pc_wrap_engine()
 pc_wrap_flow()
+pc_wrap_titles()
+pc_wrap_popups()
 
-local pc_loaded = pc_load_modules()
-
-Engine.Exec( "set codx_lua_pc_options \"" .. pc_loaded .. " PC option modules, " .. ( pc_options_ready() and "pc_controls ready" or "pc_controls missing" ) .. "\"" )
+pc_load_modules()

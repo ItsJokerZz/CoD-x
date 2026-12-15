@@ -92,7 +92,7 @@ static bool write_patch(uintptr_t address, const void* data, size_t size, bool c
     spin_unlock(&g_patches.lock);
 
     if (patch && !ok)
-        printf("[patch] write to 0x%llX didn't stick\n", (unsigned long long)address);
+        printf("[patch] a code write didn't stick\n");
 
     return ok;
 }
@@ -174,21 +174,15 @@ void patch_restore_all()
 {
     spin_lock(&g_patches.lock);
 
-    int restored = 0;
-
     for (int i = g_patches.count - 1; i >= 0; --i)
     {
         const patch_record_t& patch = g_patches.records[i];
 
-        if (readable(patch.address, patch.size) && !memcmp((const void*)patch.address, patch.written, patch.size)
-            && write_bytes(patch.address, patch.original, patch.size, patch.code))
-            ++restored;
+        if (readable(patch.address, patch.size) && !memcmp((const void*)patch.address, patch.written, patch.size))
+            write_bytes(patch.address, patch.original, patch.size, patch.code);
 
         codx_free(patch.original);
     }
-
-    if (g_patches.count)
-        printf("[patch] restored %d of %d patches\n", restored, g_patches.count);
 
     codx_free(g_patches.records);
     g_patches.records = nullptr;
@@ -282,28 +276,16 @@ bool patch_apply(const patch_site_t* sites, size_t count)
         }
         else if (plans[i].state == site_state::mismatch)
         {
-            char found[3 * PATTERN_MAX];
-            bytes_format(plans[i].address, plans[i].expect.size, found, sizeof(found));
-            printf("[patch] %s at +0x%llX does not match this build, found %s\n", sites[i].name, (unsigned long long)sites[i].offset, found);
+            printf("[patch] %s does not match this build\n", sites[i].name);
             ok = false;
         }
     }
 
-    size_t applied = 0;
-    size_t already = 0;
     size_t index = 0;
 
     while (ok && index < count)
     {
-        if (plans[index].state == site_state::done)
-        {
-            ++already;
-        }
-        else if (patch_code(plans[index].address + sites[index].patch_at, plans[index].patch.bytes, plans[index].patch.size))
-        {
-            ++applied;
-        }
-        else
+        if (plans[index].state != site_state::done && !patch_code(plans[index].address + sites[index].patch_at, plans[index].patch.bytes, plans[index].patch.size))
         {
             printf("[patch] %s could not be written\n", sites[index].name);
             ok = false;
@@ -320,10 +302,6 @@ bool patch_apply(const patch_site_t* sites, size_t count)
                 patch_restore(plans[i].address + sites[i].patch_at);
 
         printf("[patch] nothing applied\n");
-    }
-    else
-    {
-        printf("[patch] %zu applied, %zu already applied\n", applied, already);
     }
 
     codx_free(plans);

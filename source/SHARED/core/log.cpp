@@ -96,18 +96,21 @@ size_t log_ring_read(uint32_t since, char* out, size_t capacity)
 static void ring_lines(const char* text)
 {
     char line[RING_TEXT];
+    const uint64_t now_ms = sceKernelGetProcessTime() / 1000;
+    const int stamp = snprintf(line, sizeof(line), "[%llu.%03llu] ", (unsigned long long)(now_ms / 1000), (unsigned long long)(now_ms % 1000));
+    const size_t start = stamp > 0 ? (size_t)stamp : 0;
 
     for (size_t at = 0; text[at];)
     {
         size_t length = 0;
 
-        while (text[at + length] && text[at + length] != '\n' && length + 1 < sizeof(line))
+        while (text[at + length] && text[at + length] != '\n' && start + length + 1 < sizeof(line))
         {
-            line[length] = text[at + length];
+            line[start + length] = text[at + length];
             ++length;
         }
 
-        line[length] = 0;
+        line[start + length] = 0;
 
         if (length)
             log_ring_add(LOG_KIND_PRINT, line);
@@ -327,8 +330,9 @@ static void write_text(const char* text)
         const size_t take = left < LINE_CHUNK ? left : LINE_CHUNK;
         const char* newline = text[take - 1] == '\n' ? "" : "\n";
 
-        char line[LINE_CHUNK + 32];
-        const int length = snprintf(line, sizeof(line), "[CoD-x] %.*s%s", (int)take, text, newline);
+        char line[LINE_CHUNK + 48];
+        const uint64_t now_ms = sceKernelGetProcessTime() / 1000;
+        const int length = snprintf(line, sizeof(line), "[CoD-x] [%llu.%03llu] %.*s%s", (unsigned long long)(now_ms / 1000), (unsigned long long)(now_ms % 1000), (int)take, text, newline);
 
         if (length > 0)
         {

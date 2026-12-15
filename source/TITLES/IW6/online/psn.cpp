@@ -41,8 +41,6 @@ bool iw6_psn_install()
 
     g_patched = applied == PSN_PATCH_COUNT;
 
-    printf("[psn] %zu of %zu PSN gate patches applied (online play allowed, no Plus/NP restriction, Live state 1 is signed in, party and online-address guards off, net_port 27016)\n", applied, PSN_PATCH_COUNT);
-
     return g_patched;
 }
 

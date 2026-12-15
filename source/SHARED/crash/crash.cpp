@@ -85,7 +85,6 @@ struct crash_state_t
     crash_watch_t    watch;
     uint64_t         last_rip;
     int              last_thread;
-    volatile int     stacks_live;
     struct sigaction previous[NSIG];
 };
 
@@ -125,9 +124,7 @@ struct libc_fatal_t
 };
 
 static constexpr int SAMPLE_SIGNALS[] = { SIGUSR2, SIGUSR1, SIGINFO, SIGPROF, SIGWINCH };
-static constexpr const char* SAMPLE_SIGNAL_NAMES[] = { "SIGUSR2", "SIGUSR1", "SIGINFO", "SIGPROF", "SIGWINCH" };
 static int g_sample_signal = 0;
-static const char* g_sample_signal_name = "";
 static constexpr uint64_t SAMPLE_FIRST_US = 15ull * 1000 * 1000;
 static constexpr uint64_t SAMPLE_EVERY_US = 10ull * 1000 * 1000;
 static constexpr int SAMPLE_FRAMES = 12;
@@ -394,8 +391,36 @@ static void handler(int sig, siginfo_t* info, void* context)
     __sync_lock_release(&g_crash.in_handler);
 }
 
+static bool alt_pool_direct()
+{
+    off_t start = 0;
+    size_t free_size = 0;
+    off_t physical = 0;
+
+    if (sceKernelAvailableDirectMemorySize(0, sceKernelGetDirectMemorySize(), ALT_STACK_SIZE, &start, &free_size) < 0 || free_size < ALT_POOL_SIZE)
+        return false;
+
+    if (sceKernelAllocateDirectMemory(start, start + (off_t)free_size, ALT_POOL_SIZE, ALT_STACK_SIZE, SCE_KERNEL_WB_ONION, &physical) < 0)
+        return false;
+
+    void* at = nullptr;
+
+    if (sceKernelMapDirectMemory(&at, ALT_POOL_SIZE, SCE_KERNEL_PROT_CPU_RW, 0, physical, ALT_STACK_SIZE) < 0 || !at)
+    {
+        sceKernelReleaseDirectMemory(physical, ALT_POOL_SIZE);
+        return false;
+    }
+
+    g_alt_pool = (uint8_t*)at;
+
+    return true;
+}
+
 static bool alt_pool_create()
 {
+    if (g_game == game::T7)
+        return alt_pool_direct();
+
     void* at = nullptr;
 
     if (sceKernelMmap(nullptr, ALT_POOL_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0, &at) < 0 || !at || at == MAP_FAILED)
@@ -460,8 +485,6 @@ bool crash_stack_install_current()
         return false;
     }
 
-    __sync_add_and_fetch(&g_crash.stacks_live, 1);
-
     return true;
 }
 
@@ -484,12 +507,6 @@ void crash_stack_release_current()
         return;
 
     alt_slot_give(current.ss_sp);
-    __sync_sub_and_fetch(&g_crash.stacks_live, 1);
-}
-
-int crash_stack_count()
-{
-    return g_crash.stacks_live;
 }
 
 bool crash_stacks_available()
@@ -694,12 +711,9 @@ static void hook_libc_fatals()
         return;
     }
 
-    char hooked[512];
     char missing[256];
-    size_t hooked_used = 0;
     size_t missing_used = 0;
 
-    hooked[0] = 0;
     missing[0] = 0;
 
     for (const libc_fatal_t& fatal : fatals)
@@ -711,15 +725,12 @@ static void hook_libc_fatals()
             g_symbol_table[g_symbol_count++] = { fatal.name, (uint64_t)address };
 
         if (found && hook_function(fatal.name, (uint64_t)address, fatal.detour, fatal.stub))
-            list_add(hooked, sizeof(hooked), &hooked_used, "%s (+%llx)", fatal.name, (unsigned long long)(address - libc->text_start));
-        else if (found)
-            list_add(missing, sizeof(missing), &missing_used, "%s (could not hook)", fatal.name);
-        else
-            list_add(missing, sizeof(missing), &missing_used, "%s (bound to %llx, not in %s)", fatal.name, (unsigned long long)address, LIBC_MODULE);
+            continue;
+
+        list_add(missing, sizeof(missing), &missing_used, "%s (%s)", fatal.name, found ? "could not hook" : "not bound to libc");
     }
 
     crash_set_symbols(symbol_near);
-    printf("[crash] %s calls that stop the game are logged first: %s\n", LIBC_MODULE, hooked_used ? hooked : "none");
 
     if (missing_used)
         printf("[crash] %s calls not watched: %s\n", LIBC_MODULE, missing);
@@ -1024,7 +1035,7 @@ bool crash_install()
     modules_collect(&g_modules);
     read_process_name();
 
-    const bool own_stack = crash_stack_install_current();
+    crash_stack_install_current();
 
     struct sigaction action;
 
@@ -1057,21 +1068,7 @@ bool crash_install()
 
     g_crash.installed = true;
 
-    printf("[crash] crash reports go to this log for %d signals (%d modules listed, thread names %s, emergency stacks %s%s)\n", caught, g_modules.count,
-        g_crash.thread_name ? "found" : "missing", !crash_stacks_available() ? "not available" : "available from direct memory",
-        crash_stacks_available() && own_stack ? ", this thread has one" : "");
-
-    for (const int sig : SIGNAL_LIST)
-    {
-        const uintptr_t chained = (uintptr_t)g_crash.previous[sig].sa_handler;
-
-        if (chained > (uintptr_t)SIG_IGN)
-        {
-            char where[128];
-
-            printf("[crash] %s already had a handler (%s), it still runs after each report\n", crash_signal_name(sig), previous_text(chained, where, sizeof(where)));
-        }
-    }
+    printf("[crash] crash reports are on for %d signals\n", caught);
 
     hook_libc_fatals();
     crash_hook_threads();
@@ -1106,7 +1103,6 @@ bool crash_install()
             if (g_crash.set_action(sig, &sample, nullptr) == 0)
             {
                 g_sample_signal = sig;
-                g_sample_signal_name = SAMPLE_SIGNAL_NAMES[i];
                 break;
             }
         }
@@ -1118,10 +1114,7 @@ bool crash_install()
         }
     }
 
-    if (g_thread_kill || g_id_kill)
-        printf("[crash] long main thread stalls are sampled (where the main thread is, every %llu s from %llu s on) with %s and %s\n", (unsigned long long)(SAMPLE_EVERY_US / MICROSECONDS),
-            (unsigned long long)(SAMPLE_FIRST_US / MICROSECONDS), g_kill_name, g_sample_signal_name);
-    else
+    if (!g_thread_kill && !g_id_kill)
         printf("[crash] long main thread stalls are not sampled: %s\n", g_kill_name[0] ? "no free signal took the sample handler" : "no thread signal call was found in any loaded module");
 
     g_crash.keeper_stop = 0;

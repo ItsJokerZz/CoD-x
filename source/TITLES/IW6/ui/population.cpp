@@ -19,10 +19,6 @@ static volatile int g_humans = 0;
 static uint32_t g_list_revision = 0;
 static uint32_t g_geo_revision = 0;
 static uint64_t g_last_build = 0;
-static int g_logged_servers = -1;
-static int g_logged_humans = -1;
-static int g_logged_placed = -1;
-static int g_logged_mode = -1;
 static int g_mode = -1;
 
 static void* Heatmap_IsReady_s = nullptr;
@@ -103,9 +99,7 @@ static void rebuild(server_list_t* list, bool aliens)
         return;
 
     const int count = serverlist_snapshot(list, entries, SERVER_LIST_MAX);
-    int servers = 0;
     int humans = 0;
-    int placed = 0;
 
     memset(g_grid, 0, HEATMAP_SIZE * HEATMAP_SIZE);
 
@@ -120,14 +114,10 @@ static void rebuild(server_list_t* list, bool aliens)
         float latitude = 0.0f;
         float longitude = 0.0f;
 
-        ++servers;
         humans += people;
 
         if (geoip_find(entry.address.ip, &latitude, &longitude))
-        {
             place(latitude, longitude, 1 + people);
-            ++placed;
-        }
     }
 
     pool_free(entries);
@@ -137,15 +127,6 @@ static void rebuild(server_list_t* list, bool aliens)
     *(uint8_t**)(g_base + heatmapGrid) = g_grid;
     *(uint8_t*)(g_base + heatmapDrawn) = 0;
     g_ready = true;
-
-    if (servers != g_logged_servers || humans != g_logged_humans || placed != g_logged_placed || (int)aliens != g_logged_mode)
-    {
-        g_logged_mode = (int)aliens;
-        g_logged_servers = servers;
-        g_logged_humans = humans;
-        g_logged_placed = placed;
-        printf("[population] %d %s server(s), %d player(s) without bots counting you, %d on the map\n", servers, aliens ? "Extinction" : "MP", humans, placed);
-    }
 }
 
 void iw6_population_frame()
@@ -204,7 +185,8 @@ bool iw6_population_install()
     if (!clock)
         printf("[population] the map's time check could not be patched, the map only draws after a Demonware time sync\n");
 
-    printf("[population] server map and Players Online from CoD-x's server list (map %s, download block %s, count %s)\n", ready ? "on" : "FAILED", download ? "on" : "FAILED", count ? "on" : "FAILED");
+    if (!ready || !download || !count)
+        printf("[population] server map and Players Online hooks failed: map %s, download block %s, count %s\n", ready ? "on" : "FAILED", download ? "on" : "FAILED", count ? "on" : "FAILED");
 
     return ready && download && count;
 }

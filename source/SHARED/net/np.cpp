@@ -205,14 +205,10 @@ void np_tick()
     if (!g_wanted || hooked_count() == SLOTS_MAX || g_attempts >= ATTEMPTS_MAX)
         return;
 
-    const int before = hooked_count();
-
     ++g_attempts;
     hook_pending();
 
-    if (hooked_count() != before)
-        printf("[np] %d of %d PlayStation Network library calls now answer signed in\n", hooked_count(), SLOTS_MAX);
-    else if (g_attempts == ATTEMPTS_MAX)
+    if (g_attempts == ATTEMPTS_MAX && hooked_count() != SLOTS_MAX)
         printf("[np] gave up waiting, %d of %d library calls were ever bound\n", hooked_count(), SLOTS_MAX);
 }
 

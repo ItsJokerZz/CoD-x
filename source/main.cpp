@@ -169,8 +169,6 @@ static void* init_thread(void*)
     get_base_address();
     boot_mark("CoD-x started loading");
 
-    printf("running on a %s\n", is_ps5() ? "PS5" : "PS4");
-
     detect_current_game();
     data_ensure_dirs();
     crash_set_filter(known_boot_fault);
@@ -184,9 +182,6 @@ static void* init_thread(void*)
 
     if (g_game != game::Unsupported && unpacked)
     {
-        sandbox_mount_drives();
-
-
         client_start();
         title_start(title_for(g_game));
         boot_mark("CoD-x finished loading, the game continues");
@@ -203,7 +198,6 @@ static void* fini_thread(void*)
     patch_restore_all();
     hook_release_all();
     crash_uninstall();
-    sandbox_unmount_drives();
 
     return nullptr;
 }

@@ -10,7 +10,6 @@ static constexpr int REFILL_TICKS = 1200;
 
 static int g_ticks = 0;
 static bool g_filled = false;
-static int g_refills = 0;
 
 static void fill_np_results()
 {
@@ -44,16 +43,9 @@ static void fill_np_results()
     *(uint8_t*)(base + iw6_addr::online::dwSuppressed) = 0;
 
     if (g_filled)
-    {
-        ++g_refills;
         return;
-    }
-
-    const int32_t* const sign_in = (const int32_t*)(base + iw6_addr::online::npSignInState);
-    const int32_t live = *(const int32_t*)(base + iw6_addr::online::liveUsers);
 
     boot_mark("Demonware gates opened");
-    printf("[demonware] NP availability and PlayStation Plus results are filled in as done for %d users, the Demonware gates are open (sign-in %d, Live state %d left to the game)\n", USERS, sign_in[0], live);
 }
 
 static bool results_done()
@@ -70,7 +62,7 @@ static bool results_done()
 
 void iw6_demonware_tick()
 {
-    if (!iw6_console_ready())
+    if (!iw_console_ready())
         return;
 
     if (!g_filled)
@@ -84,10 +76,7 @@ void iw6_demonware_tick()
         return;
 
     if (++g_ticks == REFILL_TICKS)
-    {
-        printf("[demonware] the game reset its NP results %d time(s) after CoD-x filled them, CoD-x filled them again each time\n", g_refills);
         return;
-    }
 
     if (!results_done())
         fill_np_results();

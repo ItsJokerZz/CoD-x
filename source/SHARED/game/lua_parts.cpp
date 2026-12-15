@@ -2,8 +2,6 @@
 #include "SHARED/memory/arena.hpp"
 
 static constexpr int EXPLAINED_MAX = 4;
-static constexpr uint32_t FINGERPRINT_BASIS = 2166136261u;
-static constexpr uint32_t FINGERPRINT_PRIME = 16777619u;
 
 static int count_lines(const char* text, size_t length)
 {
@@ -50,13 +48,6 @@ const char* lua_parts_join(lua_script_parts_t* script)
 
     buffer[at] = 0;
     script->joined = buffer;
-
-    uint32_t fingerprint = FINGERPRINT_BASIS;
-
-    for (size_t i = 0; i < at; ++i)
-        fingerprint = (fingerprint ^ (uint8_t)buffer[i]) * FINGERPRINT_PRIME;
-
-    printf("[lua] %s is built from %d parts (fingerprint %08x)\n", script->file, (int)script->count, fingerprint);
 
     return buffer;
 }

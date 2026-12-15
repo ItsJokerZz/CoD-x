@@ -204,10 +204,11 @@ static currency_t CURRENCIES[] = {
 
 static uintptr_t g_base = 0;
 static volatile bool g_requested = false;
+static volatile bool g_max_mp = false;
+static volatile bool g_max_alien = false;
 static uint32_t g_written = 0;
 static uint32_t g_refused = 0;
 static uint32_t g_clan_frames = 0;
-static bool g_clan_reported = false;
 static uint32_t g_stats_frames = 0;
 static int32_t g_prestige_shown = -1;
 static int32_t g_level_shown = -1;
@@ -665,7 +666,13 @@ static void unlock_all()
     iw6_profile_save(PLAYER);
 }
 
-static void unlockstats_command(const console_args_t&)
+void iw6_playerdata_request_max()
+{
+    g_max_mp = true;
+    g_max_alien = true;
+}
+
+void iw6_playerdata_unlock_stats()
 {
     g_requested = true;
     console_reply("unlockstats", "unlocking everything on the next game frame");
@@ -674,15 +681,17 @@ static void unlockstats_command(const console_args_t&)
 void iw6_playerdata_install()
 {
     g_base = (uintptr_t)get_base_address();
-    console_command("unlockstats", unlockstats_command);
 
     const bool int_hooked = HOOK(DDL_GetInt, g_base + iw6_addr::profile::DDL_GetInt);
     const bool bool_hooked = HOOK(DDL_GetBool, g_base + iw6_addr::profile::DDL_GetBool);
     const bool short_hooked = HOOK(DDL_GetShort, g_base + iw6_addr::profile::DDL_GetShort);
     const bool reserved_hooked = HOOK(LiveStorage_GetReservedByName, g_base + iw6_addr::profile::LiveStorage_GetReservedByName);
 
-    printf("[playerdata] player data readers %s, unlock toggles can show items as bought\n", int_hooked && bool_hooked && short_hooked ? "hooked" : "NOT hooked");
-    printf("[playerdata] reserved field reader %s, Unlock Upgrades can show Extinction upgrades as bought\n", reserved_hooked ? "hooked" : "NOT hooked");
+    if (!int_hooked || !bool_hooked || !short_hooked)
+        printf("[playerdata] the player data readers could not be hooked, unlock toggles do not show items as bought\n");
+
+    if (!reserved_hooked)
+        printf("[playerdata] the reserved field reader could not be hooked, Unlock Upgrades does not show Extinction upgrades as bought\n");
 }
 
 static void past_titles(uint8_t* body)
@@ -880,10 +889,10 @@ static void apply_prestige(uint8_t* body, void* ranks, int32_t prestige, int32_t
 
 static int32_t take_request(const char* name)
 {
-    const uintptr_t dvar = iw6_dvar_find(name);
+    const uintptr_t dvar = iw_dvar_find(name);
     char value[16];
 
-    if (!dvar || !iw6_dvar_text(dvar, IW6_DVAR_CURRENT, value, sizeof(value)) || value[0] < '0' || value[0] > '9')
+    if (!dvar || !iw_dvar_text(dvar, IW_DVAR_CURRENT, value, sizeof(value)) || value[0] < '0' || value[0] > '9')
         return -1;
 
     char command[96];
@@ -960,7 +969,6 @@ static bool earned_load()
     }
 
     g_earned = loaded;
-    printf("[playerdata] earned stats are kept in %s\n", path);
     return true;
 }
 
@@ -1005,8 +1013,6 @@ static void earned_mark_squad(uint8_t* body, int32_t group)
         saved.xp_set = saved.xp;
         saved.prestiged_on = prestiged_on(body, member);
     }
-
-    printf("[playerdata] earned prestige %d and squad xp saved before the first STATS change\n", g_earned.prestige);
 }
 
 static void earned_squad_written(uint8_t* body)
@@ -1022,7 +1028,6 @@ static void earned_mark_points(int32_t before)
 
     g_earned.points = 1;
     g_earned.points_earned = before;
-    printf("[playerdata] earned squad points %d saved before the first STATS change\n", before);
 }
 
 static void earned_reset(uint8_t* body, void* ranks, int32_t group)
@@ -1176,7 +1181,6 @@ static void alien_mark(uint8_t* body, int32_t token_group)
     alien.xp_set = alien.xp;
     alien.tokens = reserved_real(body, TOKENS_FIELD, token_group);
     alien.tokens_set = alien.tokens;
-    printf("[playerdata] earned Extinction prestige %d, %d xp and %d teeth saved before the first STATS change\n", alien.prestige, alien.xp, alien.tokens);
 }
 
 static void alien_reset(uint8_t* body, void* ranks, int32_t rank_max, int32_t token_group)
@@ -1277,7 +1281,6 @@ static void patch_tree(tree_patch_t& tree, void* table)
     uint8_t* const cells = *(uint8_t* const*)((uint8_t*)table + TABLE_CELLS);
     const int32_t columns = *(const int32_t*)((uint8_t*)table + TABLE_COLUMNS);
     const int32_t total = rows(table);
-    int32_t opened = 0;
 
     memset(&tree, 0, sizeof(tree));
     tree.table = table;
@@ -1301,10 +1304,7 @@ static void patch_tree(tree_patch_t& tree, void* table)
         tree.patched[row] = true;
         *(const char**)at = zero;
         *(int32_t*)(at + CELL_HASH) = zero_hash;
-        ++opened;
     }
-
-    printf("[playerdata] Unlock Ability Levels: %d row(s) of %s open at rank 0\n", opened, ALIEN_TREES[&tree - g_trees]);
 }
 
 static void abilities_frame()
@@ -1399,7 +1399,7 @@ static void prestige_frame()
 
     if (game_max <= 0)
     {
-        printf("[playerdata] the Extinction rank icon table has no maxprestige row (%d columns, %d rows)\n", columns, total);
+        printf("[playerdata] the Extinction rank icon table has no maxprestige row\n");
         return;
     }
 
@@ -1436,19 +1436,6 @@ static void prestige_frame()
 
     g_prestige.max = game_max + ALIEN_PRESTIGE_EXTRA;
     g_prestige.row_added = add_row;
-
-    char shape[256] = {};
-    size_t used = 0;
-
-    for (int32_t column = 0; add_row && column < columns && used + 2 < sizeof(shape); ++column)
-    {
-        const char* const value = *(const char* const*)raw_cell(copy, columns, total, column);
-
-        used += (size_t)snprintf(shape + used, sizeof(shape) - used, "%s%s", column ? "," : "", value ? value : "");
-    }
-
-    printf("[playerdata] Extinction prestige max raised from %d to %d (%d columns, %d rows, new row: %s)\n", game_max, g_prestige.max, columns, grown,
-           add_row ? shape : "none, the table already had one or has no row per prestige");
 }
 
 static void alien_frame(uint8_t* body, bool* changed)
@@ -1457,8 +1444,12 @@ static void alien_frame(uint8_t* body, bool* changed)
     const int32_t rank_max = table_key_value(ranks, ALIEN_MAX_RANK_KEY);
     const int32_t prestige_max = alien_prestige_max();
     const int32_t token_group = reserved_group(TOKENS_FIELD);
-    const int32_t prestige = take_request(ALIEN_PRESTIGE_REQUEST);
-    const int32_t level = take_request(ALIEN_LEVEL_REQUEST);
+    const bool max_alien = g_max_alien;
+    g_max_alien = false;
+    const int32_t prestige_request = take_request(ALIEN_PRESTIGE_REQUEST);
+    const int32_t level_request = take_request(ALIEN_LEVEL_REQUEST);
+    const int32_t prestige = max_alien ? prestige_max - 1 : prestige_request;
+    const int32_t level = max_alien ? rank_max + 1 : level_request;
     const int32_t teeth = take_request(TEETH_REQUEST);
     const int32_t reset = take_request(ALIEN_RESET_REQUEST);
 
@@ -1642,9 +1633,6 @@ static void build_forced(void* const* tables)
     const uint32_t in_use = field_id("inUse");
     const char* weapons[WEAPONS_MAX];
     int32_t weapon_count = 0;
-    int32_t purchases = 0;
-    int32_t cosmetics = 0;
-    int32_t slots = 0;
     int32_t loadout_count = 0;
 
     for (int32_t row = 0, total = rows(squad); row < total; ++row)
@@ -1668,7 +1656,7 @@ static void build_forced(void* const* tables)
         for (int32_t member = 0; member < SQUAD_COUNT; ++member)
         {
             path[1] = sl_int(member);
-            purchases += mark_value(path, 4, toggle, PURCHASED_STATE);
+            mark_value(path, 4, toggle, PURCHASED_STATE);
         }
     }
 
@@ -1686,7 +1674,7 @@ static void build_forced(void* const* tables)
         {
             const uint32_t path[2] = { challenges, sl_id(challenge) };
 
-            cosmetics += mark_value(path, 2, IW6_UNLOCK_RETICLES_MP, state);
+            mark_value(path, 2, IW6_UNLOCK_RETICLES_MP, state);
             continue;
         }
 
@@ -1705,12 +1693,9 @@ static void build_forced(void* const* tables)
 
             const uint32_t path[2] = { challenges, sl_id(name) };
 
-            cosmetics += mark_value(path, 2, IW6_UNLOCK_CAMOS_MP, state);
+            mark_value(path, 2, IW6_UNLOCK_CAMOS_MP, state);
         }
     }
-
-    int32_t item_challenges = 0;
-    const char* sample = nullptr;
 
     for (int32_t row = 0, total = rows(unlocks); row < total; ++row)
     {
@@ -1719,9 +1704,6 @@ static void build_forced(void* const* tables)
 
         if (!challenge || !challenge[0])
             continue;
-
-        if (!sample)
-            sample = challenge;
 
         iw6_unlock_t toggle = IW6_UNLOCK_ITEMS_MP;
 
@@ -1758,13 +1740,12 @@ static void build_forced(void* const* tables)
 
             const uint32_t path[2] = { challenges, sl_id(name) };
 
-            item_challenges += mark_value(path, 2, toggle, tier + 1);
+            mark_value(path, 2, toggle, tier + 1);
         }
     }
 
     void* const challenge_table = tables[4];
     const uint32_t progresses = field_id("challengeProgress");
-    int32_t completed = 0;
 
     for (int32_t row = 0, total = challenge_table ? rows(challenge_table) : 0; row < total; ++row)
     {
@@ -1791,7 +1772,7 @@ static void build_forced(void* const* tables)
         uint32_t path[2] = { challenges, sl_id(challenge) };
         const iw6_unlock_t toggle = marked_toggle(path, 2, IW6_UNLOCK_CHALLENGES_MP);
 
-        completed += mark_value(path, 2, toggle, best_state);
+        mark_value(path, 2, toggle, best_state);
         path[0] = progresses;
         mark_value(path, 2, toggle, best_progress);
     }
@@ -1805,7 +1786,7 @@ static void build_forced(void* const* tables)
             bool found = false;
 
             path[3] = sl_int(loadout);
-            slots += mark_bit(path, 5, &found);
+            mark_bit(path, 5, &found);
 
             if (!found)
                 break;
@@ -1816,15 +1797,10 @@ static void build_forced(void* const* tables)
     }
 
     const uint32_t extra[1] = { field_id(EXTRA_CLASSES_FIELD) };
-    const int32_t extra_marked = mark_value(extra, 1, IW6_UNLOCK_CLASS_SLOTS_MP, loadout_count - LOADOUT_COUNT);
+    mark_value(extra, 1, IW6_UNLOCK_CLASS_SLOTS_MP, loadout_count - LOADOUT_COUNT);
 
     g_force_built = true;
     memcpy(g_force_tables, tables, sizeof(g_force_tables));
-    printf("[playerdata] unlock item challenges look like \"%s\"\n", sample ? sample : "(none)");
-    printf("[playerdata] unlock tables loaded: squad %s, unlock %s, stats %s, camo %s, challenges %s\n", squad ? "yes" : "no", unlocks ? "yes" : "no", stats ? "yes" : "no",
-           camos ? "yes" : "no", tables[4] ? "yes" : "no");
-    printf("[playerdata] unlock toggles cover %d squad purchases (%d weapons), %d camo and reticle challenges, %d challenges shown complete (%d unlock items), %d class slots (%d per squad member, extra classes %s)\n",
-           purchases, weapon_count, cosmetics, completed, item_challenges, slots, loadout_count, extra_marked ? "set" : "not set");
 }
 
 static uint64_t DDL_GetInt_d(const uint8_t* state, const uint8_t* const* buffer)
@@ -1965,8 +1941,12 @@ static void stats_frame()
 
     void* const ranks = string_table(RANK_TABLES, sizeof(RANK_TABLES) / sizeof(RANK_TABLES[0]));
     const int32_t group = reserved_group(PRESTIGE_FIELD);
-    const int32_t prestige = take_request(PRESTIGE_REQUEST);
-    const int32_t level = take_request(LEVEL_REQUEST);
+    const bool max_mp = g_max_mp;
+    g_max_mp = false;
+    const int32_t prestige_request = take_request(PRESTIGE_REQUEST);
+    const int32_t level_request = take_request(LEVEL_REQUEST);
+    const int32_t prestige = max_mp ? PRESTIGE_MAX - 1 : prestige_request;
+    const int32_t level = max_mp ? LEVEL_MAX : level_request;
     const int32_t reset = take_request(EARNED_REQUEST);
     const bool was_marked = earned_marked();
     bool changed = false;
@@ -2046,27 +2026,17 @@ static void clan_frame()
 
     const uint32_t state = field_id("challengeState");
     const uint32_t progress = field_id("challengeProgress");
-    int set = 0;
 
     for (const char* const challenge : CLAN_CHALLENGES)
     {
         uint32_t path[2] = { state, sl_id(challenge) };
-        const bool done_state = set_path(body, path, 2, CLAN_CHALLENGE_STATE, GROUP_RANKED);
 
+        set_path(body, path, 2, CLAN_CHALLENGE_STATE, GROUP_RANKED);
         path[0] = progress;
-
-        if (set_path(body, path, 2, CLAN_CHALLENGE_PROGRESS, GROUP_RANKED) && done_state)
-            ++set;
+        set_path(body, path, 2, CLAN_CHALLENGE_PROGRESS, GROUP_RANKED);
     }
 
     past_titles(body);
-
-    if (g_clan_reported)
-        return;
-
-    g_clan_reported = true;
-    printf("[playerdata] %d of %d Clan Wars challenges (clan camos and reticle) are complete on the profile, always on since Clan Wars is gone\n", set,
-           (int)(sizeof(CLAN_CHALLENGES) / sizeof(CLAN_CHALLENGES[0])));
 }
 
 void iw6_playerdata_frame()

@@ -101,6 +101,10 @@ local function mods_request( text )
 end
 
 local mods_pending = nil
+local mods_focus = nil
+local mods_armed = nil
+local mods_root = nil
+local mods_count = 0
 local open_mods_menu
 
 local function mods_current()
@@ -116,26 +120,61 @@ local function mods_reopen( element, event )
 	open_mods_menu( nil, { controller = controller } )
 end
 
+local mods_helpers
+
+local function mods_request_later( text, pending )
+	mods_pending = pending
+	mods_request( text )
+	if mods_root then
+		local timer = LUI.UITimer.new( 300, "codx_mods_reopen", nil, true )
+		timer.id = "codx_mods_reopen_timer"
+		mods_root:addElement( timer )
+	end
+end
+
 local function mods_feeder( element )
 	local buttons = {}
+	mods_count = 0
+	mods_focus = nil
+	mods_armed = nil
 	local settings = rawget( _G, "GenericButtonSettings" )
 	local variants = type( settings ) == "table" and settings.Variants or nil
 	local count = tonumber( mods_dvar( "codx_mods_count" ) ) or 0
 	for index = 0, count - 1, 1 do
 		local folder = mods_folder( mods_dvar( "codx_mod_" .. index ) )
 		if folder ~= "" then
+			mods_count = mods_count + 1
+			if mods_focus == nil then
+				mods_focus = folder
+			end
 			buttons[#buttons + 1] = {
 				type = "UIGenericButton",
 				id = "codx_mod_button_" .. index,
 				properties = {
 					variant = type( variants ) == "table" and variants.Common or nil,
 					button_text = folder,
+					button_over_func = function ()
+						if mods_focus ~= folder then
+							mods_focus = folder
+							mods_armed = nil
+							if mods_root then
+								mods_helpers( mods_root )
+							end
+						end
+					end,
 					button_action_func = function ( button, event )
-						if folder ~= mods_current() then
+						if not ( mods_root and mods_root.codx_ready ) then
+							return
+						end
+						mods_armed = nil
+						if folder == mods_current() then
+							mods_pending = ""
+							mods_request( "unload" )
+						else
 							mods_pending = folder
 							mods_request( "load " .. folder )
-							mods_reopen( button, event )
 						end
+						mods_reopen( button, event )
 					end
 				}
 			}
@@ -144,7 +183,8 @@ local function mods_feeder( element )
 	return buttons
 end
 
-local function mods_helpers( element )
+mods_helpers = function ( element )
+	mods_root = element
 	element:dispatchEventToRoot( {
 		name = "add_button_helper_text",
 		button_ref = "button_secondary",
@@ -153,21 +193,28 @@ local function mods_helpers( element )
 		clickable = true,
 		immediate = true
 	} )
-	element:dispatchEventToRoot( {
-		name = "add_button_helper_text",
-		button_ref = "button_action",
-		helper_text = Engine.Localize( "@LUA_MENU_SELECT" ),
-		side = "left",
-		clickable = true,
-		immediate = true
-	} )
-	if mods_current() == "" then
-		return
+	if mods_count > 0 and mods_focus ~= nil then
+		element:dispatchEventToRoot( {
+			name = "add_button_helper_text",
+			button_ref = "button_action",
+			helper_text = codx_text( mods_focus == mods_current() and "CODX_MOD_DISABLE" or "CODX_MOD_ENABLE" ),
+			side = "left",
+			clickable = true,
+			immediate = true
+		} )
+		element:dispatchEventToRoot( {
+			name = "add_button_helper_text",
+			button_ref = "button_alt2",
+			helper_text = codx_text( mods_armed == mods_focus and "CODX_MOD_DELETE_CONFIRM" or "CODX_MOD_DELETE" ),
+			side = "left",
+			clickable = true,
+			immediate = true
+		} )
 	end
 	element:dispatchEventToRoot( {
 		name = "add_button_helper_text",
 		button_ref = "button_alt1",
-		helper_text = codx_text( "CODX_MOD_UNLOAD" ),
+		helper_text = codx_text( "CODX_MOD_REFRESH" ),
 		side = "left",
 		clickable = true,
 		immediate = true
@@ -216,7 +263,19 @@ LUI.MenuBuilder.registerDef( "codx_mods_menu", function ()
 			}
 		},
 		handlers = {
-			menu_create = mods_helpers
+			menu_create = function ( element, event )
+				element.codx_ready = false
+				mods_helpers( element )
+				local ready_timer = LUI.UITimer.new( 250, "codx_mods_ready", nil, true )
+				ready_timer.id = "codx_mods_ready_timer"
+				element:addElement( ready_timer )
+			end,
+			codx_mods_ready = function ( element, event )
+				element.codx_ready = true
+			end,
+			codx_mods_reopen = function ( element, event )
+				mods_reopen( element, nil )
+			end
 		},
 		children = {
 			{
@@ -245,11 +304,23 @@ LUI.MenuBuilder.registerDef( "codx_mods_menu", function ()
 				handlers = {
 					button_secondary = MBh.LeaveMenu(),
 					button_alt1 = function ( element, event )
-						if mods_current() ~= "" then
-							mods_pending = ""
-							mods_request( "unload" )
-							mods_reopen( element, event )
+						mods_armed = nil
+						mods_request_later( "refresh", nil )
+					end,
+					button_alt2 = function ( element, event )
+						if mods_focus == nil then
+							return
 						end
+						if mods_armed ~= mods_focus then
+							mods_armed = mods_focus
+							if mods_root then
+								mods_helpers( mods_root )
+							end
+							return
+						end
+						local target = mods_focus
+						mods_armed = nil
+						mods_request_later( "delete " .. target, target == mods_current() and "" or nil )
 					end
 				}
 			},
@@ -280,6 +351,10 @@ local added_buttons = {
 	option_ui_sm_enable = {
 		id = "option_cg_drawFPS",
 		make = pc_fps_option
+	},
+	option_ui_r_vsync = {
+		id = "option_ui_com_maxfps",
+		make = pc_maxfps_option
 	},
 	option_ui_cg_fov = {
 		id = "option_ui_codx_weaponfov",
@@ -367,6 +442,54 @@ local appended_buttons = {
 
 local pause_quit_after = "btn_MPPause_5"
 local pause_mute_id = "btn_MPPause_3"
+
+local function pause_gap_def( list )
+	local rows = 0
+	local ok = pcall( function ()
+		local child = list:getFirstChild()
+		while child do
+			if type( child.id ) == "string" and string.find( child.id, "btn_MPPause_", 1, true ) == 1 then
+				rows = rows + 1
+			end
+			child = child:getNextSibling()
+		end
+	end )
+	if not ok or rows < 1 then
+		rows = 3
+	end
+	pcall( function ()
+		local dims = rawget( _G, "GenericMenuDims" )
+		list:registerAnimationState( "codx_tall", {
+			topAnchor = true,
+			leftAnchor = true,
+			bottomAnchor = false,
+			rightAnchor = false,
+			top = dims.menu_top,
+			left = dims.menu_left,
+			bottom = dims.menu_bottom + 40,
+			right = dims.menu_right
+		} )
+		list:animateToState( "codx_tall" )
+	end )
+	local height = 467 - rows * 40.67
+	if height < 0 then
+		height = 0
+	end
+	return {
+		type = "UIElement",
+		id = "btn_MPPause_codx_gap",
+		states = {
+			default = {
+				topAnchor = true,
+				leftAnchor = true,
+				rightAnchor = true,
+				bottomAnchor = false,
+				top = 0,
+				height = height
+			}
+		}
+	}
+end
 
 local function pause_quit_def( anchor )
 	local properties = type( anchor.properties ) == "table" and anchor.properties or {}

@@ -42,19 +42,16 @@ static constexpr int CS_NUMBER_SIZE = 16;
 static constexpr char CAMERA_DVAR[] = "camera_thirdPerson";
 static constexpr char VIEW_DVAR[] = "cg_thirdPerson";
 static constexpr char VIEW_DESCRIPTION[] = "Use third person view";
-static constexpr int VIEW_FLIPS_LOGGED = 4;
 static constexpr char GAMETYPE_DVAR[] = "ui_gametype";
 static constexpr char GAMETYPES_TABLE[] = "mp/gameTypesTable.csv";
 static constexpr int GAMETYPES_REF_COLUMN = 0;
 static constexpr int GAMETYPES_IMAGE_COLUMN = 3;
 static constexpr size_t GAMETYPE_NAME_SIZE = 64;
-static constexpr int ANIMCLASS_MISSES_LOGGED = 4;
-static constexpr int NET_DVAR_REPORT_PACKETS = 600;
+static constexpr uint32_t RAWFILE_ASSET_TYPE = 0x2B;
+static constexpr char RUMBLE_INFO[] = "rumble info file";
+static constexpr char STAND_IN_RUMBLE[] = "rumble/damage_light";
 static constexpr uint32_t NCS_LAST_CONFIGSTRING = 0xD6A;
 static constexpr uint8_t NCS_GROUP_CODINFO = 22;
-static constexpr int CS_REPLACED_LOGGED = 60;
-static constexpr uint32_t NET_DVARS_MAX = 256;
-static constexpr size_t NET_DVAR_TEXT = 96;
 static constexpr uint8_t NET_DVARS_CSV_ONLY[5] = { 0x0F, 0x1F, 0x44, 0x00, 0x00 };
 static constexpr size_t ANIMCLASS_NONE_SIZE = 64;
 
@@ -101,12 +98,13 @@ using ncs_string_t = const char* (*)(uint32_t index);
 using register_bool_t = uintptr_t (*)(const char* name, bool value, uint32_t flags, const char* description);
 using db_finished_t = bool (*)();
 using get_animclass_t = uintptr_t (*)(uint32_t index);
+using load_info_t = const char* (*)(const char* name, const char* what, const char* ident, char* out);
+using rawfile_find_t = uintptr_t (*)(uint32_t type, const char* name, int wait);
+using rawfile_default_t = int32_t (*)(uint32_t type, const char* name);
 using use_bots_zone_t = uint64_t (*)();
 using playlist_image_t = const char* (*)(int64_t controller, int playlist);
 using table_asset_t = uintptr_t (*)(const char* name, uintptr_t* out);
 using table_lookup_t = const char* (*)(uintptr_t table, int64_t column, const char* value, int result_column);
-using dvar_visit_t = void (*)(uintptr_t dvar, int64_t context);
-using dvar_for_each_t = void (*)(dvar_visit_t visit, int64_t context);
 
 static uintptr_t g_base = 0;
 static patch_t g_patches[PATCHES_MAX];
@@ -132,16 +130,12 @@ static void* CL_ParseConfigStrings_s = nullptr;
 static void* CL_ConfigstringModified_s = nullptr;
 static uintptr_t g_camera_dvar = 0;
 static uintptr_t g_view_dvar = 0;
-static int g_view_flips = 0;
 static void* NCS_GetAnimClass_s = nullptr;
+static void* Com_LoadInfoString_s = nullptr;
 static void* Com_UseBotsZone_s = nullptr;
 static void* Playlist_GetImageName_s = nullptr;
-static bool g_bots_zone_logged = false;
 alignas(16) static uint8_t g_animclass_none[ANIMCLASS_NONE_SIZE] = {};
-static int g_animclass_misses = 0;
-static int g_net_dvar_packets = 0;
 static bool g_cs_server[NATIVE_CONFIGSTRINGS] = {};
-static uint64_t g_activation_held = 0;
 
 static uint32_t g_pure_for = 0;
 static int32_t g_pure_last = -1;
@@ -267,10 +261,7 @@ static void build()
 
     add_huffman();
 
-    const int tables = add_netfields();
-
-    printf("[protocol] PC wire ready: %d patches (Huffman 0x23/0xA2 0x4F/0xA4, %d netfield tables from the PC, %u of %u netfield bytes padded, configstrings kept in this console's numbering, fragment 1246, cl_maxpackets 125)\n",
-           g_patch_count, tables, (unsigned)g_netfield_used, (unsigned)sizeof(g_netfield_pool));
+    add_netfields();
 
     g_built = true;
 }
@@ -332,14 +323,10 @@ void iw6_protocol_pc(bool on)
     g_pure_last = -1;
     g_sends = 0;
     g_pure_sent = false;
-    g_activation_held = 0;
-    g_view_flips = 0;
-    g_animclass_misses = 0;
-    g_net_dvar_packets = 0;
     memset(g_cs_server, 0, sizeof(g_cs_server));
-    g_bots_zone_logged = false;
 
-    printf("[protocol] %s: %d of %d patches written\n", on ? "PC server wire on" : "stock console wire back", written, g_patch_count);
+    if (written != g_patch_count)
+        printf("[protocol] %s: only %d of %d patches written\n", on ? "PC server wire" : "stock console wire", written, g_patch_count);
 }
 
 bool iw6_protocol_pc_on()
@@ -433,8 +420,6 @@ static void announce_pure(int client)
         *sequence = next;
         g_pure_last = next;
     }
-
-    printf("[protocol] told the server this is a pure client (ffcs/cp %u), iw6x drops clients that never send it\n", server_id);
 }
 
 static void fill_weapons()
@@ -443,17 +428,11 @@ static void fill_weapons()
     uintptr_t* const complete = (uintptr_t*)(g_base + iw6_addr::net::bg_weaponCompleteDefs);
     uintptr_t donor = 0;
     uintptr_t donor_complete = 0;
-    int real = 0;
 
     for (int i = 1; i < WEAPON_SLOTS; ++i)
     {
-        if (defs[i])
-        {
-            ++real;
-
-            if (!donor)
-                donor = defs[i];
-        }
+        if (defs[i] && !donor)
+            donor = defs[i];
 
         if (complete[i] && !donor_complete)
             donor_complete = complete[i];
@@ -462,25 +441,14 @@ static void fill_weapons()
     if (!donor || !donor_complete)
         return;
 
-    int filled = 0;
-
     for (int i = 1; i < WEAPON_SLOTS; ++i)
     {
         if (!defs[i])
-        {
             defs[i] = donor;
-            ++filled;
-        }
 
         if (!complete[i])
-        {
             complete[i] = donor_complete;
-            ++filled;
-        }
     }
-
-    if (filled)
-        printf("[protocol] %d weapons registered from the server, %d empty weapon slots given a real weapon so unchecked reads stay valid\n", real, filled);
 }
 
 static uint32_t native_index(uint32_t wire)
@@ -505,7 +473,6 @@ static int64_t CL_ParseConfigStrings_d(int64_t client, int64_t msg)
     const is_constant_t is_constant = (is_constant_t)(g_base + iw6_addr::net::NCS_IsNetworked);
 
     const ncs_string_t ncs_string = (ncs_string_t)(g_base + iw6_addr::net::NCS_GetConfigstring);
-    int replaced = 0;
 
     memset(g_cs_server, 0, sizeof(g_cs_server));
     memset(offsets, 0, NATIVE_CONFIGSTRINGS * sizeof(int32_t));
@@ -514,10 +481,6 @@ static int64_t CL_ParseConfigStrings_d(int64_t client, int64_t msg)
 
     const int32_t count = (int16_t)((read_short_t)(g_base + iw6_addr::net::MSG_ReadShort))(msg);
     uint32_t wire = UINT32_MAX;
-    int stored = 0;
-    int dropped = 0;
-    int constant = 0;
-    bool full = false;
 
     for (int32_t i = 0; i < count && !*(const int32_t*)msg; ++i)
     {
@@ -527,23 +490,14 @@ static int64_t CL_ParseConfigStrings_d(int64_t client, int64_t msg)
         const uint32_t index = native_index(wire);
 
         if (index >= NATIVE_CONFIGSTRINGS)
-        {
-            ++dropped;
             continue;
-        }
 
         if (is_constant(index))
         {
             const char* const own = ncs_string(index);
 
             if (!own || !strcmp(own, value))
-            {
-                ++constant;
                 continue;
-            }
-
-            if (replaced++ < CS_REPLACED_LOGGED)
-                printf("[protocol] configstring %u: server has %.60s, this console's list has %.60s, the server's is used\n", index, value, own);
 
             g_cs_server[index] = true;
         }
@@ -552,20 +506,14 @@ static int64_t CL_ParseConfigStrings_d(int64_t client, int64_t msg)
 
         if (*used + size > GAMESTATE_DATA_SIZE)
         {
-            full = true;
+            printf("[protocol] the server's configstrings do not fit in the gamestate, the rest are left out\n");
             break;
         }
-
-        printf("[protocol] configstring wire %u -> %u: %.80s\n", wire, index, value);
 
         offsets[index] = *used;
         memcpy(strings + *used, value, (size_t)size);
         *used += size;
-        ++stored;
     }
-
-    printf("[protocol] gamestate: %d of %d configstrings stored at this console's numbers (%d bytes), %d PC-only dropped, %d constant ones left to this console's lists, %d constant ones replaced by the server's%s\n",
-           stored, count, *used, dropped, constant, replaced, full ? ", STRING SPACE FULL" : "");
 
     return 0;
 }
@@ -609,18 +557,7 @@ static uint64_t CL_CheckActivation_d(int client)
         const uintptr_t active = *(const uintptr_t*)(g_base + iw6_addr::net::clientActive);
 
         if (active && *(const int32_t*)(active + CLIENT_ACTIVE_STRIDE * (size_t)client + CLIENT_ACTIVE_ACTIVATE) && !((db_finished_t)(g_base + iw6_addr::net::DB_FinishedLoading))())
-        {
-            if (!g_activation_held++)
-                printf("[protocol] the server is ready but the map is still loading, the match start waits for the load so the render thread can finish it\n");
-
             return 0;
-        }
-
-        if (g_activation_held)
-        {
-            printf("[protocol] map load finished after %llu held frames, the match starts\n", (unsigned long long)g_activation_held);
-            g_activation_held = 0;
-        }
     }
 
     return ((check_activation_t)CL_CheckActivation_s)(client);
@@ -629,10 +566,10 @@ static uint64_t CL_CheckActivation_d(int client)
 static void keep_view()
 {
     if (!g_camera_dvar)
-        g_camera_dvar = iw6_dvar_find(CAMERA_DVAR);
+        g_camera_dvar = iw_dvar_find(CAMERA_DVAR);
 
     if (!g_view_dvar)
-        g_view_dvar = iw6_dvar_find(VIEW_DVAR);
+        g_view_dvar = iw_dvar_find(VIEW_DVAR);
 
     if (!g_view_dvar)
         g_view_dvar = ((register_bool_t)(g_base + iw6_addr::console::Dvar_RegisterBool))(VIEW_DVAR, false, 0, VIEW_DESCRIPTION);
@@ -640,84 +577,13 @@ static void keep_view()
     if (!g_camera_dvar || !g_view_dvar)
         return;
 
-    uint8_t* const camera = (uint8_t*)(g_camera_dvar + IW6_DVAR_CURRENT);
-    const uint8_t wanted = *(const uint8_t*)(g_view_dvar + IW6_DVAR_CURRENT) ? 1 : 0;
+    uint8_t* const camera = (uint8_t*)(g_camera_dvar + IW_DVAR_CURRENT);
+    const uint8_t wanted = *(const uint8_t*)(g_view_dvar + IW_DVAR_CURRENT) ? 1 : 0;
 
     if (*camera == wanted)
         return;
 
-    if (g_view_flips++ < VIEW_FLIPS_LOGGED)
-        printf("[protocol] %s was set to %u from outside, put back to %s %u\n", CAMERA_DVAR, (unsigned)*camera, VIEW_DVAR, (unsigned)wanted);
-
     *camera = wanted;
-}
-
-static void report_console_net_dvar(uintptr_t dvar, int64_t context)
-{
-    int* const index = (int*)context;
-    const uint32_t flags = *(const uint32_t*)(dvar + IW6_DVAR_FLAGS);
-
-    if (!(flags & 0x18))
-        return;
-
-    char current[NET_DVAR_TEXT];
-    char reset[NET_DVAR_TEXT];
-
-    if (!iw6_dvar_text(dvar, IW6_DVAR_CURRENT, current, sizeof(current)) || !iw6_dvar_text(dvar, IW6_DVAR_RESET, reset, sizeof(reset)))
-        current[0] = reset[0] = 0;
-
-    printf("[protocol] console synced dvar %d %s = %s (default %s, flags 0x%x)\n", (*index)++, *(const char* const*)(dvar + IW6_DVAR_NAME), current, reset, flags);
-}
-
-static void report_ncs_lists()
-{
-    const uintptr_t* const lists = (const uintptr_t*)(g_base + iw6_addr::net::ncsGroupLists);
-
-    for (int group = 0; group < 24; ++group)
-    {
-        printf("[protocol] ncs group %d count %u\n", group, (uint32_t)lists[2 * group + 1]);
-
-        for (uintptr_t node = lists[2 * group]; node; node = *(const uintptr_t*)(node + 8))
-        {
-            const uintptr_t asset = *(const uintptr_t*)node;
-            const uint32_t* const fields = (const uint32_t*)(asset + 8);
-
-            printf("[protocol] ncs group %d: %s type %u order %u count %u\n", group, *(const char* const*)asset, fields[0], fields[1], fields[2]);
-        }
-    }
-}
-
-static void report_net_dvars()
-{
-    report_ncs_lists();
-
-    const uint32_t count = *(const volatile uint32_t*)(g_base + iw6_addr::net::netDvarCount);
-    const uintptr_t* const list = (const uintptr_t*)(g_base + iw6_addr::net::netDvars);
-    int changed = 0;
-
-    printf("[protocol] network dvars: %u in the list, the ones the server changed follow\n", count);
-
-    for (uint32_t i = 0; i < count && i < NET_DVARS_MAX; ++i)
-    {
-        const uintptr_t dvar = list[i];
-        char current[NET_DVAR_TEXT];
-        char reset[NET_DVAR_TEXT];
-
-        if (!dvar || !iw6_dvar_text(dvar, IW6_DVAR_CURRENT, current, sizeof(current)) || !iw6_dvar_text(dvar, IW6_DVAR_RESET, reset, sizeof(reset)))
-            continue;
-
-        if (!strcmp(current, reset))
-            continue;
-
-        ++changed;
-        printf("[protocol] network dvar %u %s = %s (default %s, flags 0x%x)\n", i, *(const char* const*)(dvar + IW6_DVAR_NAME), current, reset,
-               *(const uint32_t*)(dvar + IW6_DVAR_FLAGS));
-    }
-
-    printf("[protocol] network dvars: %d changed by the server\n", changed);
-
-    int index = 0;
-    ((dvar_for_each_t)(g_base + iw6_addr::net::Dvar_ForEach))(report_console_net_dvar, (int64_t)&index);
 }
 
 static int64_t CL_ParseServerMessage_d(int client, int64_t msg)
@@ -739,12 +605,7 @@ static int64_t CL_ParseServerMessage_d(int client, int64_t msg)
         iw6_protocol_retire_sync();
 
         if (*(const int32_t*)(g_base + iw6_addr::client::connectionStatus) >= CONNECTION_ACTIVE)
-        {
             fill_weapons();
-
-            if (++g_net_dvar_packets == NET_DVAR_REPORT_PACKETS)
-                report_net_dvars();
-        }
     }
 
     return result;
@@ -757,10 +618,21 @@ static uintptr_t NCS_GetAnimClass_d(uint32_t index)
     if (found || !g_pc)
         return found;
 
-    if (g_animclass_misses++ < ANIMCLASS_MISSES_LOGGED)
-        printf("[protocol] the server named anim class %u, which this console's lists do not have, the entity gets none\n", index);
-
     return (uintptr_t)g_animclass_none;
+}
+
+static bool rawfile_present(const char* name)
+{
+    return ((rawfile_find_t)(g_base + iw6_addr::lua::DB_FindXAssetHeader))(RAWFILE_ASSET_TYPE, name, 0) &&
+           !((rawfile_default_t)(g_base + iw6_addr::gsc::DB_IsXAssetDefault))(RAWFILE_ASSET_TYPE, name);
+}
+
+static const char* Com_LoadInfoString_d(const char* name, const char* what, const char* ident, char* out)
+{
+    if (g_pc && name && what && !strcmp(what, RUMBLE_INFO) && !rawfile_present(name) && rawfile_present(STAND_IN_RUMBLE))
+        name = STAND_IN_RUMBLE;
+
+    return ((load_info_t)Com_LoadInfoString_s)(name, what, ident, out);
 }
 
 static const char* Playlist_GetImageName_d(int64_t controller, int playlist)
@@ -772,7 +644,7 @@ static const char* Playlist_GetImageName_d(int64_t controller, int playlist)
 
     char gametype[GAMETYPE_NAME_SIZE];
 
-    if (!iw6_dvar_text(iw6_dvar_find(GAMETYPE_DVAR), IW6_DVAR_CURRENT, gametype, sizeof(gametype)) || !gametype[0])
+    if (!iw_dvar_text(iw_dvar_find(GAMETYPE_DVAR), IW_DVAR_CURRENT, gametype, sizeof(gametype)) || !gametype[0])
         return stock;
 
     uintptr_t table = 0;
@@ -793,12 +665,6 @@ static uint64_t Com_UseBotsZone_d()
 
     if (!g_pc || stock || *(const volatile uint8_t*)(g_base + iw6_addr::net::aliensMode))
         return stock;
-
-    if (!g_bots_zone_logged)
-    {
-        g_bots_zone_logged = true;
-        printf("[protocol] common_bots_mp loads with the map, PC servers number its dog_animclass like the PC does\n");
-    }
 
     return 1;
 }
@@ -865,11 +731,71 @@ static int64_t MSG_WriteBits_d(int64_t msg, int value, int bits)
     const uintptr_t caller = (uintptr_t)__builtin_return_address(0);
 
     if (g_pc && bits == USERCMD_BUTTON_BITS && caller == g_base + iw6_addr::net::MSG_WriteDeltaUsercmd_buttonsReturn)
+    {
         bits = USERCMD_BUTTON_BITS_PC;
+    }
 
     iw6_serve_write_bits(caller, &value);
 
     return ((write_bits_t)MSG_WriteBits_s)(msg, value, bits);
+}
+
+static constexpr char MAXPACKETS_DVAR[] = "cl_maxpackets";
+static constexpr int32_t MAXPACKETS = 1000;
+static bool g_maxpackets_set = false;
+
+static constexpr char SNAPSHOT_DVAR[] = "sv_remote_client_snapshot_msec";
+static constexpr int32_t SNAPSHOT_MSEC = 33;
+static bool g_snapshot_set = false;
+
+static void raise_snapshot_rate()
+{
+    if (g_snapshot_set)
+        return;
+
+    const uintptr_t dvar = iw_dvar_find(SNAPSHOT_DVAR);
+
+    if (!dvar || *(const int8_t*)(dvar + IW_DVAR_TYPE) != IW_DVAR_INT)
+        return;
+
+    *(int32_t*)(dvar + IW_DVAR_DOMAIN_MIN) = SNAPSHOT_MSEC;
+
+    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
+        *(int32_t*)(dvar + slot) = SNAPSHOT_MSEC;
+
+    g_snapshot_set = true;
+}
+
+static void raise_maxpackets()
+{
+    if (g_maxpackets_set)
+        return;
+
+    const uintptr_t dvar = iw_dvar_find(MAXPACKETS_DVAR);
+
+    if (!dvar || *(const int8_t*)(dvar + IW_DVAR_TYPE) != IW_DVAR_INT)
+        return;
+
+    *(int32_t*)(dvar + IW_DVAR_DOMAIN_MAX) = MAXPACKETS;
+
+    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
+        *(int32_t*)(dvar + slot) = MAXPACKETS;
+
+    g_maxpackets_set = true;
+}
+
+void iw6_protocol_frame()
+{
+    raise_maxpackets();
+    raise_snapshot_rate();
+}
+
+uint32_t iw6_protocol_pc_value(size_t offset)
+{
+    if (offset < PLAYERSTATE_SIZE || offset + sizeof(uint32_t) > IW6_PC_PLAYERSTATE_SCRATCH_END)
+        return 0;
+
+    return *(const uint32_t*)(g_ps_to + offset);
 }
 
 bool iw6_protocol_install()
@@ -886,7 +812,7 @@ bool iw6_protocol_install()
     const bool activation = HOOK(CL_CheckActivation, g_base + iw6_addr::net::CL_CheckActivation);
     const bool gamestate = HOOK(CL_ParseConfigStrings, g_base + iw6_addr::net::CL_ParseConfigStrings);
     const bool modified = HOOK(CL_ConfigstringModified, g_base + iw6_addr::net::CL_ConfigstringModified);
-    const bool animclass = HOOK(NCS_GetAnimClass, g_base + iw6_addr::net::NCS_GetAnimClass);
+    const bool animclass = HOOK(NCS_GetAnimClass, g_base + iw6_addr::net::NCS_GetAnimClass) && HOOK(Com_LoadInfoString, g_base + iw6_addr::net::Com_LoadInfoString);
     const bool bots_zone = HOOK(Com_UseBotsZone, g_base + iw6_addr::net::Com_UseBotsZone);
     const bool mode_icon = HOOK(Playlist_GetImageName, g_base + iw6_addr::net::Playlist_GetImageName);
     const uint32_t net_dvars_built = *(const volatile uint32_t*)(g_base + iw6_addr::net::netDvarCount);
@@ -897,8 +823,11 @@ bool iw6_protocol_install()
 
     build();
 
-    printf("[protocol] PC server hooks: sync data skip %s, NCS mismatch quiet %s, playerState scratch %s, usercmd buttons %s, pure client + sync retire %s, host handle guard %s, configstrings to console numbering %s, match start waits for the map load %s, unknown anim classes as none %s, bots zone with PC maps %s, mode icon from the gametype table %s, network dvars from scriptClientData.csv only like iw6x %s, server codinfo dvar names %s\n",
-           sync ? "on" : "FAILED", mismatch ? "on" : "FAILED", delta ? "on" : "FAILED", buttons ? "on" : "FAILED", parse ? "on" : "FAILED", handles ? "on" : "FAILED", gamestate && modified ? "on" : "FAILED", activation ? "on" : "FAILED", animclass ? "on" : "FAILED", bots_zone ? "on" : "FAILED", mode_icon ? "on" : "FAILED", net_dvars ? "on" : net_dvars_built ? "TOO LATE" : "FAILED", codinfo ? "on" : "FAILED");
+    const bool all = sync && mismatch && delta && buttons && parse && handles && gamestate && modified && activation && animclass && bots_zone && mode_icon && net_dvars && codinfo;
 
-    return sync && mismatch && delta && buttons && parse && handles && gamestate && modified && activation && animclass && bots_zone && mode_icon && net_dvars && codinfo;
+    if (!all)
+        printf("[protocol] PC server hooks failed: sync data skip %s, NCS mismatch quiet %s, playerState scratch %s, usercmd buttons %s, pure client %s, host handle guard %s, configstrings %s, map load wait %s, anim classes and rumbles %s, bots zone %s, mode icon %s, network dvars %s, codinfo dvar names %s\n",
+               sync ? "on" : "FAILED", mismatch ? "on" : "FAILED", delta ? "on" : "FAILED", buttons ? "on" : "FAILED", parse ? "on" : "FAILED", handles ? "on" : "FAILED", gamestate && modified ? "on" : "FAILED", activation ? "on" : "FAILED", animclass ? "on" : "FAILED", bots_zone ? "on" : "FAILED", mode_icon ? "on" : "FAILED", net_dvars ? "on" : net_dvars_built ? "TOO LATE" : "FAILED", codinfo ? "on" : "FAILED");
+
+    return all;
 }

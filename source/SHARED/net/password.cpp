@@ -55,12 +55,7 @@ static void* ask_thread(void*)
     if (keyboard_open(KEYBOARD_TITLE, "", typed, sizeof(typed), &g_cancel) && typed[0])
     {
         remember(g_ask.address, typed);
-        printf("[password] a password was typed for %s, joining\n", g_ask.address);
         g_ask.join(g_ask.address, typed, g_ask.request);
-    }
-    else
-    {
-        printf("[password] no password was typed for %s\n", g_ask.address);
     }
 
     secure_zero(typed, sizeof(typed));
@@ -76,10 +71,7 @@ bool password_ask(const char* address, password_join_t join, const void* request
         return false;
 
     if (const saved_t* entry = find_saved(address))
-    {
-        printf("[password] using the password typed earlier for %s\n", address);
         return join(address, entry->password, request);
-    }
 
     if (__sync_lock_test_and_set(&g_asking, 1))
     {
@@ -105,16 +97,11 @@ bool password_ask(const char* address, password_join_t join, const void* request
         return false;
     }
 
-    printf("[password] %s needs a password, the keyboard is open\n", address);
-
     return true;
 }
 
 void password_forget(const char* address)
 {
     if (saved_t* entry = find_saved(address))
-    {
         secure_zero(entry, sizeof(*entry));
-        printf("[password] forgot the password for %s\n", address);
-    }
 }

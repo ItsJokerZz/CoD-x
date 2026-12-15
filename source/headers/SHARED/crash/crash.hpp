@@ -16,7 +16,6 @@ bool crash_frames_started();
 
 bool crash_stack_install_current();
 void crash_stack_release_current();
-int crash_stack_count();
 bool crash_stacks_available();
 size_t crash_stack_pool_bytes();
 void crash_note_call(const char* function, const char* meaning, uintptr_t caller, uintptr_t frame);

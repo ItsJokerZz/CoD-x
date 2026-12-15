@@ -129,6 +129,75 @@ void localize_select(const char* section)
     g_section = found >= 0 ? found : g_fallback;
 }
 
+struct localize_yes_t
+{
+    const char* text;
+    const char* sections;
+};
+
+static const localize_yes_t YES_WORDS[] = {
+    { "YES", "english" },
+    { "OUI", "french" },
+    { "JA", "german" },
+    { "S\xC3\x8C", "italian" },
+    { "S\xC3\xAC", "italian" },
+    { "S\xC3\x8D", "spanish mexicanspanish" },
+    { "S\xC3\xAD", "spanish mexicanspanish" },
+    { "SIM", "portuguese" },
+    { "TAK", "polish" },
+    { "\xD0\x94\xD0\x90", "russian" },
+    { "\xD0\x94\xD0\xB0", "russian" },
+    { "ANO", "czech" },
+    { "\xE3\x81\xAF\xE3\x81\x84", "japanese" },
+    { "\xEC\x98\x88", "korean" },
+    { "\xEB\x84\xA4", "korean" },
+    { "\xE6\x98\xAF", "traditionalchinese simplifiedchinese" },
+};
+
+static bool word_in_list(const char* list, const char* word)
+{
+    const size_t length = strlen(word);
+
+    for (const char* at = list; at && *at;)
+    {
+        if (!strncmp(at, word, length) && (at[length] == ' ' || !at[length]))
+            return true;
+
+        at = strchr(at, ' ');
+        at = at ? at + 1 : nullptr;
+    }
+
+    return false;
+}
+
+const char* localize_section_for_yes(const char* yes, const char* fallback)
+{
+    if (!yes)
+        return fallback;
+
+    for (const localize_yes_t& word : YES_WORDS)
+    {
+        if (strcasecmp(yes, word.text))
+            continue;
+
+        if (fallback && word_in_list(word.sections, fallback))
+            return fallback;
+
+        static char first[SECTION_NAME];
+        const char* const space = strchr(word.sections, ' ');
+        const size_t length = space ? (size_t)(space - word.sections) : strlen(word.sections);
+
+        if (length >= sizeof(first))
+            return fallback;
+
+        memcpy(first, word.sections, length);
+        first[length] = 0;
+        return first;
+    }
+
+    return fallback;
+}
+
 const char* localize_section()
 {
     const int section = g_section;

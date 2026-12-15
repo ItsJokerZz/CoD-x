@@ -185,6 +185,11 @@ static void detail_handler(const web_request_t& request, web_reply_t* reply)
     web_reply_printf(reply, "value\t%s\nlatched\t%s\nreset\t%s\nhaslatched\t%d\n%s", detail.value, detail.latched, detail.reset, detail.has_latched ? 1 : 0, detail.domain);
 }
 
+static void version_handler(const web_request_t&, web_reply_t* reply)
+{
+    web_reply_printf(reply, "%s\n%s", CODX_VERSION, console_build_line());
+}
+
 bool webconsole_start()
 {
     web_route("/", HTML_TYPE, web_console_html);
@@ -196,6 +201,7 @@ bool webconsole_start()
     web_handle("/api/names", names_handler);
     web_handle("/api/values", values_handler);
     web_handle("/api/detail", detail_handler);
+    web_handle("/api/version", version_handler);
 
     return web_start(FIRST_PORT, PORT_ATTEMPTS);
 }

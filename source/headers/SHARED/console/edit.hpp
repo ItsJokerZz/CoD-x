@@ -20,7 +20,6 @@ bool edit_text_changed(char* out, size_t size, int* cursor, bool* overwrite);
 void edit_text_finish(bool submitted);
 bool edit_chat_active();
 int edit_chat_player();
-void edit_console_text(char* out, size_t size);
 void edit_console_submit(const char* text);
 void edit_keyboard_lost();
 void edit_frame();

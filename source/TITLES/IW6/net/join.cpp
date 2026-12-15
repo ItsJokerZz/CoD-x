@@ -12,6 +12,7 @@ static constexpr size_t NETADR_SESSION = 16;
 static constexpr int32_t PLAYMODE_ALIENS = 3;
 static constexpr int FRAMES_BEFORE_GIVING_UP = 600;
 static constexpr char CONNECT_DVAR[] = "iw6_sl_connect";
+static constexpr char PASSWORD_DVAR[] = "iw6_sl_password";
 static constexpr char ALIENS_GAMETYPE[] = "aliens";
 static constexpr char LOAD_TIP_DVAR[] = "didyouknow";
 
@@ -58,11 +59,17 @@ static int g_waited = 0;
 static char g_handled[32];
 static ScePthread g_query_thread;
 static char g_last_address[32] = {};
+static char g_password[64] = {};
 static volatile bool g_reconnect = false;
 
 static void add_text(const char* text)
 {
     ((cbuf_add_text_t)(g_base + iw6_addr::console::Cbuf_AddText))(0, text);
+}
+
+const char* iw6_join_password()
+{
+    return g_password;
 }
 
 bool iw6_join_target(net_adr_t* out)
@@ -123,8 +130,6 @@ static void start(const char* address)
     str_copy(g_last_address, sizeof(g_last_address), g_address);
     g_phase = JOIN_QUERYING;
 
-    printf("[join] asking %s what it is running\n", g_address);
-
     if (!thread_start(&g_query_thread, query, "CoD-x join", QUERY_STACK, true))
     {
         printf("[join] the lookup thread could not start\n");
@@ -132,27 +137,19 @@ static void start(const char* address)
     }
 }
 
-static void connect_command(const console_args_t& args)
+void iw6_join_connect(const char* address, const char* password)
 {
-    if (args.argc < 2)
-    {
-        console_error("connect", "usage: connect <ip>[:port]");
-        return;
-    }
-
-    start(console_arg(args, 1));
+    str_copy(g_password, sizeof(g_password), password ? password : "");
+    start(address);
 }
 
-static void reconnect_command(const console_args_t&)
+const char* iw6_join_last_address()
 {
-    if (!g_last_address[0])
-    {
-        console_error("reconnect", "no server was joined yet");
-        return;
-    }
+    return g_last_address;
+}
 
-    console_reply("reconnect", "reconnecting to %s", g_last_address);
-
+void iw6_join_reconnect()
+{
     if (*(const int32_t*)(g_base + iw6_addr::client::connectionStatus))
     {
         add_text("disconnect\n");
@@ -167,7 +164,7 @@ static void take_dvar_request()
 {
     char value[32];
 
-    if (!iw6_dvar_text(iw6_dvar_find(CONNECT_DVAR), IW6_DVAR_CURRENT, value, sizeof(value)) || !value[0] || !strcmp(value, "0"))
+    if (!iw_dvar_text(iw_dvar_find(CONNECT_DVAR), IW_DVAR_CURRENT, value, sizeof(value)) || !value[0] || !strcmp(value, "0"))
     {
         g_handled[0] = 0;
         return;
@@ -182,6 +179,12 @@ static void take_dvar_request()
     snprintf(clear, sizeof(clear), "set %s \"\"\n", CONNECT_DVAR);
     add_text(clear);
 
+    if (!iw_dvar_text(iw_dvar_find(PASSWORD_DVAR), IW_DVAR_CURRENT, g_password, sizeof(g_password)))
+        g_password[0] = 0;
+
+    snprintf(clear, sizeof(clear), "set %s \"\"\n", PASSWORD_DVAR);
+    add_text(clear);
+
     start(value);
 }
 
@@ -194,10 +197,6 @@ static void match_playmode()
         return;
 
     ((playmode_switch_t)(g_base + (aliens ? iw6_addr::net::Com_SwitchToAliensMode : iw6_addr::net::Com_SwitchToCoreMode)))(0);
-
-    const int32_t after = ((playmode_get_t)(g_base + iw6_addr::net::Com_GetCurrentCoDPlayMode))(0);
-
-    printf("[join] play mode %d -> %d for %s\n", before, after, g_gametype);
 }
 
 static void connect_now()
@@ -213,7 +212,7 @@ static void connect_now()
     g_waited = 0;
     g_phase = JOIN_ACTIVE;
 
-    printf("[join] connecting to %s, engine socket %d\n", g_address, *(const int32_t*)(g_base + iw6_addr::net::ip_socket));
+    printf("[join] connecting to %s\n", g_address);
 
     ((connect_from_party_t)(g_base + iw6_addr::net::CL_ConnectFromParty))(0, g_session, 0, 0, 0, g_map, g_gametype);
 }
@@ -238,7 +237,7 @@ static void watch_connection()
 
 void iw6_join_frame()
 {
-    if (!iw6_console_ready())
+    if (!iw_console_ready())
         return;
 
     take_dvar_request();
@@ -315,14 +314,13 @@ bool iw6_join_install()
     const bool session = HOOK(Session_ToAddr, g_base + iw6_addr::net::Session_ToAddr);
     const bool adr = HOOK(NET_MakeAdr, g_base + iw6_addr::net::NET_MakeAdr);
     const bool motd = HOOK(StringTable_SetDvarFromRandomRow, g_base + iw6_addr::client::StringTable_SetDvarFromRandomRow);
-    const bool command = console_command("connect", connect_command);
-    console_command("reconnect", reconnect_command);
-    const bool wire = iw6_wire_install() && iw6_protocol_install() && iw6_ncs_install();
+    const bool wire = iw6_wire_install() && iw6_protocol_install() && iw6_ncs_install() && iw6_streaks_install();
     iw6_host_install();
     iw6_serve_install();
 
-    printf("[join] iw6x server joins: session address %s, plain UDP address %s, connect command %s, wire %s, server load message %s\n",
-           session ? "on" : "FAILED", adr ? "on" : "FAILED", command ? "on" : "FAILED", wire ? "on" : "FAILED", motd ? "on" : "FAILED");
+    if (!session || !adr || !wire || !motd)
+        printf("[join] PC server joins partly failed: session address %s, plain UDP address %s, wire %s, server load message %s\n",
+               session ? "on" : "FAILED", adr ? "on" : "FAILED", wire ? "on" : "FAILED", motd ? "on" : "FAILED");
 
-    return session && adr && command && wire;
+    return session && adr && wire;
 }

@@ -9,6 +9,7 @@ const char* const SANDBOX_DRIVES[SANDBOX_DRIVE_COUNT] = {
 
 bool SANDBOX_DRIVES_MOUNTED[SANDBOX_DRIVE_COUNT] = {};
 
+#if __has_include("third_party/libjbc.h")
 struct sandbox_dirent_t
 {
     uint64_t d_fileno;
@@ -154,6 +155,7 @@ bool sandbox_unmount_drives()
 
     return success;
 }
+#endif
 
 static bool add_root(sandbox_path_t* out, int max, int* count, const char* path)
 {

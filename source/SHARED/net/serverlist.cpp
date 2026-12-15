@@ -76,7 +76,8 @@ struct titled_profile_t
 static const titled_profile_t g_profiles[] =
 {
     { game::IW6, { "IW6",       "IW6", 1, "server.alterware.dev", 20810, "",                     27016, master_transport::UdpGetServers, "servers.txt" } },
-    { game::H1,  { "H1-Mod",    "H1",  2, "h1.auroramod.dev",     20810, "",                     27016, master_transport::UdpGetServers, "servers.txt" } },
+    { game::S1,  { "S1",        "S1",  1, "server.alterware.dev", 20810, "",                     27016, master_transport::UdpGetServers, "servers.txt" } },
+    { game::H1,  { "H1-Mod",   "H1",  2, "h1.auroramod.dev",     20810, "",                     27016, master_transport::UdpGetServers, "servers.txt" } },
     { game::H1,  { "HorizonMW", "HMW", 3, "api.horizonmw.org",    443,   "/game-servers/public", 27016, master_transport::HttpsJson,     "servers_hmw.txt" } },
     { game::T7,  { "T7",        "T7",  8, "master.ezz.lol",       20810, "",                     27017, master_transport::UdpGetServers, "servers.txt", "m.ezz.lol" } },
 };
@@ -238,8 +239,6 @@ static bool apply_udp_reply(server_list_t* list, const net_adr_t& from, const ne
     }
 
     int fresh = 0;
-    int carried = 0;
-    int added = 0;
 
     for (int i = 0; i < count && list->pending_count < KNOWN_MAX; ++i)
     {
@@ -249,10 +248,7 @@ static bool apply_udp_reply(server_list_t* list, const net_adr_t& from, const ne
             already = net_adr_equal(list->pending[j], listed[i]);
 
         if (!already)
-        {
             list->pending[list->pending_count++] = listed[i];
-            ++added;
-        }
 
         if (known_add_locked(list, listed[i]))
             ++fresh;
@@ -266,17 +262,14 @@ static bool apply_udp_reply(server_list_t* list, const net_adr_t& from, const ne
             is_listed = net_adr_equal(list->pending[j], list->known[i]);
 
         if (!is_listed)
-        {
             list->pending[list->pending_count++] = list->known[i];
-            ++carried;
-        }
     }
 
     ++list->revision;
 
     spin_unlock(&list->lock);
 
-    printf("[servers] master %d listed %d servers (%d not listed before this refresh, %d new), %d more from the servers file\n", which + 1, count, added, fresh, carried);
+    printf("[servers] master %d listed %d servers\n", which + 1, count);
 
     if (fresh)
         save_known(list);
@@ -319,15 +312,13 @@ static bool handle_info(server_list_t* list, const net_adr_t& from, const char* 
         return false;
 
     if (!info_equals(data, size, "gamename", profile->game_name))
-    {
-        printf("[servers] %s is not a %s server\n", net_adr_text(from).text, profile->game_name);
         return true;
-    }
 
     server_entry_t fresh;
     memset(&fresh, 0, sizeof(fresh));
     read_entry(data, size, &fresh);
 
+    const bool running = info_int(data, size, "sv_running", 1) != 0;
     const uint64_t now = sceKernelGetProcessTime();
 
     spin_lock(&list->lock);
@@ -348,7 +339,7 @@ static bool handle_info(server_list_t* list, const net_adr_t& from, const char* 
         const server_entry_t before = slot->entry;
 
         fresh.address = from;
-        fresh.answered = true;
+        fresh.answered = running;
         fresh.ping_ms = before.ping_ms;
 
         if (slot->sent_at)
@@ -375,8 +366,6 @@ static void on_info_response(const net_adr_t& from, const char* data, size_t siz
     for (server_list_t& list : g_lists)
         if (handle_info(&list, from, data, size))
             return;
-
-    printf("[servers] infoResponse from %s failed the challenge check\n", net_adr_text(from).text);
 }
 
 static bool parse_ipv4(const char* text, uint8_t* out)
@@ -535,7 +524,7 @@ static void apply_listed_entries(server_list_t* list, const server_entry_t* entr
 
     spin_unlock(&list->lock);
 
-    printf("[servers] %s master listed %d servers (%d new)\n", profile ? profile->name : "the", count, fresh);
+    printf("[servers] %s master listed %d servers\n", profile ? profile->name : "the", count);
 
     if (fresh)
         save_known(list);
@@ -1300,9 +1289,7 @@ bool serverlist_save(server_list_t* list, const char* path)
 
     const bool ok = file_write_atomic(path, text, used);
 
-    if (ok)
-        printf("[servers] %s written, %d server(s) on file\n", path, count);
-    else
+    if (!ok)
         printf("[servers] could not write %s\n", path);
 
     return ok;

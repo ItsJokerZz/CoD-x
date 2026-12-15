@@ -11,4 +11,3 @@ uintptr_t import_target(uintptr_t import);
 void* resolve_import(const void* stub, const char* name);
 int import_slot_count();
 uintptr_t import_slot(const void* function);
-int import_slots_lazy();

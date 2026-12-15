@@ -41,30 +41,30 @@ void iw6_fps_draw()
 
     if (!g_dvar)
     {
-        g_dvar = iw6_dvar_find(FPS_DVAR);
+        g_dvar = iw_dvar_find(FPS_DVAR);
 
         if (!g_dvar)
             return;
 
-        *(uint32_t*)(g_dvar + IW6_DVAR_FLAGS) |= DVAR_SAVED;
+        *(uint32_t*)(g_dvar + IW_DVAR_FLAGS) |= DVAR_SAVED;
 
-        if (*(const int8_t*)(g_dvar + IW6_DVAR_TYPE) == IW6_DVAR_ENUM)
+        if (*(const int8_t*)(g_dvar + IW_DVAR_TYPE) == IW_DVAR_ENUM)
         {
-            *(int32_t*)(g_dvar + IW6_DVAR_DOMAIN_COUNT) = FPS_CHOICE_COUNT;
-            *(const char***)(g_dvar + IW6_DVAR_DOMAIN_STRINGS) = FPS_CHOICES;
+            *(int32_t*)(g_dvar + IW_DVAR_DOMAIN_COUNT) = FPS_CHOICE_COUNT;
+            *(const char***)(g_dvar + IW_DVAR_DOMAIN_STRINGS) = FPS_CHOICES;
         }
     }
 
-    for (const size_t slot : { IW6_DVAR_CURRENT, IW6_DVAR_LATCHED, IW6_DVAR_RESET })
+    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
         if (*(const int32_t*)(g_dvar + slot) >= FPS_CHOICE_COUNT)
             *(int32_t*)(g_dvar + slot) = 1;
 
-    if (!*(const int32_t*)(g_dvar + IW6_DVAR_CURRENT) || !g_count)
+    if (!*(const int32_t*)(g_dvar + IW_DVAR_CURRENT) || !g_count)
         return;
 
     if (!g_font)
     {
-        g_font = iw6_draw_font(FPS_FONT);
+        g_font = iw_draw_font(FPS_FONT);
 
         if (!g_font)
             return;
@@ -81,8 +81,8 @@ void iw6_fps_draw()
     char text[16];
     snprintf(text, sizeof(text), "%d", (int)((double)MICROSECONDS * g_count / (double)total + 0.5));
 
-    const float height = iw6_draw_font_height(g_font);
-    const float width = iw6_draw_font_width(g_font, text, height);
+    const float height = iw_draw_font_height(g_font);
+    const float width = iw_draw_font_width(g_font, text, height);
 
-    iw6_draw_font_text(g_font, text, IW6_SCREEN_WIDTH - EDGE - width, height * LINE_SCALE, height, FPS_COLOR, TEXT_STYLE);
+    iw_draw_font_text(g_font, text, IW_SCREEN_WIDTH - EDGE - width, height * LINE_SCALE, height, FPS_COLOR, TEXT_STYLE);
 }

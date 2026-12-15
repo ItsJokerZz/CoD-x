@@ -1,7 +1,11 @@
 #include "includes.hpp"
 extern "C"
 {
+#if __has_include("third_party/7zip/C/LzmaDec.h")
 #include "third_party/7zip/C/LzmaDec.h"
+#else
+#include "third_party/lzma/LzmaDec.h"
+#endif
 }
 
 __asm__(

@@ -197,7 +197,7 @@ function kbm.open_keyboard( controller, title )
 	local root = Engine.GetLuiRoot()
 	kbm.vk_serial = serial
 	pcall( Engine.SetDvarString, "codx_vk_result", serial .. " open" )
-	local ok, failure = pcall( LUI.FlowManager.RequestPopupMenu, root, "virtual_keyboard", true, controller, false, {
+	local ok = pcall( LUI.FlowManager.RequestPopupMenu, root, "virtual_keyboard", true, controller, false, {
 		title = title,
 		maxLength = tonumber( limit ),
 		defaultText = pc_dvar_text( "codx_vk_text" ) or "",
@@ -205,7 +205,6 @@ function kbm.open_keyboard( controller, title )
 		keyboardType = tonumber( kind ),
 		use_auto_align = false
 	} )
-	kbm.report( "virtual keyboard popup " .. ( ok and "requested" or tostring( failure ) ) )
 	if not ok then
 		kbm.vk_serial = nil
 		pcall( Engine.SetDvarString, "codx_vk_result", serial .. " wait" )
@@ -230,13 +229,6 @@ Engine.TriggerVirtualKeyboardCallback = function ( controller, cancelled, text, 
 	pcall( Engine.SetDvarString, "codx_vk_result", serial .. " ok" )
 end
 
-kbm.report_count = 0
-
-function kbm.report( text )
-	kbm.report_count = kbm.report_count + 1
-	pcall( Engine.SetDvarString, "codx_lua_kbm", tostring( kbm.report_count ) .. " " .. text )
-end
-
 kbm.open_screen_keyboard = Engine.OpenScreenKeyboard
 Engine.OpenScreenKeyboard = function ( controller, title, ... )
 	local result = kbm.open_screen_keyboard( controller, title, ... )
@@ -244,22 +236,7 @@ Engine.OpenScreenKeyboard = function ( controller, title, ... )
 	return result
 end
 
-function kbm.wrap_input_field()
-	local generics = kbm.find_module( "LUI.MenuGenerics" )
-	if kbm.input_field_wrapped or type( generics ) ~= "table" or type( generics.InputFieldOpensVirtualKeyboard ) ~= "function" then
-		return
-	end
-	kbm.input_field_wrapped = true
-	local original = generics.InputFieldOpensVirtualKeyboard
-	generics.InputFieldOpensVirtualKeyboard = function ( ... )
-		local result = original( ... )
-		kbm.report( "InputFieldOpensVirtualKeyboard " .. tostring( result ) )
-		return result
-	end
-end
-
 function kbm.refresh()
-	pcall( kbm.wrap_input_field )
 	pcall( kbm.use_pc_modules )
 end
 

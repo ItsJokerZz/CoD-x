@@ -36,6 +36,7 @@ static const dlc_dvar_t DLC_DVARS[] = {
     { "party_minplayers", "1", IW6_UNLOCK_COUNT },
     { "sv_checkMinPlayers", "0", IW6_UNLOCK_COUNT },
     { "extinction_map_selection_enabled", "1", IW6_UNLOCK_COUNT },
+    { "extinction_intel_enabled", "1", IW6_UNLOCK_COUNT },
     { "extendedLoadoutsEnable", "1", IW6_UNLOCK_COUNT },
     { "igs_announcer", "4095", IW6_UNLOCK_COUNT },
     { "igs_swp", "1", IW6_UNLOCK_COUNT },
@@ -85,19 +86,19 @@ bool iw6_unlock_on(iw6_unlock_t toggle)
 {
     const uintptr_t dvar = toggle >= 0 && toggle < IW6_UNLOCK_COUNT ? g_dvars[toggle] : 0;
 
-    return dvar && *(const uint8_t*)(dvar + IW6_DVAR_CURRENT) != 0;
+    return dvar && *(const uint8_t*)(dvar + IW_DVAR_CURRENT) != 0;
 }
 
 static void register_toggles()
 {
-    if (g_ready || !iw6_console_ready())
+    if (g_ready || !iw_console_ready())
         return;
 
     const register_bool_t register_bool = (register_bool_t)(base() + iw6_addr::console::Dvar_RegisterBool);
 
     for (int i = 0; i < IW6_UNLOCK_COUNT; ++i)
         if (!g_dvars[i])
-            g_dvars[i] = iw6_dvar_find(TOGGLES[i].dvar) ? iw6_dvar_find(TOGGLES[i].dvar) : register_bool(TOGGLES[i].dvar, 0, 0);
+            g_dvars[i] = iw_dvar_find(TOGGLES[i].dvar) ? iw_dvar_find(TOGGLES[i].dvar) : register_bool(TOGGLES[i].dvar, 0, 0);
 
     __sync_synchronize();
     g_ready = true;
@@ -165,12 +166,11 @@ static bool usable()
     return false;
 }
 
-static void unlockall_command(const console_args_t& args)
+void iw6_unlockall(const char* value)
 {
     if (!usable())
         return;
 
-    const char* const value = console_arg(args, 1);
     const bool on = !value[0] || parse_bool_or(value, true);
     bool states[IW6_UNLOCK_COUNT];
 
@@ -178,14 +178,19 @@ static void unlockall_command(const console_args_t& args)
         states[i] = on;
 
     apply(states);
+
+    if (on)
+    {
+        iw6_playerdata_request_max();
+        console_reply("unlockall", "prestige goes to one below the STATS menu's top and level to the top on the next frame");
+    }
 }
 
-static void unlock_command(const console_args_t& args)
+void iw6_unlock(const char* name, const char* value)
 {
     if (!usable())
         return;
 
-    const char* const name = console_arg(args, 1);
     bool states[IW6_UNLOCK_COUNT];
 
     current_states(states);
@@ -200,8 +205,6 @@ static void unlock_command(const console_args_t& args)
     {
         if (strcasecmp(name, TOGGLES[i].name))
             continue;
-
-        const char* const value = console_arg(args, 2);
 
         states[i] = value[0] ? parse_bool_or(value, states[i]) : !states[i];
         apply(states);
@@ -227,7 +230,7 @@ static void dlc_frame()
 
         ++wanted;
 
-        if (!g_dlc_set[i] && iw6_dvar_find(DLC_DVARS[i].name))
+        if (!g_dlc_set[i] && iw_dvar_find(DLC_DVARS[i].name))
         {
             char line[96];
 
@@ -243,7 +246,9 @@ static void dlc_frame()
         return;
 
     g_dlc_reported = true;
-    printf("[unlock] %d of %d DLC and private match dvar(s) (DLC always, the rest per toggle) are set\n", set, wanted);
+
+    if (set < wanted)
+        printf("[unlock] only %d of %d DLC and private match dvars could be set\n", set, wanted);
 }
 
 static void elite_frame()
@@ -279,9 +284,9 @@ static void request_frame()
 
         snprintf(name, sizeof(name), "%s%s", REQUEST_PREFIX, TOGGLES[i].name);
 
-        const uintptr_t dvar = iw6_dvar_find(name);
+        const uintptr_t dvar = iw_dvar_find(name);
 
-        if (!dvar || !iw6_dvar_text(dvar, IW6_DVAR_CURRENT, value, sizeof(value)) || (strcmp(value, "1") && strcmp(value, "0")))
+        if (!dvar || !iw_dvar_text(dvar, IW_DVAR_CURRENT, value, sizeof(value)) || (strcmp(value, "1") && strcmp(value, "0")))
             continue;
 
         char command[96];
@@ -296,17 +301,10 @@ static void request_frame()
 
         states[i] = on;
         changed = true;
-        printf("[unlock] %s is now %s (from the STATS menu)\n", TOGGLES[i].name, on ? "on" : "off");
     }
 
     if (changed)
         apply(states);
-}
-
-void iw6_unlock_install()
-{
-    console_command("unlockall", unlockall_command);
-    console_command("unlock", unlock_command);
 }
 
 static constexpr char MAP_EXTRA_ROW_DVAR[] = "accessToSubscriberContent";
@@ -373,10 +371,10 @@ static void map_list_frame()
     static uintptr_t dlc_list = 0;
 
     if (!extra_row)
-        extra_row = iw6_dvar_find(MAP_EXTRA_ROW_DVAR);
+        extra_row = iw_dvar_find(MAP_EXTRA_ROW_DVAR);
 
     if (!dlc_list)
-        dlc_list = iw6_dvar_find(MAP_DLC_LIST_DVAR);
+        dlc_list = iw_dvar_find(MAP_DLC_LIST_DVAR);
 
     if (!extra_row || !dlc_list)
         return;
@@ -387,12 +385,12 @@ static void map_list_frame()
 
     if (aliens)
     {
-        *(uint8_t*)(dlc_list + IW6_DVAR_CURRENT) = 0;
-        *(uint8_t*)(extra_row + IW6_DVAR_CURRENT) = 0;
+        *(uint8_t*)(dlc_list + IW_DVAR_CURRENT) = 0;
+        *(uint8_t*)(extra_row + IW_DVAR_CURRENT) = 0;
         return;
     }
 
-    *(uint8_t*)(extra_row + IW6_DVAR_CURRENT) = *(const uint8_t*)(dlc_list + IW6_DVAR_CURRENT) ? 0 : 1;
+    *(uint8_t*)(extra_row + IW_DVAR_CURRENT) = *(const uint8_t*)(dlc_list + IW_DVAR_CURRENT) ? 0 : 1;
 }
 
 void iw6_unlock_frame()

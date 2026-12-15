@@ -9,6 +9,7 @@ bool file_read(const char* path, void* out, size_t capacity, size_t* size);
 uint8_t* file_read_all(const char* path, size_t max_size, size_t* size);
 bool file_write(const char* path, const void* data, size_t size);
 bool file_write_atomic(const char* path, const void* data, size_t size);
+bool file_write_atomic_async(const char* path, const void* data, size_t size);
 bool file_append(const char* path, const void* data, size_t size);
 bool file_copy(const char* from, const char* to);
 bool file_backup_once(const char* path);

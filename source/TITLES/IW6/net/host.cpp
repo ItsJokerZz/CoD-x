@@ -19,7 +19,6 @@ static constexpr size_t CLIENT_BOT = 204508;
 static constexpr int CLIENT_CONNECTED = 3;
 static constexpr size_t CLIENT_ADDRESS = 44;
 static constexpr size_t CLIENT_PORT = 48;
-static constexpr int OOB_LOGS = 80;
 static constexpr uint16_t GAME_PORT = 27016;
 static constexpr char PC_PROTOCOL[] = "1";
 static constexpr char GAME_NAME[] = "IW6";
@@ -48,30 +47,15 @@ static char g_info[INFO_MAX] = {};
 static char g_protocol[16] = {};
 static char g_checksum[16] = {};
 static char g_statver[32] = {};
+static char g_server_password[64] = {};
+static bool g_wrong_password = false;
+static constexpr char WRONG_PASSWORD_REPLY[] = "error\nInvalid server password.";
 static int g_info_frames = 0;
 static char g_hosted_map[64] = {};
-static int g_oob_logged = 0;
 static uint8_t g_packet[PACKET_MAX];
 static console_args_t g_args;
 static char g_userinfo[INFO_MAX];
 static char g_scratch[INFO_MAX];
-
-static uint16_t checksum(const uint8_t* data, size_t size)
-{
-    uint32_t sum = 0;
-    size_t i = 0;
-
-    for (; i + 1 < size; i += 2)
-        sum += (uint32_t)((data[i] << 8) | data[i + 1]);
-
-    if (i < size)
-        sum += data[i];
-
-    while (sum >> 16)
-        sum = (sum & 0xFFFF) + (sum >> 16);
-
-    return (uint16_t)~sum;
-}
 
 static bool trailer_valid(const uint8_t* data, size_t size)
 {
@@ -80,7 +64,7 @@ static bool trailer_valid(const uint8_t* data, size_t size)
 
     const size_t body = size - TRAILER;
 
-    return checksum(data, body) == (uint16_t)((data[body] << 8) | data[body + 1]);
+    return net_checksum(data, body) == (uint16_t)((data[body] << 8) | data[body + 1]);
 }
 
 static size_t add_trailer(uint8_t* data, size_t size, size_t capacity)
@@ -88,7 +72,7 @@ static size_t add_trailer(uint8_t* data, size_t size, size_t capacity)
     if (size + TRAILER > capacity)
         return 0;
 
-    const uint16_t sum = checksum(data, size);
+    const uint16_t sum = net_checksum(data, size);
 
     data[size] = (uint8_t)(sum >> 8);
     data[size + 1] = (uint8_t)sum;
@@ -97,16 +81,11 @@ static size_t add_trailer(uint8_t* data, size_t size, size_t capacity)
     return size + TRAILER;
 }
 
-static bool is_oob(const uint8_t* data, size_t size)
-{
-    return size >= OOB_HEADER && data[0] == 0xFF && data[1] == 0xFF && data[2] == 0xFF && data[3] == 0xFF;
-}
-
 static bool oob_is(const uint8_t* data, size_t size, const char* command)
 {
     const size_t length = strlen(command);
 
-    if (!is_oob(data, size) || size < OOB_HEADER + length)
+    if (!net_is_oob(data, size) || size < OOB_HEADER + length)
         return false;
 
     const uint8_t after = size > OOB_HEADER + length ? data[OOB_HEADER + length] : 0;
@@ -117,13 +96,13 @@ static bool oob_is(const uint8_t* data, size_t size, const char* command)
 static void dvar_value(const char* name, char* out, size_t size)
 {
     out[0] = 0;
-    iw6_dvar_text(iw6_dvar_find(name), IW6_DVAR_CURRENT, out, size);
+    iw_dvar_text(iw_dvar_find(name), IW_DVAR_CURRENT, out, size);
 }
 
 static bool sv_running()
 {
     const uintptr_t dvar = *(const uintptr_t*)(g_base + iw6_addr::server::sv_running);
-    return dvar && *(const uint8_t*)(dvar + IW6_DVAR_CURRENT);
+    return dvar && *(const uint8_t*)(dvar + IW_DVAR_CURRENT);
 }
 
 static void count_clients(int* humans, int* bots)
@@ -167,6 +146,7 @@ static void refresh_info()
     char mapname[64];
     char gametype[32];
     char motd[192];
+    char password[sizeof(g_server_password)];
     char clean[192];
     int humans = 0;
     int bots = 0;
@@ -175,6 +155,7 @@ static void refresh_info()
     dvar_value("mapname", mapname, sizeof(mapname));
     dvar_value("g_gametype", gametype, sizeof(gametype));
     dvar_value("sv_motd", motd, sizeof(motd));
+    dvar_value("g_password", password, sizeof(password));
     count_clients(&humans, &bots);
 
     if (!hostname[0])
@@ -191,8 +172,8 @@ static void refresh_info()
     escape_value(motd, clean, sizeof(clean));
     used += snprintf(info + used, sizeof(info) - (size_t)used, "\\sv_motd\\%s", clean);
     escape_value(mapname, clean, sizeof(clean));
-    used += snprintf(info + used, sizeof(info) - (size_t)used, "\\xuid\\%s\\mapname\\%s\\isPrivate\\0\\clients\\%d\\bots\\%d\\sv_maxclients\\%d\\protocol\\%s\\shortversion\\%s",
-        identity_ready(0) ? identity_xuid_text(0) : "0", clean, humans, bots, max_clients > 0 ? max_clients : CLIENTS_MAX, PC_PROTOCOL, SHORT_VERSION);
+    used += snprintf(info + used, sizeof(info) - (size_t)used, "\\xuid\\%s\\mapname\\%s\\isPrivate\\%d\\clients\\%d\\bots\\%d\\sv_maxclients\\%d\\protocol\\%s\\shortversion\\%s",
+        identity_ready(0) ? identity_xuid_text(0) : "0", clean, password[0] ? 1 : 0, humans, bots, max_clients > 0 ? max_clients : CLIENTS_MAX, PC_PROTOCOL, SHORT_VERSION);
 
     const uint32_t protocol = ((protocol_version_t)(g_base + iw6_addr::server::SV_GetProtocolVersion))();
     const int32_t sum = *(const int32_t*)(g_base + iw6_addr::server::sv_checksum);
@@ -200,6 +181,7 @@ static void refresh_info()
 
     spin_lock(&g_lock);
     memcpy(g_info, info, sizeof(g_info));
+    memcpy(g_server_password, password, sizeof(g_server_password));
     snprintf(g_protocol, sizeof(g_protocol), "%d", (int32_t)protocol);
     snprintf(g_checksum, sizeof(g_checksum), "%d", sum);
 
@@ -352,21 +334,18 @@ bool iw6_host_pc_client(const void* client)
     return pc;
 }
 
-static void log_oob(const char* direction, const uint8_t ip[4], uint16_t port, const uint8_t* data, size_t size)
+bool iw6_host_pc_client_num(int num)
 {
-    if (g_oob_logged >= OOB_LOGS || !is_oob(data, size))
-        return;
+    if (!g_hosting)
+        return false;
 
-    ++g_oob_logged;
+    const int count = *(const int32_t*)(g_base + iw6_addr::server::svs_clientCount);
+    const uintptr_t clients = *(const uintptr_t*)(g_base + iw6_addr::server::svs_clients);
 
-    char text[96];
-    size_t used = 0;
+    if (!clients || num < 0 || num >= count || num >= CLIENTS_MAX)
+        return false;
 
-    for (size_t i = OOB_HEADER; i < size && used + 1 < sizeof(text); ++i)
-        text[used++] = (data[i] >= 0x20 && data[i] < 0x7F) ? (char)data[i] : '.';
-
-    text[used] = 0;
-    printf("[host] %s %u.%u.%u.%u:%u %s\n", direction, ip[0], ip[1], ip[2], ip[3], port, text);
+    return iw6_host_pc_client((const void*)(clients + CLIENT_STRIDE * (size_t)num));
 }
 
 static void answer_info(int s, const uint8_t* data, size_t size, const void* from, uint32_t from_size, send_raw_t send)
@@ -412,6 +391,23 @@ static size_t plain_connect(const uint8_t* data, size_t size, uint8_t* out, size
     }
 
     memcpy(g_userinfo, g_args.argv[2], strlen(g_args.argv[2]) + 1);
+
+    char sent[sizeof(g_server_password)] = {};
+    char wanted[sizeof(g_server_password)];
+
+    info_get(g_userinfo, strlen(g_userinfo), "password", sent, sizeof(sent));
+    spin_lock(&g_lock);
+    memcpy(wanted, g_server_password, sizeof(wanted));
+    spin_unlock(&g_lock);
+
+    if (wanted[0] && strcmp(sent, wanted))
+    {
+        char name[64] = {};
+        info_get(g_userinfo, strlen(g_userinfo), "name", name, sizeof(name));
+        printf("[host] %s was turned away: %s server password\n", name[0] ? name : "a PC player", sent[0] ? "wrong" : "no");
+        g_wrong_password = true;
+        return 0;
+    }
 
     char protocol[16];
     char sum[16];
@@ -462,8 +458,6 @@ int iw6_host_inbound(int s, uint8_t* buffer, uint64_t capacity, int received, co
     if (!pc_peer && trailer_valid(buffer, size))
         return received;
 
-    log_oob("<-", ip, port, buffer, size);
-
     if (oob_is(buffer, size, "getInfo"))
     {
         spin_lock(&g_lock);
@@ -480,7 +474,17 @@ int iw6_host_inbound(int s, uint8_t* buffer, uint64_t capacity, int received, co
 
     if (oob_is(buffer, size, "connect"))
     {
+        g_wrong_password = false;
+
         const size_t plain = plain_connect(buffer, size, g_packet, sizeof(g_packet));
+
+        if (g_wrong_password)
+        {
+            memset(g_packet, 0xFF, OOB_HEADER);
+            memcpy(g_packet + OOB_HEADER, WRONG_PASSWORD_REPLY, sizeof(WRONG_PASSWORD_REPLY) - 1);
+            send(s, g_packet, OOB_HEADER + sizeof(WRONG_PASSWORD_REPLY) - 1, 0, from, from_size);
+            return 0;
+        }
 
         if (!plain || plain + TRAILER > capacity)
             return 0;
@@ -504,7 +508,7 @@ int iw6_host_inbound(int s, uint8_t* buffer, uint64_t capacity, int received, co
         memmove(buffer + SYNC_DATA_QPORT, buffer + SYNC_DATA_QPORT + QPORT, size - SYNC_DATA_QPORT - QPORT);
         size -= QPORT;
     }
-    else if (!is_oob(buffer, size) && size > SEQUENCE + QPORT)
+    else if (!net_is_oob(buffer, size) && size > SEQUENCE + QPORT)
     {
         memmove(buffer + SEQUENCE, buffer + SEQUENCE + QPORT, size - SEQUENCE - QPORT);
         size -= QPORT;
@@ -523,8 +527,6 @@ size_t iw6_host_outbound(const uint8_t* data, size_t size, const void* to)
     if (!iw6_host_peer(to) || size <= TRAILER || !trailer_valid(data, size) || !net_sockaddr_read(to, ip, &port))
         return 0;
 
-    log_oob("->", ip, port, data, size - TRAILER);
-
     return size - TRAILER;
 }
 
@@ -535,8 +537,8 @@ bool iw6_host_install()
     const bool search = patch_value<uint32_t>(g_base + iw6_addr::net::CL_LanSearch_portA, GAME_PORT) &&
                         patch_value<uint32_t>(g_base + iw6_addr::net::CL_LanSearch_portB, GAME_PORT);
 
-    printf("[host] private match hosting for IW6x PCs on (getInfo answered, signed PC connects unwrapped); LAN search uses port %u %s, so consoles without CoD-x stay apart\n",
-        GAME_PORT, search ? "on" : "FAILED");
+    if (!search)
+        printf("[host] the LAN search port could not be patched, consoles without CoD-x may show up\n");
 
     return search;
 }

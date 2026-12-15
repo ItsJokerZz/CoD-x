@@ -7,6 +7,7 @@ bool thread_start(ScePthread* thread, void* (*entry)(void*), const char* name, s
 bool thread_start_background(ScePthread* thread, void* (*entry)(void*), const char* name, void* stack, size_t stack_size);
 
 bool is_ps5();
+const char* platform_text();
 void boot_mark(const char* what);
 
 void* find_kernel_symbol(const char* name);

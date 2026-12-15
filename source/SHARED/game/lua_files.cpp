@@ -153,7 +153,7 @@ const lua_file_t* lua_file_find(const char* asset)
 
     spin_unlock(&g_files.lock);
 
-    printf("[lua] serving \"%s\" from %s (%d bytes), the fastfile copy is ignored\n", asset, path, (int)length);
+    printf("[lua] serving \"%s\" from %s\n", asset, path);
 
     return &slot->file;
 }
@@ -249,7 +249,7 @@ const lua_file_t* lua_file_copy_find(lua_file_copy_t* copies, int count, const c
         copy.file.buffer = (const char*)copy.begin;
 
         if (__sync_bool_compare_and_swap(&copy.logged, 0, 1))
-            printf("[lua] %s is not in this game, serving the PC copy (%d bytes)\n", copy.asset, (int)copy.file.length);
+            printf("[lua] %s is not in this game, serving the PC copy\n", copy.asset);
 
         return &copy.file;
     }
