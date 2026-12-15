@@ -3,6 +3,17 @@ description: Suggest a new feature or an improvement to an existing one.
 title: "[Feature] "
 labels: ["enhancement"]
 body:
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Every game
+        - Ghosts (IW6)
+        - Advanced Warfare (S1)
+    validations:
+      required: true
+
   - type: textarea
     id: idea
     attributes:
