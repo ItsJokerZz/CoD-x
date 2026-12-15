@@ -43,24 +43,6 @@
   </picture>
 </a></p>
 
-### Development Roadmap
-
-Support for additional titles is planned in the following release order:
-
-1. **Advanced Warfare (S1)**
-2. **Black Ops III (T7)**
-3. **Modern Warfare 2 Campaign Remastered (H2)**
-4. **Modern Warfare Remastered (H1)**
-5. **Infinite Warfare (IW7)**
-6. **WWII (S2)** / **Black Ops 4 (T8)**
-7. **Black Ops 4 (T8)** / **WWII (S2)**
-8. **Black Ops (T5)**
-9. **Black Ops II (T6)**
-
-The release order is tentative and subject to change based on development
-progress, client maturity, and compatibility. WWII and Black Ops 4 may
-swap positions depending on the state of s2x at the time of development.
-
 ## Install
 
 You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and your own copy of a supported game, on the version its page lists (press Options on the game's tile and pick Information to check it).
