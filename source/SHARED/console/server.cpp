@@ -31,7 +31,6 @@ using set_bool_t = void (*)(uintptr_t dvar, bool value, int source);
 using register_string_t = uintptr_t (*)(const char* name, const char* value, uint32_t flags);
 using kick_t = void (*)(int client, const char* reason);
 using send_command_t = void (*)(int client, int type, const char* text);
-using cbuf_add_text_t = void (*)(int client, const char* text);
 using bot_limit_get_t = int (*)(int team);
 using bot_limit_set_t = void (*)(int team, int limit);
 using bot_connect_set_t = void (*)(uint32_t type);
@@ -50,6 +49,9 @@ static char g_rotation_seen[SERVER_LINE] = {};
 
 static bool hosting()
 {
+    if (!g_base || !g_iw->sv_running)
+        return false;
+
     const uintptr_t dvar = *(const uintptr_t*)(g_base + g_iw->sv_running);
 
     if (!dvar || !*(const uint8_t*)(dvar + IW_DVAR_CURRENT))
@@ -67,6 +69,14 @@ static int client_count()
 {
     const int count = *(const int*)(g_base + g_iw->svs_clientCount);
     return hosting() && count > 0 && count <= 18 ? count : 0;
+}
+
+static void send_command(int client, int type, const char* text)
+{
+    if (g_iw->send_server_command)
+        g_iw->send_server_command(client, type, text);
+    else
+        ((send_command_t)(g_base + g_iw->SV_GameSendServerCommand))(client, type, text);
 }
 
 static uintptr_t client_at(int slot)
@@ -120,7 +130,7 @@ static void dvar_value(const char* name, char* out, size_t size)
 
 static void add_text(const char* text)
 {
-    ((cbuf_add_text_t)(g_base + g_iw->Cbuf_AddText))(0, text);
+    iw_cbuf_add(text);
 }
 
 static void drop_quotes(char* text)
@@ -257,7 +267,7 @@ static void chat(const console_args_t& args, int slot, int first)
 
     snprintf(text, sizeof(text), "%c \"%s: %s\"", CHAT_PREFIX, name[0] ? name : DEFAULT_SAY_NAME, message);
 
-    ((send_command_t)(g_base + g_iw->SV_GameSendServerCommand))(slot, 0, text);
+    send_command(slot, 0, text);
     console_reply(console_arg(args, 0), "%s", text + 3);
 }
 
@@ -315,7 +325,7 @@ static void player_chat(int slot, bool team, char* message)
         client_name(client, name, sizeof(name));
 
     snprintf(text, sizeof(text), "%c \"%s%s^7: %s\"", CHAT_PREFIX, team ? TEAM_CHAT_TAG : "", name[0] ? name : DEFAULT_SAY_NAME, message);
-    ((send_command_t)(g_base + g_iw->SV_GameSendServerCommand))(-1, 0, text);
+    send_command(-1, 0, text);
     printf("[server] chat from client %d: %s\n", slot, text + 3);
 }
 
@@ -435,8 +445,10 @@ static void start_map(const char* map, bool cheats)
         return;
     }
 
-    if (g_cheats)
+    if (g_cheats && g_iw->Dvar_SetBoolFromSource)
         ((set_bool_t)(g_base + g_iw->Dvar_SetBoolFromSource))(g_cheats, cheats, SOURCE_INTERNAL);
+    else if (g_cheats && g_iw->set_dvar_string)
+        g_iw->set_dvar_string(CHEATS_DVAR, cheats ? "1" : "0");
 
     char current[64];
     dvar_value("mapname", current, sizeof(current));
@@ -553,7 +565,18 @@ void iw_server_map_rotate(const console_args_t&)
 
 static int bot_limit(int team)
 {
+    if (g_iw->bot_limit_get)
+        return g_iw->bot_limit_get(team);
+
     return ((bot_limit_get_t)(g_base + g_iw->BotSettings_GetTeamLimit))(team);
+}
+
+static void set_bot_limit(int team, int limit)
+{
+    if (g_iw->bot_limit_set)
+        g_iw->bot_limit_set(team, limit);
+    else
+        ((bot_limit_set_t)(g_base + g_iw->BotSettings_SetTeamLimit))(team, limit);
 }
 
 void iw_server_spawn_bot(const console_args_t& args)
@@ -600,9 +623,11 @@ void iw_server_spawn_bot(const console_args_t& args)
     }
 
     for (int team = 0; team < BOT_TEAMS; ++team)
-        ((bot_limit_set_t)(g_base + g_iw->BotSettings_SetTeamLimit))(team, limits[team]);
+        set_bot_limit(team, limits[team]);
 
-    if (g_iw->BotSettings_SetConnectType)
+    if (g_iw->bot_connect_set)
+        g_iw->bot_connect_set(limits[0] + limits[1] > 0 ? 1 : 0);
+    else if (g_iw->BotSettings_SetConnectType)
         ((bot_connect_set_t)(g_base + g_iw->BotSettings_SetConnectType))(limits[0] + limits[1] > 0 ? 1 : 0);
 
     console_reply("spawnBot", "added %d of %d bot(s), the game now fills %d friendly and %d enemy bot(s)", added, wanted, limits[0], limits[1]);
@@ -628,7 +653,7 @@ void iw_server_remove_bot(const console_args_t& args)
         --limits[limits[0] >= limits[1] ? 0 : 1];
 
     for (int team = 0; team < BOT_TEAMS; ++team)
-        ((bot_limit_set_t)(g_base + g_iw->BotSettings_SetTeamLimit))(team, limits[team]);
+        set_bot_limit(team, limits[team]);
 
     int removed = 0;
 
@@ -684,7 +709,7 @@ static void reset_cheat_dvar(const char* name, void*)
 {
     const uintptr_t dvar = iw_dvar_find(name);
 
-    if (dvar && (*(const uint32_t*)(dvar + IW_DVAR_FLAGS) & DVAR_FLAG_CHEAT))
+    if (dvar && g_iw->Dvar_Reset && (*(const uint32_t*)(dvar + iw_dvar_flags_at()) & DVAR_FLAG_CHEAT))
         ((reset_t)(g_base + g_iw->Dvar_Reset))(dvar, SOURCE_INTERNAL);
 }
 
@@ -717,8 +742,9 @@ bool iw_cheat_refused(const char* line)
     if (!dvar)
         return false;
 
-    const uint32_t flags = *(const uint32_t*)(dvar + IW_DVAR_FLAGS);
-    const char* const real = *(const char* const*)(dvar + IW_DVAR_NAME);
+    const uint32_t flags = *(const uint32_t*)(dvar + iw_dvar_flags_at());
+    const char* const known = iw_dvar_name(dvar);
+    const char* const real = known ? known : name;
     const char* reason = nullptr;
 
     if (flags & DVAR_FLAG_WRITE)
@@ -744,7 +770,7 @@ bool iw_server_ready()
 
 static void register_dvars()
 {
-    const register_string_t reg = (register_string_t)(g_base + g_iw->Dvar_RegisterString);
+    const register_string_t reg = g_iw->register_string ? g_iw->register_string : (register_string_t)(g_base + g_iw->Dvar_RegisterString);
     static const char* const DVARS[][2] = {
         { "sv_sayName", DEFAULT_SAY_NAME },
         { "sv_mapRotation", "" },
@@ -759,7 +785,7 @@ static void register_dvars()
     g_cheats = iw_dvar_find(CHEATS_DVAR);
 
     if (!g_cheats)
-        g_cheats = ((register_bool_t)(g_base + g_iw->Dvar_RegisterBool))(CHEATS_DVAR, false, DVAR_FLAG_REPLICATED);
+        g_cheats = g_iw->register_bool ? g_iw->register_bool(CHEATS_DVAR, false, DVAR_FLAG_REPLICATED) : ((register_bool_t)(g_base + g_iw->Dvar_RegisterBool))(CHEATS_DVAR, false, DVAR_FLAG_REPLICATED);
 
     __sync_synchronize();
     g_ready = true;
@@ -806,7 +832,7 @@ void iw_server_frame()
             const uintptr_t dvar = iw_dvar_find(g_iw->uncheated_dvars[i]);
 
             if (dvar)
-                *(uint32_t*)(dvar + IW_DVAR_FLAGS) &= ~DVAR_FLAG_CHEAT;
+                *(uint32_t*)(dvar + iw_dvar_flags_at()) &= ~DVAR_FLAG_CHEAT;
         }
     }
 
@@ -835,10 +861,10 @@ bool iw_server_install()
 {
     g_base = (uintptr_t)get_base_address();
 
-    if (!HOOK(Dvar_SetVariant, g_base + g_iw->Dvar_SetVariant))
+    if (g_iw->Dvar_SetVariant && !HOOK(Dvar_SetVariant, g_base + g_iw->Dvar_SetVariant))
         printf("[server] the dvar setter could not be hooked, sv_cheats does not protect cheat dvars\n");
 
-    if (!HOOK(ClientCommand, g_base + g_iw->ClientCommand))
+    if (g_iw->ClientCommand && !HOOK(ClientCommand, g_base + g_iw->ClientCommand))
         printf("[server] ClientCommand could not be hooked, chat from players in your match is not shown\n");
 
     return true;

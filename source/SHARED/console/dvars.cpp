@@ -30,9 +30,27 @@ uintptr_t iw_dvar_find(const char* name)
     return dvar && readable(dvar, IW_DVAR_SIZE) ? dvar : 0;
 }
 
+size_t iw_dvar_flags_at()
+{
+    return g_iw->dvar_hashed ? IW_DVAR_HASHED_FLAGS : IW_DVAR_FLAGS;
+}
+
+size_t iw_dvar_type_at()
+{
+    return g_iw->dvar_hashed ? IW_DVAR_HASHED_TYPE : IW_DVAR_TYPE;
+}
+
+const char* iw_dvar_name(uintptr_t dvar)
+{
+    if (g_iw->dvar_name)
+        return g_iw->dvar_name(dvar);
+
+    return readable_text(*(const char* const*)(dvar + IW_DVAR_NAME));
+}
+
 static int8_t dvar_type(uintptr_t dvar)
 {
-    return *(const int8_t*)(dvar + IW_DVAR_TYPE);
+    return *(const int8_t*)(dvar + iw_dvar_type_at());
 }
 
 static const char* enum_name(uintptr_t dvar, int32_t index)
@@ -55,6 +73,9 @@ bool iw_dvar_text(uintptr_t dvar, size_t slot, char* out, size_t size)
 
     if (!dvar)
         return false;
+
+    if (g_iw->dvar_text && g_iw->dvar_text(dvar, slot, out, size))
+        return true;
 
     const uintptr_t value = dvar + slot;
     const float* const f = (const float*)value;
@@ -247,7 +268,7 @@ void iw_dvar_each(void (*each)(const char* name, void* user), void* user)
 
         for (int guard = 0; dvar && guard < CHAIN_LIMIT && readable(dvar, IW_DVAR_SIZE); ++guard)
         {
-            const char* const name = readable_text(*(const char* const*)(dvar + IW_DVAR_NAME));
+            const char* const name = iw_dvar_name(dvar);
 
             if (name && name[0])
                 each(name, user);

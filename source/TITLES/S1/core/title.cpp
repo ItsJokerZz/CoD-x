@@ -17,7 +17,7 @@ static bool install()
     iw_mods_install();
     s1_demonware_install();
     iw_overlay_install();
-    iw_colors_install();
+    s1_colors_install();
     s1_name_install();
     s1_join_install();
     s1_content_install();

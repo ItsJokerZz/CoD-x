@@ -4,6 +4,7 @@ using cbuf_add_text_t = void (*)(int client, const char* text);
 
 static constexpr char SAVE_DVAR[] = "codx_graphics_save";
 static constexpr char SAVE_CLEAR[] = "set codx_graphics_save \"\"\n";
+static constexpr char FIRST_SAVE[] = "set codx_graphics_new 1\n";
 static constexpr int FRAMES_BETWEEN_POLLS = 15;
 static const char* const VIDEO_DVARS[] = {
     "r_vsync",
@@ -145,7 +146,16 @@ void iw6_graphics_load()
     char path[256];
     int queued = 0;
 
-    if (iw6_user_file(IW6_GRAPHICS_FILE, path, sizeof(path)) && console_config_load(path, &queued))
+    if (!iw6_user_file(IW6_GRAPHICS_FILE, path, sizeof(path)))
+        return;
+
+    if (!file_exists(path))
+    {
+        iw_cbuf_add(FIRST_SAVE);
+        return;
+    }
+
+    if (console_config_load(path, &queued))
         printf("[graphics] %d video setting(s) queued from %s\n", queued, IW6_GRAPHICS_FILE);
 }
 

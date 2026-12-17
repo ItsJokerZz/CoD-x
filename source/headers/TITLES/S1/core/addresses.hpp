@@ -68,6 +68,7 @@ namespace s1_addr
         inline constexpr uintptr_t CG_DeployServerCommand = 0x1D7260;
         inline constexpr uintptr_t cgArray = 0x2364798;
         inline constexpr uintptr_t CG_PlayBoltedEffect = 0x1AB080;
+        inline constexpr uintptr_t CG_ExoMoveEvent = 0x1B0FE0;
         inline constexpr uintptr_t CG_ExoMoveEvent_viewEffectReturn = 0x1B137A;
     }
 

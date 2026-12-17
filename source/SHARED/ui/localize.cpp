@@ -56,7 +56,10 @@ static void update_motd()
     if (iw_dvar_text(iw_dvar_find(MOTD_DVAR), IW_DVAR_CURRENT, current, sizeof(current)) && !strcmp(current, motd))
         return;
 
-    ((set_dvar_string_t)((uintptr_t)get_base_address() + g_iw->Dvar_SetStringByName))(MOTD_DVAR, motd);
+    if (g_iw->set_dvar_string)
+        g_iw->set_dvar_string(MOTD_DVAR, motd);
+    else
+        ((set_dvar_string_t)((uintptr_t)get_base_address() + g_iw->Dvar_SetStringByName))(MOTD_DVAR, motd);
 }
 
 void iw_localize_frame()

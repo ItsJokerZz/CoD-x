@@ -92,13 +92,13 @@ static bool backend_in_game(void*)
 
 static const overlay_backend_t g_backend = { nullptr, backend_ready, backend_metrics, backend_rect, backend_text, backend_width, backend_shade, backend_sized, backend_sized_width, backend_chat_visible, backend_in_game, backend_display, backend_display_width, backend_chat_lowered };
 
-static uint64_t R_EndFrame_d(HOOK_ARGS)
+static void overlay_draw()
 {
     if (g_active)
     {
         if (iw_draw_ready())
         {
-            if (g_in_game)
+            if (g_in_game && !iw_menu_open())
                 iw_chat_draw();
 
             if (g_iw->hud_draw)
@@ -109,8 +109,20 @@ static uint64_t R_EndFrame_d(HOOK_ARGS)
 
         overlay_frame(g_backend);
     }
+}
+
+static uint64_t R_EndFrame_d(HOOK_ARGS)
+{
+    overlay_draw();
 
     return ((hook_passthrough_t)R_EndFrame_s)(HOOK_FORWARD);
+}
+
+static uintptr_t end_frame_inline(hook_context_t*)
+{
+    overlay_draw();
+
+    return 0;
 }
 
 void iw_overlay_poll()
@@ -123,7 +135,9 @@ bool iw_overlay_install()
     iw_draw_install();
     g_active = true;
 
-    if (!HOOK(R_EndFrame, (uintptr_t)get_base_address() + g_iw->R_EndFrame))
+    const uintptr_t end_frame = (uintptr_t)get_base_address() + g_iw->R_EndFrame;
+
+    if (g_iw->end_frame_inline ? !hook_mid("R_EndFrame", end_frame, end_frame_inline) : !HOOK(R_EndFrame, end_frame))
     {
         g_active = false;
         printf("[overlay] R_EndFrame could not be hooked, the in-game console is off (the web console still works)\n");

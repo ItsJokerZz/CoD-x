@@ -66,7 +66,7 @@ void s1_fps_draw()
     if (!*(const int32_t*)(g_dvar + IW_DVAR_CURRENT) || !g_count)
         return;
 
-    void* const font = iw_draw_font(FPS_FONT);
+    void* const font = iw_draw_font(FPS_FONT, 0);
 
     if (!font)
         return;

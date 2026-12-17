@@ -57,7 +57,7 @@ Mods and scripts are read from internal storage (`/data`), then every USB and ex
 
 ## Errors
 
-Compile errors go to `/data/CoD-x/<game>/log.txt` as `[gsc] <file> did not compile: <error>`.
+Compile errors go to `/data/CoD-x/<game>/logs/current.txt` as `[gsc] <file> did not compile: <error>`.
 
 ## Limits
 

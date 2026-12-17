@@ -7,7 +7,10 @@ struct sw_version_t
     uint64_t size;
     char     text[0x1C];
     uint32_t version;
+    uint64_t reserved;
 };
+
+using sw_version_fn_t = int (*)(sw_version_t* version);
 
 extern "C" int sceKernelGetSystemSwVersion(sw_version_t* version);
 
@@ -148,9 +151,14 @@ const char* platform_text()
     sw_version_t info = {};
     info.size = sizeof(info);
 
-    const char* const console = is_ps5() ? "PS5" : "PS4";
+    const bool ps5 = is_ps5();
+    const char* const console = ps5 ? "PS5" : "PS4";
+    const sw_version_fn_t prospero = ps5 ? (sw_version_fn_t)find_kernel_symbol("sceKernelGetProsperoSystemSwVersion") : nullptr;
+    const int result = prospero ? prospero(&info) : sceKernelGetSystemSwVersion(&info);
 
-    if (sceKernelGetSystemSwVersion(&info) == SCE_OK && info.version)
+    if (result == SCE_OK && prospero && info.text[0])
+        snprintf(text, sizeof(text), "%s firmware %.*s", console, (int)strnlen(info.text, sizeof(info.text)), info.text);
+    else if (result == SCE_OK && info.version)
         snprintf(text, sizeof(text), "%s firmware %x.%02x", console, info.version >> 24, (info.version >> 16) & 0xFF);
     else
         snprintf(text, sizeof(text), "%s", console);

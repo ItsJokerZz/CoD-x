@@ -1,0 +1,76 @@
+list ncs_mdl_patch_mp_bog_summer 0 1 24
+barrel_plastic_v4
+com_barrel_black_rust
+com_barrel_blue_rust
+com_barrel_white_rust
+com_cash_register
+com_junktire
+com_trashcan
+h1_me_corrugated_metal4x8
+h1_mp_bog_summer_barrel_plastic_01_orange
+h1_mp_bog_summer_bodyboard_orange
+h1_mp_bog_summer_floatie_dolphain
+h1_mp_bog_summer_foliage_fan_palm_tree_01_animated
+h1_mp_bog_summer_pool_ball_01
+h1_mp_bog_summer_postcard_rack_01
+h1_mp_bog_summer_toy_beach_set_pail_red
+h1_mp_farm_spring_ven_barrel_rope_01_dlc
+iw6_concrete_barrier_01_short_mp
+me_citrus_box1
+me_dumpster_close
+me_fruit_watermelon_oblong
+me_plastic_crate1
+me_streetlight_on_vd
+me_woodcrateopen
+mp_bog_cardboard_box_01
+list ncs_mdl_level 0 0 15
+com_bomb_objective
+com_bomb_objective_d
+com_cellphone_on
+com_plasticcase_beige_big
+com_water_heater
+com_water_tank1
+h1_flag_mp_ctf_arab_blue
+h1_flag_mp_ctf_arab_red
+h1_mp_crash_ceiling_fan_01_blades_wood
+h1_mp_crash_ceiling_fan_02
+laptop_toughbook_01_open
+mil_razorwire_long
+perc_doubletap
+perc_last_stand
+rat
+list ncs_vfx_level 4 0 24
+fx/fire/firelp_med_pm_bog_mp
+fx/fire/firelp_small_pm_bog_mp
+fx/misc/lighthaze
+fx/misc/lighthaze_bog_mp
+vfx/animal/roach_flock_scatter_radial_nofly_runner
+vfx/blood/dlc_blood_splash_sm
+vfx/dust/dlc/dust_falling_debris_runner
+vfx/map/mp_bog_summer/bird_seagull_flying_runner_bog_sumr
+vfx/map/mp_bog_summer/blowing_sand_runner_bog_sumr
+vfx/map/mp_bog_summer/hazy_sun_lensflare_bog_sumr
+vfx/map/mp_bog_summer/rocks_water_splash_bog_sumr
+vfx/map/mp_carentan/clouds_moving_fast_mp_carentan
+vfx/map/mp_clowntown/mp_dust_blowing_runner
+vfx/sand/blowing_sand_runner
+vfx/sparks/spark_idle_carentan
+vfx/treadfx/body_wake_water
+vfx/treadfx/body_wake_water_stationary
+vfx/unique/vfx_marker_dom_bogsumrb
+vfx/unique/vfx_marker_dom_red_bogsumrb
+vfx/unique/vfx_marker_dom_w_bogsumrb
+vfx/water/body_splash
+vfx/water/body_splash_exit
+vfx/water/wave_hit_large
+vfx/wind/trash_dust_tornado_s_runner
+list ncs_snd_level 6 0 1
+rat_squish
+list ncs_snl_level 8 0 1
+rat_squeak_lp
+list ncs_anm_level 19 0 5
+h1_mp_rat_death_01
+h1_mp_rat_death_02
+h1_mp_rat_death_03
+h1_mp_rat_frantic_idle
+h1_mp_rat_run_01

@@ -119,13 +119,29 @@ local function add_buttons( list )
 end
 
 local function hook_popup_feeders()
+	local function exit_only( list )
+		if Engine.GetDvarString( "codx_launch_mp" ) ~= "1" or type( list ) ~= "table" then
+			return list
+		end
+		local kept = {}
+		for index = 1, #list, 1 do
+			local item = list[index]
+			if type( item ) == "table" and item.id == "main_choose_exit_button" then
+				kept[#kept + 1] = item
+			end
+		end
+		if #kept == 0 then
+			return list
+		end
+		return kept
+	end
 	local popups = package and package.loaded and package.loaded["LUI.mp_menus.MPPopups"]
 	if type( popups ) ~= "table" or type( popups.MainChooseExeChildrenFeeder ) ~= "function" then
 		return false
 	end
 	local original = popups.MainChooseExeChildrenFeeder
 	popups.MainChooseExeChildrenFeeder = function ( ... )
-		return add_buttons( original( ... ) )
+		return exit_only( add_buttons( original( ... ) ) )
 	end
 	return true
 end
@@ -642,6 +658,19 @@ do
 				end
 			end
 			return killstreaks.register_omnvar( element, name, handler, ... )
+		end
+	end
+end
+
+do
+	local flow = LUI and LUI.FlowManager
+	if flow and type( flow.RequestPopupMenu ) == "function" then
+		local request_popup = flow.RequestPopupMenu
+		flow.RequestPopupMenu = function ( menu, name, ... )
+			if name == "main_choose_exe_popup_menu" and Engine.GetDvarString( "codx_launch_mp" ) == "1" then
+				name = "codx_quit_popmenu"
+			end
+			return request_popup( menu, name, ... )
 		end
 	end
 end

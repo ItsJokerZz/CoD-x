@@ -37,6 +37,7 @@
 #include "TITLES/IW6/stats/playerdata.hpp"
 
 #include "TITLES/IW6/ui/lua.hpp"
+#include "TITLES/IW6/ui/colors.hpp"
 #include "TITLES/IW6/ui/population.hpp"
 #include "TITLES/IW6/ui/chat.hpp"
 #include "TITLES/IW6/ui/fps.hpp"

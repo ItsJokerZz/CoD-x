@@ -330,3 +330,13 @@ body {
     min-width: 16ch;
   }
 }
+
+.rainbow {
+  color: #ff0000;
+  animation: codx-rainbow 25.6s linear infinite;
+}
+
+@keyframes codx-rainbow {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}

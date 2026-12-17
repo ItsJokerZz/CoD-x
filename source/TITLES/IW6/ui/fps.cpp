@@ -64,7 +64,7 @@ void iw6_fps_draw()
 
     if (!g_font)
     {
-        g_font = iw_draw_font(FPS_FONT);
+        g_font = iw_draw_font(FPS_FONT, 0);
 
         if (!g_font)
             return;

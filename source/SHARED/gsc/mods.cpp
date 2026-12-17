@@ -3,8 +3,6 @@
 #include "SHARED/console/dvars.hpp"
 #include "SHARED/gsc/mods.hpp"
 
-using cbuf_add_text_t = void (*)(int client, const char* text);
-
 static constexpr int MODS_MAX = 32;
 static constexpr int FRAMES_BETWEEN_SCANS = 300;
 static constexpr size_t FOLDER_SIZE = 64;
@@ -44,7 +42,7 @@ static bool g_scan_now = true;
 
 static void cbuf(const char* text)
 {
-    ((cbuf_add_text_t)(g_base + g_iw->Cbuf_AddText))(0, text);
+    iw_cbuf_add(text);
 }
 
 static bool has_entries_each(const char*, bool, void* user)

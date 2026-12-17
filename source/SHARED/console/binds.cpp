@@ -22,13 +22,13 @@ static bool g_saved_valid = false;
 static bool build_text()
 {
     const uintptr_t base = (uintptr_t)get_base_address();
-    const uintptr_t players = *(const uintptr_t*)(base + g_iw->playerKeys);
+    const uintptr_t players = iw_player_keys(base);
 
     if (!players || !readable(players + PLAYER_BINDS, (size_t)IW_KEY_COUNT * BIND_SIZE))
         return false;
 
     const uintptr_t commands = base + g_iw->bindCommands;
-    size_t used = snprintf(g_text, sizeof(g_text), "%s", BINDS_HEADER);
+    size_t used = snprintf(g_text, sizeof(g_text), "%s", g_iw->binds_keep_defaults ? "" : BINDS_HEADER);
 
     for (int key = 0; key < IW_KEY_COUNT; ++key)
     {

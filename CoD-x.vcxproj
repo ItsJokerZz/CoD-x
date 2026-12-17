@@ -12,7 +12,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\TITLES\S1\gsc\names_ps4.cpp" />
+    <ClCompile Include="source\TITLES\H1\gsc\names_ps4.cpp" />
     <ClCompile Include="source\TITLES\S1\gsc\gsc.cpp" />
+    <ClCompile Include="source\TITLES\H1\gsc\gsc.cpp" />
     <ClCompile Include="source\TITLES\IW6\gsc\names_ps4.cpp" />
     <ClCompile Include="source\TITLES\IW6\gsc\gsc.cpp" />
     <ClCompile Include="source\SHARED\gsc\titles.cpp" />
@@ -50,6 +52,7 @@
     <ClCompile Include="source\TITLES\S1\net\netfields.cpp" />
     <ClCompile Include="source\TITLES\S1\net\omnvars.cpp" />
     <ClCompile Include="source\TITLES\S1\net\netconst.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\netconst.cpp" />
     <ClCompile Include="source\TITLES\S1\net\events.cpp" />
     <ClCompile Include="source\TITLES\S1\net\usercmd.cpp" />
     <ClCompile Include="source\TITLES\S1\net\streaks.cpp" />
@@ -59,6 +62,34 @@
     <ClCompile Include="source\TITLES\S1\ui\fps.cpp" />
     <ClCompile Include="source\TITLES\S1\ui\graphics.cpp" />
     <ClCompile Include="source\TITLES\S1\ui\chat.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\commands\commands.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\commands\network.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\commands\profile.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\commands\ui.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\server.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\fps.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\dvar_names.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\console.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\draw.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\engine.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\errors.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\frame.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\name.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\storage.cpp" />
+    <ClCompile Include="source\TITLES\H1\online\demonware.cpp" />
+    <ClCompile Include="source\TITLES\H1\online\party.cpp" />
+    <ClCompile Include="source\TITLES\H1\online\unlock.cpp" />
+    <ClCompile Include="source\TITLES\H1\online\stats.cpp" />
+    <ClCompile Include="source\TITLES\H1\online\depot.cpp" />
+    <ClCompile Include="source\TITLES\H1\console\commands\stats.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\fields.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\netfields.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\wire.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\join.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\host.cpp" />
+    <ClCompile Include="source\TITLES\H1\net\serve.cpp" />
+    <ClCompile Include="source\TITLES\H1\online\psn.cpp" />
+    <ClCompile Include="source\TITLES\H1\core\title.cpp" />
     <ClCompile Include="source\TITLES\S1\core\title.cpp" />
     <ClCompile Include="source\TITLES\S1\core\frame.cpp" />
     <ClCompile Include="source\TITLES\S1\core\errors.cpp" />
@@ -69,8 +100,19 @@
     <ClCompile Include="source\TITLES\S1\console\console.cpp" />
     <ClCompile Include="source\TITLES\S1\console\server.cpp" />
     <ClCompile Include="source\TITLES\S1\ui\lua.cpp" />
+    <ClCompile Include="source\TITLES\S1\ui\colors.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\lua.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\lua_trace.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\colors.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\chat.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\kbm.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\cursor.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\localize.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\browser.cpp" />
+    <ClCompile Include="source\TITLES\H1\ui\graphics.cpp" />
     <ClCompile Include="source\TITLES\S1\ui\kbm.cpp" />
     <ClCompile Include="source\TITLES\IW6\ui\lua.cpp" />
+    <ClCompile Include="source\TITLES\IW6\ui\colors.cpp" />
     <ClCompile Include="source\TITLES\IW6\core\users.cpp" />
     <ClCompile Include="source\TITLES\IW6\core\name.cpp" />
     <ClCompile Include="source\TITLES\IW6\core\errors.cpp" />
@@ -201,7 +243,9 @@
     <ClInclude Include="source\headers\SHARED\gsc\Reader\IW.h" />
     <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\gsc\gsc.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\gsc\gsc.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\gsc\Console.h" />
+    <ClInclude Include="source\headers\TITLES\H1\gsc\Console.h" />
     <ClInclude Include="source\headers\TITLES\IW6\gsc\Console.h" />
     <ClInclude Include="source\headers\SHARED\gsc\Writer\Writer.h" />
     <ClInclude Include="source\headers\SHARED\gsc\Writer\IW.h" />
@@ -262,6 +306,36 @@
     <ClInclude Include="source\headers\TITLES\S1\online\stats.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\online\loot.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\online\vlobby.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\commands.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\network.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\profile.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\ui.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\server.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\fps.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\dvar_names.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\console.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\addresses.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\draw.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\engine.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\errors.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\frame.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\name.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\storage.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\online\demonware.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\online\party.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\online\unlock.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\online\stats.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\online\depot.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\stats.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\fields.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\netfields.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\wire.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\join.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\host.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\serve.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\online\psn.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\core\title.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\includes.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\includes.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\core\addresses.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\core\title.hpp" />
@@ -274,6 +348,16 @@
     <ClInclude Include="source\headers\TITLES\S1\console\console.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\console\server.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\ui\lua.hpp" />
+    <ClInclude Include="source\headers\TITLES\S1\ui\colors.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\lua.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\lua_trace.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\colors.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\chat.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\kbm.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\cursor.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\localize.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\browser.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\ui\graphics.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\ui\localize.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\ui\browser.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\net\join.hpp" />
@@ -285,6 +369,7 @@
     <ClInclude Include="source\headers\TITLES\S1\net\netfields.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\net\omnvars.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\net\netconst.hpp" />
+    <ClInclude Include="source\headers\TITLES\H1\net\netconst.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\net\events.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\net\usercmd.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\net\streaks.hpp" />
@@ -293,6 +378,7 @@
     <ClInclude Include="source\headers\TITLES\S1\ui\chat.hpp" />
     <ClInclude Include="source\headers\TITLES\S1\ui\kbm.hpp" />
     <ClInclude Include="source\headers\TITLES\IW6\ui\lua.hpp" />
+    <ClInclude Include="source\headers\TITLES\IW6\ui\colors.hpp" />
     <ClInclude Include="source\headers\TITLES\IW6\core\users.hpp" />
     <ClInclude Include="source\headers\TITLES\IW6\core\name.hpp" />
     <ClInclude Include="source\headers\TITLES\IW6\core\errors.hpp" />
@@ -440,6 +526,7 @@
     <None Include="tools\downgrade_elf.py" />
     <None Include="tools\make_fself.py" />
     <None Include="tools\pack_data.py" />
+    <None Include="tools\stamp_build.py" />
     <None Include="source\data\IW6\lua\menus\browser_rows.lua" />
     <None Include="source\data\IW6\lua\menus\browser_menu.lua" />
     <None Include="source\data\IW6\lua\menus\stats_menu.lua" />
@@ -461,12 +548,51 @@
     <None Include="source\data\S1\localize\keyboard.ini" />
     <None Include="source\data\S1\lua\menus\buttons.lua" />
     <None Include="source\data\S1\lua\menus\hooks.lua" />
+    <None Include="source\data\H1\netconst\mp_backlot.txt" />
+    <None Include="source\data\H1\netconst\mp_bloc.txt" />
+    <None Include="source\data\H1\netconst\mp_bog.txt" />
+    <None Include="source\data\H1\netconst\mp_bog_summer.txt" />
+    <None Include="source\data\H1\netconst\mp_broadcast.txt" />
+    <None Include="source\data\H1\netconst\mp_carentan.txt" />
+    <None Include="source\data\H1\netconst\mp_cargoship.txt" />
+    <None Include="source\data\H1\netconst\mp_citystreets.txt" />
+    <None Include="source\data\H1\netconst\mp_convoy.txt" />
+    <None Include="source\data\H1\netconst\mp_countdown.txt" />
+    <None Include="source\data\H1\netconst\mp_crash.txt" />
+    <None Include="source\data\H1\netconst\mp_crash_snow.txt" />
+    <None Include="source\data\H1\netconst\mp_creek.txt" />
+    <None Include="source\data\H1\netconst\mp_crossfire.txt" />
+    <None Include="source\data\H1\netconst\mp_farm.txt" />
+    <None Include="source\data\H1\netconst\mp_farm_spring.txt" />
+    <None Include="source\data\H1\netconst\mp_killhouse.txt" />
+    <None Include="source\data\H1\netconst\mp_overgrown.txt" />
+    <None Include="source\data\H1\netconst\mp_pipeline.txt" />
+    <None Include="source\data\H1\netconst\mp_shipment.txt" />
+    <None Include="source\data\H1\netconst\mp_showdown.txt" />
+    <None Include="source\data\H1\netconst\mp_strike.txt" />
+    <None Include="source\data\H1\netconst\mp_vacant.txt" />
     <None Include="source\data\S1\netconst\mp_zombie_ark.txt" />
     <None Include="source\data\S1\netconst\mp_zombie_brg.txt" />
     <None Include="source\data\S1\netconst\mp_zombie_h2o.txt" />
     <None Include="source\data\S1\netconst\mp_zombie_lab.txt" />
     <None Include="source\data\S1\lua\menus\browser_rows.lua" />
     <None Include="source\data\S1\lua\menus\browser_menu.lua" />
+    <None Include="source\data\H1\lua\menus\browser_rows.lua" />
+    <None Include="source\data\H1\lua\menus\browser_menu.lua" />
+    <None Include="source\data\H1\lua\menus\buttons.lua" />
+    <None Include="source\data\H1\lua\menus\hooks.lua" />
+    <None Include="source\data\H1\lua\menus\stats_menu.lua" />
+    <None Include="source\data\H1\lua\menus\pc_options.lua" />
+    <None Include="source\data\H1\lua\menus\kbm.lua" />
+    <None Include="source\data\H1\cursor.png" />
+    <None Include="source\data\H1\vlobby.gsc" />
+    <None Include="source\data\H1\localize\keyboard.ini" />
+    <None Include="source\data\H1\lua\menus\depot.lua" />
+    <None Include="source\data\H1\lua\match\ranked.lua" />
+    <None Include="source\data\H1\lua\match\pause.lua" />
+    <None Include="source\data\H1\localize\menus.ini" />
+    <None Include="source\data\H1\localize\options_video.ini" />
+    <None Include="source\data\H1\localize\options_controls.ini" />
     <None Include="source\data\SHARED\localize\browser.ini" />
     <None Include="source\data\SHARED\localize\menus.ini" />
     <None Include="source\data\SHARED\localize\keyboard.ini" />
@@ -482,6 +608,7 @@
     <IW6Lua Include="source\data\IW6\lua\**\*.lua" />
     <IW6Localize Include="source\data\IW6\localize\*.ini" />
     <S1Lua Include="source\data\S1\lua\**\*.lua" />
+    <H1Lua Include="source\data\H1\lua\**\*.lua" />
     <S1Emblems Include="source\data\S1\emblems\*.emblem" />
     <SharedLocalize Include="source\data\SHARED\localize\*.ini" />
   </ItemGroup>
@@ -601,6 +728,9 @@ $(PythonCommand) "$(ProjectDir)tools\deploy.py" "$(TargetDir)$(TargetName).sprx"
   <ItemGroup>
     <CodxPackInput Include="source\data\**\*" Exclude="source\data\**\*.gsc" />
   </ItemGroup>
+  <Target Name="CodxStamp" BeforeTargets="ClCompile">
+    <Exec Command="$(PythonCommand) &quot;$(ProjectDir)tools\stamp_build.py&quot; &quot;$(ProjectDir).&quot;" WorkingDirectory="$(ProjectDir)" />
+  </Target>
   <Target Name="CodxPack" BeforeTargets="ClCompile" Inputs="@(CodxPackInput);tools\pack_data.py" Outputs="output\$(Configuration)\embed.lzma">
     <Exec Command="$(PythonCommand) &quot;$(ProjectDir)tools\pack_data.py&quot; source/data &quot;output/$(Configuration)/embed.lzma&quot;" WorkingDirectory="$(ProjectDir)" />
     <Touch Files="source\SHARED\core\embed.cpp" />
@@ -617,8 +747,11 @@ $(PythonCommand) "$(ProjectDir)tools\deploy.py" "$(TargetDir)$(TargetName).sprx"
   <Target Name="S1LuaTouch" BeforeTargets="ClCompile" Inputs="@(S1Lua)" Outputs="source\TITLES\S1\ui\lua.cpp">
     <Touch Files="source\TITLES\S1\ui\lua.cpp" />
   </Target>
-  <Target Name="SharedLocalizeTouch" BeforeTargets="ClCompile" Inputs="@(SharedLocalize)" Outputs="source\TITLES\IW6\ui\localize.cpp;source\TITLES\S1\ui\localize.cpp">
-    <Touch Files="source\TITLES\IW6\ui\localize.cpp;source\TITLES\S1\ui\localize.cpp" />
+  <Target Name="H1LuaTouch" BeforeTargets="ClCompile" Inputs="@(H1Lua)" Outputs="source\TITLES\H1\ui\lua.cpp">
+    <Touch Files="source\TITLES\H1\ui\lua.cpp" />
+  </Target>
+  <Target Name="SharedLocalizeTouch" BeforeTargets="ClCompile" Inputs="@(SharedLocalize)" Outputs="source\TITLES\IW6\ui\localize.cpp;source\TITLES\S1\ui\localize.cpp;source\TITLES\H1\ui\localize.cpp">
+    <Touch Files="source\TITLES\IW6\ui\localize.cpp;source\TITLES\S1\ui\localize.cpp;source\TITLES\H1\ui\localize.cpp" />
   </Target>
   <Target Name="WebAssetsTouch" BeforeTargets="ClCompile" Inputs="@(WebAssets)" Outputs="source\SHARED\console\webconsole.cpp">
     <Touch Files="source\SHARED\console\webconsole.cpp" />

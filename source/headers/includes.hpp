@@ -22,7 +22,12 @@
 #include <libssl.h>
 #include <libhttp.h>
 
-#define CODX_VERSION "2.00"
+#define CODX_VERSION "3.00"
+#define CODX_HASH "12da816"
+#define CODX_BUILD 103
+
+#define CODX_STR_RAW(value) #value
+#define CODX_STR(value) CODX_STR_RAW(value)
 
 #include "third_party/minhook/hde64.h"
 

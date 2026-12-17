@@ -145,6 +145,25 @@ do
 		pcall( pco.exec, "set codx_graphics_save \"" .. pending .. "\"" )
 	end
 
+	function pco.save_first()
+		if pco.text( "codx_graphics_new" ) ~= "1" then
+			return
+		end
+		pcall( pco.exec, "set codx_graphics_new 0" )
+		local saved = {}
+		for index = 1, #( pco.direct or {} ), 1 do
+			if pco.kind( pco.direct[index] ) ~= nil then
+				saved[#saved + 1] = pco.direct[index]
+			end
+		end
+		for index = 1, #pco.pairs, 1 do
+			if pco.kind( pco.pairs[index].real ) ~= nil then
+				saved[#saved + 1] = pco.pairs[index].real
+			end
+		end
+		pco.mark_saved( saved )
+	end
+
 	function pco.ui_value( pair )
 		local value = pco.text( pair.real )
 		if value == nil then
@@ -315,6 +334,10 @@ do
 		return false
 	end
 
+	function pco.kbm_disabled()
+		return pco.text( "codx_kbm_active" ) ~= "1"
+	end
+
 	function pco.set( module, name, value )
 		pcall( rawset, module, name, value )
 	end
@@ -385,7 +408,7 @@ do
 		pco.wrapped.pcoptions = true
 		pco.set( module, "TransferSettingsToUI", pco.to_ui )
 		pco.set( module, "TransferSettingsToGame", pco.to_game )
-		pco.set( module, "GamepadDisabledFunc", pco.never_disabled )
+		pco.set( module, "GamepadDisabledFunc", pco.kbm_disabled )
 		local option = rawget( module, "OptionFactory" )
 		if type( option ) == "function" then
 			pco.set( module, "OptionFactory", function ( dvar, label, desc, choices, ... )
@@ -603,4 +626,5 @@ do
 	pco.wrap_flow()
 
 	pco.load_modules()
+	pcall( pco.save_first )
 end

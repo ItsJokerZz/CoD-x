@@ -79,8 +79,22 @@ static void add_entry(int section, const char* line, size_t length)
     if (!value)
         return;
 
-    memcpy(value, equals + 1, value_length);
-    value[value_length] = 0;
+    const char* const source = equals + 1;
+    size_t written = 0;
+
+    for (size_t i = 0; i < value_length; ++i)
+    {
+        if (source[i] == '\\' && i + 1 < value_length && source[i + 1] == 'n')
+        {
+            value[written++] = '\n';
+            ++i;
+            continue;
+        }
+
+        value[written++] = source[i];
+    }
+
+    value[written] = 0;
 
     g_entries[section][key].value = value;
     g_entries[section][key].name = g_keys[key];

@@ -1,0 +1,54 @@
+list ncs_mdl_patch_mp_overgrown 0 1 5
+h1_mp_overgrown_hardpoint_creekbed_01_contested
+h1_mp_overgrown_hardpoint_creekbed_01_enemy
+h1_mp_overgrown_hardpoint_creekbed_01_friend
+h1_mp_overgrown_hardpoint_creekbed_01_neutral
+h1_overgrown_gas_pump_01_dlc_far
+list ncs_mdl_level 0 0 11
+com_bomb_objective
+com_bomb_objective_d
+com_cellphone_on
+com_plasticcase_beige_big
+h1_flag_mp_ctf_arab_blue
+h1_flag_mp_ctf_arab_red
+laptop_toughbook_01_open
+perc_doubletap
+perc_slieghtofhand
+perc_stoppingpower
+weapon_saw_mg_setup
+list ncs_vfx_level 4 0 30
+fx/ambient_runners/mp_overgrown_fog_daytime01
+fx/ambient_runners/mp_overgrown_insects01
+fx/ambient_runners/mp_overgrown_insects02
+fx/ambient_runners/mp_overgrown_insects03
+fx/ambient_runners/mp_overgrown_insects04
+fx/ambient_runners/mp_overgrown_insects05
+fx/ambient_runners/mp_overgrown_leavesfall01
+fx/ambient_runners/mp_overgrown_leavesground01
+fx/smoke/battlefield_smokebank_s
+fx/smoke/thin_black_smoke_l
+fx/weather/fog_daytime
+vfx/animal/dlc/insects_light_moths_complex
+vfx/animal/insects_dragonfly_runner_a
+vfx/animal/insects_flies_wall
+vfx/cloud/00_particle_shadow_clouds
+vfx/fire/barrel_fire_mp
+vfx/fire/barrel_fire_nolight_mp
+vfx/fire/fire_wreckage_ground_mp
+vfx/fire/fireplace_fire_mp
+vfx/lensflare/hazy_sun_lensflare
+vfx/lights/godray_ambient_mp
+vfx/map/mp_clowntown/sewage_flies_flying_bog
+vfx/smoke/smoke_chimney_breeze_small
+vfx/treadfx/body_wake_water
+vfx/treadfx/body_wake_water_stationary
+vfx/water/body_splash
+vfx/water/body_splash_exit
+vfx/water/wave_hit_large
+vfx/wind/dlc/leaves_blowing_slow
+vfx/wind/leaves_windblown_slw_constant
+list ncs_wep_level 16 0 1
+saw_bipod_crouch_mp
+list ncs_hnt_level 18 0 2
+PLATFORM_HOLD_TO_DROP
+PLATFORM_HOLD_TO_USE

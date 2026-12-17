@@ -5,7 +5,6 @@ static constexpr size_t SERVER_COMMANDS = 131396;
 static constexpr uint32_t SERVER_COMMAND_MASK = 0x7F;
 static constexpr uint32_t SERVER_COMMAND_SHIFT = 10;
 static constexpr size_t SERVER_COMMAND_SIZE = 1 << SERVER_COMMAND_SHIFT;
-static constexpr char CHAT_COMMAND = 'T';
 
 using server_command_t = uint64_t (*)(uint32_t local_client, int32_t sequence, int32_t a3, int64_t a4, int32_t a5, int32_t a6);
 
@@ -20,7 +19,7 @@ static uint64_t CG_DeployServerCommand_d(uint32_t local_client, int32_t sequence
     {
         const char* const command = (const char*)(connection + CONNECTION_STRIDE * local_client + SERVER_COMMANDS + ((size_t)((uint32_t)sequence & SERVER_COMMAND_MASK) << SERVER_COMMAND_SHIFT));
 
-        if (command[0] == CHAT_COMMAND && (command[1] == ' ' || command[1] == 0) && strnlen(command, SERVER_COMMAND_SIZE) < SERVER_COMMAND_SIZE)
+        if (iw_chat_wanted(command) && strnlen(command, SERVER_COMMAND_SIZE) < SERVER_COMMAND_SIZE)
             iw_chat_receive(command + 1);
     }
 

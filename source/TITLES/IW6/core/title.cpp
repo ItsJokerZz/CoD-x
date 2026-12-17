@@ -18,7 +18,7 @@ static bool install()
     iw6_population_install();
     iw6_chat_install();
     iw_overlay_install();
-    iw_colors_install();
+    iw6_colors_install();
     iw_kbm_install();
     iw6_gsc_install();
     iw_mods_install();

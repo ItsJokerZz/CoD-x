@@ -18,7 +18,63 @@ along with this program; see the file COPYING. If not, see
 
 # Changelog
 
-Every release of CoD-x, newest first. Changes apply to every supported game on both consoles unless marked **Ghosts**, **AW**, **PS4** or **PS5**.
+Every release of CoD-x, newest first. Changes apply to every supported game on both consoles unless marked **Ghosts**, **AW**, **MWR**, **PS4** or **PS5**.
+
+<details>
+<summary><strong>v3.00</strong></summary>
+
+Modern Warfare Remastered joins Ghosts and Advanced Warfare.
+
+### Modern Warfare Remastered (H1)
+
+- **MWR:** Modern Warfare Remastered on version 1.15 is now supported. Join h1-mod servers from the server browser, and host private matches that h1-mod players can join. It comes with host commands, PC-style chat, keyboard and mouse, PC options, the STATS menu, an offline Depot, Fresh Start, mods and GSC, the CoD-x message of the day, colored names, the console and the FPS counter. See [H1.md](docs/H1.md).
+
+### Client
+
+- Logs moved into a `logs` folder in each game's folder: `logs/current.txt` for this session and `logs/previous.txt` for the one before.
+- `launch_mp 1` starts multiplayer whenever the game opens in single player, and going back to the main menu asks to exit the game instead. It is saved in your `config.cfg` and is off by default. The console shows its value like a dvar. Each game only follows its own setting, so turning it on in one game does not affect the others.
+- Your clan tag is saved in `config.cfg`, so it follows your CoD-x files. Changing it in Personalization saves it too.
+- The default clan tag is now `xCoD` instead of `CoDx`, as in Black Ops III, since some servers kick players whose tag looks like `CoDx`.
+- `overlay` and `overlaylog` show their current value when typed on their own, like a dvar.
+- HTTPS (server lists and the message of the day) no longer depends on the game having loaded the system's SSL library. CoD-x loads it itself when needed.
+- **PS5:** The log shows the PS5's real firmware version. It used to read the PS4 one, so a PS5 on 12.20 showed 13.09.
+- `graphics.cfg` and `binds.cfg` are created on first launch with every video setting and both controller and keyboard and mouse binds, instead of only after you change something.
+
+### Servers and hosting
+
+- **Ghosts:** In Extinction on PC servers, effects on aliens and maps, such as the blue aliens' lightning, are the right ones and stay attached. The console was missing the PC's seven NVIDIA effects, which shifted every map effect after them.
+
+### Keyboard and mouse
+
+- **Ghosts**, **AW:** The keyboard and mouse pages in Controls are greyed out while you play on a controller, like on PC, and open as soon as a keyboard and mouse are in use.
+- **Ghosts**, **AW:** Restore Default Controls resets your controller binds too, instead of only the keyboard and mouse binds.
+- The mouse wheel switches weapons by default, as on PC. Saved binds that left the wheel unbound get it too.
+- **AW:** Button prompts switch between keyboard keys and controller buttons as soon as you change input, in every menu including the server browser.
+
+### Chat
+
+- **Ghosts**, **AW:** Team chat now shows, and `cg_teamChatsOnly` hides everyone else's messages, as on PC.
+- Chat is hidden while the pause menu or any other menu is open.
+- **Ghosts**, **AW:** Chat sits where it does on PC, with the dark bar starting at the screen edge. Ghosts uses the PC chat font and AW the PC text style.
+- **Ghosts**, **AW:** The box you type chat into looks like each game's PC version: "Say:" or "Say Team:" in white and in the game's language, in the chat font, with no background, at `cg_hudSayPosition`.
+
+### Stats and progression
+
+- **Ghosts**, **AW:** STATS menu options ignore input for a moment after the menu opens, so an option cannot change as the menu builds.
+
+### Menus
+
+- **Ghosts:** In a match, Optimal Video & Audio in the PC options is greyed out like on PC, instead of showing grey text on a button that could still be picked.
+
+### Mods
+
+- Deleting a mod from the MODS menu asks first in a Yes/No popup, instead of asking you to press the button again.
+
+### Graphics
+
+- **AW:** The first-person boost, dodge, slam and slide effects are gone. They were drawn with the weapon's field of view and drifted off when `cg_fov` or the weapon field of view changed ([#13](https://github.com/ItsJokerZz/CoD-x/issues/13)).
+
+</details>
 
 <details>
 <summary><strong>v2.00</strong></summary>

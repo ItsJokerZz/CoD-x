@@ -39,7 +39,7 @@
 <p align="center"><a href="docs/games.md">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/status-dark.gif"/>
-    <img src="docs/status.gif" width="960" alt="CoD-x support status: Ghosts (IW6) Released, Advanced Warfare (S1) Released, Black Ops III (T7) Nearly done, Modern Warfare 2 Campaign Remastered (H2) Planned, Modern Warfare Remastered (H1) In progress, Infinite Warfare (IW7) Planned, WWII (S2) Planned, Black Ops 4 (T8) Planned, Black Ops (T5) Planned, Black Ops II (T6) Planned"/>
+    <img src="docs/status.gif" width="960" alt="CoD-x support status: Ghosts (IW6) Released, Advanced Warfare (S1) Released, Modern Warfare Remastered (H1) Released, Black Ops III (T7) Nearly done, Modern Warfare 2 Campaign Remastered (H2) Planned, Infinite Warfare (IW7) Planned, WWII (S2) Planned, Black Ops 4 (T8) Planned, Black Ops (T5) Planned, Black Ops II (T6) Planned"/>
   </picture>
 </a></p>
 
@@ -62,7 +62,7 @@ You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and
 
 ## Support
 
-- **Bugs and ideas**: [open an issue](https://github.com/ItsJokerZz/CoD-x/issues/new/choose) and attach `/data/CoD-x/<game>/log.txt`.
+- **Bugs and ideas**: [open an issue](https://github.com/ItsJokerZz/CoD-x/issues/new/choose) and attach `/data/CoD-x/<game>/logs/current.txt`.
 - **Community**: join the [Discord](https://discord.gg/RjG4Whf). It is not a support server.
 - **Donations**: [GitHub Sponsors](https://www.github.com/sponsors/ItsJokerZz)
 

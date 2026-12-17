@@ -113,6 +113,22 @@ end
 local popup_hooked = false
 
 local function hook_popup_feeders()
+	local function exit_only( list )
+		if Engine.GetDvarString( "codx_launch_mp" ) ~= "1" or type( list ) ~= "table" then
+			return list
+		end
+		local kept = {}
+		for index = 1, #list, 1 do
+			local item = list[index]
+			if type( item ) == "table" and item.id == "main_choose_exit_button" then
+				kept[#kept + 1] = item
+			end
+		end
+		if #kept == 0 then
+			return list
+		end
+		return kept
+	end
 	if popup_hooked then
 		return true
 	end
@@ -125,7 +141,7 @@ local function hook_popup_feeders()
 	end
 	local original = popups.MainChooseExeChildrenFeeder
 	popups.MainChooseExeChildrenFeeder = function ( ... )
-		return filter_buttons( original( ... ) )
+		return exit_only( filter_buttons( original( ... ) ) )
 	end
 	popup_hooked = true
 	return true
@@ -489,6 +505,9 @@ end
 do
 	local request_popup = LUI.FlowManager.RequestPopupMenu
 	LUI.FlowManager.RequestPopupMenu = function ( self, menu, ... )
+		if menu == "main_choose_exe_popup_menu" and Engine.GetDvarString( "codx_launch_mp" ) == "1" then
+			menu = "codx_quit_popmenu"
+		end
 		if menu == "motd_main" then
 			local options = select( 4, ... )
 			if type( options ) == "table" and type( options.layoutQueue ) == "table" then

@@ -127,9 +127,7 @@ end
 kbm.exec = Engine.Exec
 
 Engine.Exec = function ( text, ... )
-	if kbm.restore_controls( text ) then
-		return
-	end
+	kbm.restore_controls( text )
 	return kbm.exec( text, ... )
 end
 

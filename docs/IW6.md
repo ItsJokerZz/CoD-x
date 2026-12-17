@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Released |
 | PC client | iw6x / iw6-mod |
-| Game | version 1.21 (3.15 internally) |
+| Game | version 1.21 |
 | Folder | `/data/CoD-x/IW6` |
 
 Servers, menus, commands and mods follow iw6x / iw6-mod. This page covers only what is specific to Ghosts; everything every game shares is in [client.md](client.md), [config.md](config.md) and [mods.md](mods.md).

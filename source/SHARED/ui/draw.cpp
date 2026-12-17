@@ -30,10 +30,10 @@ bool iw_draw_install()
 {
     const uintptr_t base = (uintptr_t)get_base_address();
 
-    g_draw_text = (draw_text_t)(base + g_iw->R_AddCmdDrawText);
-    g_draw_pic = (draw_pic_t)(base + g_iw->R_AddCmdDrawStretchPic);
+    g_draw_text = g_iw->draw_text ? g_iw->draw_text : (draw_text_t)(base + g_iw->R_AddCmdDrawText);
+    g_draw_pic = g_iw->draw_pic ? g_iw->draw_pic : (draw_pic_t)(base + g_iw->R_AddCmdDrawStretchPic);
     g_register_font = (register_font_t)(base + g_iw->R_RegisterFont);
-    g_register_material = (register_material_t)(base + g_iw->Material_RegisterHandle);
+    g_register_material = g_iw->register_material ? g_iw->register_material : (register_material_t)(base + g_iw->Material_RegisterHandle);
     g_text_width = (text_width_t)(base + g_iw->R_TextWidth);
 
     return true;
@@ -46,7 +46,7 @@ bool iw_draw_ready()
 
     if (!g_font)
     {
-        void* const font = g_register_font(CONSOLE_FONT, FONT_IMAGE_TRACK);
+        void* const font = g_register_font(g_iw->console_font ? g_iw->console_font : CONSOLE_FONT, g_iw->console_font ? g_iw->console_font_arg : FONT_IMAGE_TRACK);
 
         if (!font || !readable((uintptr_t)font + FONT_PIXEL_HEIGHT, sizeof(int32_t)))
             return false;
@@ -113,12 +113,12 @@ float iw_draw_font_height(void* font)
     return font_height(font);
 }
 
-void* iw_draw_font(const char* name)
+void* iw_draw_font(const char* name, int size)
 {
     if (!g_register_font || !name)
         return nullptr;
 
-    void* const font = g_register_font(name, FONT_IMAGE_TRACK);
+    void* const font = g_register_font(name, size > 0 ? size : FONT_IMAGE_TRACK);
 
     return font_height(font) > 0.0f ? font : nullptr;
 }

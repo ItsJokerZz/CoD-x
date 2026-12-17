@@ -142,7 +142,6 @@ do
 	end
 
 	local mods_focus = nil
-	local mods_armed = nil
 	local mods_controller = nil
 
 	local function mods_reopen( element )
@@ -166,6 +165,31 @@ do
 		menu:addElement( timer )
 	end
 
+	local mods_delete = nil
+
+	LUI.MenuBuilder.registerDef( "codx_mod_delete_popmenu", function ()
+		return {
+			type = "generic_yesno_popup",
+			id = "codx_mod_delete_popmenu_id",
+			properties = {
+				popup_title = Engine.Localize( "@CODX_MOD_DELETE" ),
+				message_text = Engine.Localize( "@CODX_MOD_DELETE_PROMPT" ),
+				yes_action = function ( element, event )
+					local pending = mods_delete
+					mods_delete = nil
+					if pending == nil then
+						return
+					end
+					mods_focus = nil
+					mods_request_later( pending.menu, event, "delete " .. pending.target, pending.target == mods_current() and "" or nil )
+				end,
+				no_action = function ( element, event )
+					mods_delete = nil
+				end
+			}
+		}
+	end )
+
 	local function mods_labels( menu, count )
 		if count > 0 and mods_focus ~= nil then
 			local loaded = mods_current()
@@ -179,22 +203,15 @@ do
 			menu:AddHelp( {
 				name = "add_button_helper_text",
 				button_ref = "button_alt2",
-				helper_text = Engine.Localize( mods_armed == mods_focus and "@CODX_MOD_DELETE_CONFIRM" or "@CODX_MOD_DELETE" ),
+				helper_text = Engine.Localize( "@CODX_MOD_DELETE" ),
 				side = "left",
 				clickable = true
 			}, function ( element, event )
 				if mods_focus == nil then
 					return
 				end
-				if mods_armed ~= mods_focus then
-					mods_armed = mods_focus
-					mods_labels( menu, count )
-					return
-				end
-				local target = mods_focus
-				mods_armed = nil
-				mods_focus = nil
-				mods_request_later( menu, event, "delete " .. target, target == mods_current() and "" or nil )
+				mods_delete = { menu = menu, target = mods_focus }
+				pcall( LUI.FlowManager.RequestPopupMenu, menu, "codx_mod_delete_popmenu", true, event and event.controller or Engine.GetFirstActiveController(), false )
 			end )
 		end
 		menu:AddHelp( {
@@ -204,7 +221,6 @@ do
 			side = "left",
 			clickable = true
 		}, function ( element, event )
-			mods_armed = nil
 			mods_request_later( menu, event, "refresh", nil )
 		end )
 	end
@@ -215,7 +231,6 @@ do
 			menu_width = math.floor( CoD.DesignGridHelper( 5, 1 ) * 400 / 340 )
 		} )
 		mods_focus = nil
-		mods_armed = nil
 		menu.codx_ready = false
 		menu:registerEventHandler( "codx_mods_reopen", function ( element, event )
 			mods_reopen( menu )
@@ -239,7 +254,6 @@ do
 					if not menu.codx_ready then
 						return
 					end
-					mods_armed = nil
 					if folder == mods_current() then
 						mods_request( element, event, "unload", "" )
 					else
@@ -250,7 +264,6 @@ do
 					button.properties.button_over_func = function ()
 						if mods_focus ~= folder then
 							mods_focus = folder
-							mods_armed = nil
 							mods_labels( menu, count )
 						end
 					end

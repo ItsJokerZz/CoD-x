@@ -16,6 +16,8 @@ struct console_binding_t
     char              name[CONSOLE_NAME_MAX];
     console_handler_t handler;
     bool              hidden;
+    console_value_t   value;
+    const char*       reset;
 };
 
 struct console_state_t
@@ -128,6 +130,68 @@ static console_handler_t find_handler(const char* name)
     return handler;
 }
 
+static bool find_value(const char* name, console_value_t* value, const char** reset)
+{
+    bool found = false;
+
+    spin_lock(&g_console.lock);
+
+    for (int i = 0; i < g_console.handler_count; ++i)
+    {
+        if (g_console.handlers[i].value && str_equals_nocase(g_console.handlers[i].name, name))
+        {
+            *value = g_console.handlers[i].value;
+            *reset = g_console.handlers[i].reset;
+            found = true;
+            break;
+        }
+    }
+
+    spin_unlock(&g_console.lock);
+
+    return found;
+}
+
+bool console_command_has_value(const char* name)
+{
+    console_value_t value = nullptr;
+    const char* reset = nullptr;
+
+    return name && find_value(name, &value, &reset);
+}
+
+static bool command_value(const char* name, char* out, size_t size, bool* found)
+{
+    console_value_t value = nullptr;
+    const char* reset = nullptr;
+
+    if (!find_value(name, &value, &reset))
+        return false;
+
+    *found = value(out, size);
+    return true;
+}
+
+bool console_command_value(const char* name, console_handler_t handler, console_value_t value, const char* reset)
+{
+    if (!console_command(name, handler))
+        return false;
+
+    spin_lock(&g_console.lock);
+
+    for (int i = 0; i < g_console.handler_count; ++i)
+    {
+        if (str_equals_nocase(g_console.handlers[i].name, name))
+        {
+            g_console.handlers[i].value = value;
+            g_console.handlers[i].reset = reset;
+        }
+    }
+
+    spin_unlock(&g_console.lock);
+    return true;
+}
+
 bool console_command(const char* name, console_handler_t handler)
 {
     if (!name_valid(name))
@@ -169,6 +233,8 @@ bool console_command(const char* name, console_handler_t handler)
         str_copy(binding.name, sizeof(binding.name), name);
         binding.handler = handler;
         binding.hidden = false;
+        binding.value = nullptr;
+        binding.reset = nullptr;
     }
     else
     {
@@ -281,11 +347,19 @@ bool console_inspect(const char* name, char* out, size_t size)
 
     out[0] = 0;
 
+    if (!name || !name[0])
+        return false;
+
+    bool found = false;
+
+    if (command_value(name, out, size, &found))
+        return found;
+
     spin_lock(&g_console.lock);
     const console_inspect_t inspector = g_console.inspector;
     spin_unlock(&g_console.lock);
 
-    return inspector && name && name[0] && inspector(name, out, size);
+    return inspector && inspector(name, out, size);
 }
 
 static constexpr uint64_t BUILD_LINE_INTERVAL_US = 1000000;
@@ -454,7 +528,14 @@ void console_service()
     console_inspect_batch_t& batch = g_inspect.batch;
 
     for (int i = 0; i < batch.count; ++i)
-        batch.found[i] = inspector && inspector(batch.names[i], batch.values[i], sizeof(batch.values[i]));
+    {
+        bool found = false;
+
+        if (command_value(batch.names[i], batch.values[i], sizeof(batch.values[i]), &found))
+            batch.found[i] = found;
+        else
+            batch.found[i] = inspector && inspector(batch.names[i], batch.values[i], sizeof(batch.values[i]));
+    }
 
     __sync_synchronize();
     g_inspect.state = INSPECT_DONE;
@@ -492,7 +573,7 @@ static void enumerate_registered(const char* name, void* user)
 {
     const enumerate_context_t* const context = (const enumerate_context_t*)user;
 
-    context->each(name, true, context->user);
+    context->each(name, !console_command_has_value(name), context->user);
 }
 
 void console_set_enumerator(console_enumerator_t enumerator)
@@ -566,6 +647,15 @@ bool console_describe(const char* name, console_detail_t* out)
     spin_unlock(&g_console.lock);
 
     memset(out, 0, sizeof(*out));
+
+    console_value_t value = nullptr;
+    const char* reset = nullptr;
+
+    if (find_value(name, &value, &reset))
+    {
+        str_copy(out->reset, sizeof(out->reset), reset ? reset : "");
+        return value(out->value, sizeof(out->value));
+    }
 
     return describer && describer(name, out);
 }
@@ -689,6 +779,13 @@ int console_pending()
     return g_console.pending;
 }
 
+static bool run_line(const char* line, int player, bool quiet);
+
+static void run_part(const char* part, void* user)
+{
+    run_line(part, *(const int*)user, true);
+}
+
 static bool run_line(const char* line, int player, bool quiet)
 {
     if (!line || g_console.depth >= DEPTH_MAX)
@@ -723,10 +820,18 @@ static bool run_line(const char* line, int player, bool quiet)
         overlay_add_line(echo);
     }
 
+    if (console_compound(command))
+    {
+        __sync_add_and_fetch(&g_console.depth, 1);
+        console_split(command, run_part, &player);
+        __sync_sub_and_fetch(&g_console.depth, 1);
+        return true;
+    }
+
     console_handler_t handler = nullptr;
     console_args_t args;
 
-    if (!console_compound(command) && console_tokenize(command, &args) && args.argc > 0)
+    if (console_tokenize(command, &args) && args.argc > 0)
         handler = find_handler(args.argv[0]);
 
     const int outer = g_console.running;

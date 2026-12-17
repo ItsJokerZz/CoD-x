@@ -17,7 +17,8 @@ static void Com_Error_d(int code, const char* format, ...)
     vsnprintf(text, sizeof(text), format ? format : "", args);
     va_end(args);
 
-    printf("[game] Com_Error code %d: %s\n", code, text);
+    printf("[game] Com_Error code %d: %s (from +0x%llX)\n", code, text, (unsigned long long)((uintptr_t)__builtin_return_address(0) - (uintptr_t)get_base_address()));
+    log_flush();
     ((com_error_t)Com_Error_s)(code, "%s", text);
 }
 
@@ -30,7 +31,8 @@ static void Sys_Error_d(const char* format, ...)
     vsnprintf(text, sizeof(text), format ? format : "", args);
     va_end(args);
 
-    printf("[game] Sys_Error: %s\n", text);
+    printf("[game] Sys_Error: %s (from +0x%llX)\n", text, (unsigned long long)((uintptr_t)__builtin_return_address(0) - (uintptr_t)get_base_address()));
+    log_flush();
     ((sys_error_t)Sys_Error_s)("%s", text);
 }
 

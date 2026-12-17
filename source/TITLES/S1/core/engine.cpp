@@ -83,6 +83,7 @@ static const iw_engine_t ENGINE = {
     .client_name = 203448,
     .client_bot = 204060,
     .chat_font = "fonts/bodyFont",
+    .chat_text_style = 2,
     .sl_prefix = "s1_sl",
     .example_map = "mp_refraction",
     .example_rotation = "map mp_refraction map mp_recovery",

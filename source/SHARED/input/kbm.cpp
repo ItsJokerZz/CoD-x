@@ -13,7 +13,6 @@ using controller_t = int (*)(int client);
 using lui_begin_event_t = uint8_t (*)(int client, const char* name, uintptr_t state);
 using lui_set_number_t = void (*)(const char* name, int value, uintptr_t state);
 using lui_end_event_t = void (*)(uintptr_t state);
-using cbuf_add_text_t = void (*)(int client, const char* text);
 using key_assignment_t = int (*)(int client, const char* command, char* out, uint32_t gamepad);
 using key_name_t = const char* (*)(int key, int localized, int gamepad);
 using show_keyboard_t = void (*)(int controller, const char* title, const char* initial, int limit, int verify, int type, uintptr_t callback);
@@ -336,7 +335,7 @@ static uint64_t now_us()
 
 static void cbuf(const char* text)
 {
-    ((cbuf_add_text_t)(g_base + g_iw->Cbuf_AddText))(0, text);
+    iw_cbuf_add(text);
 }
 
 static void key_event(int key, bool down)
@@ -349,6 +348,50 @@ static void exec_binding(int binding, int key)
     ((cl_exec_binding_t)(g_base + g_iw->CL_ExecBinding))(CLIENT, binding, key, 0);
 }
 
+static int controller_index()
+{
+    if (g_iw->kbm.controller_index)
+        return g_iw->kbm.controller_index();
+
+    return ((controller_t)(g_base + g_iw->CL_ControllerIndexFromClientNum))(CLIENT);
+}
+
+static int bind_commands()
+{
+    return g_iw->kbm.bind_commands ? g_iw->kbm.bind_commands : BIND_COMMANDS;
+}
+
+static int bind_last_held()
+{
+    return g_iw->kbm.bind_last_held ? g_iw->kbm.bind_last_held : BIND_LAST_HELD;
+}
+
+static int bind_togglescores()
+{
+    return g_iw->kbm.bind_togglescores ? g_iw->kbm.bind_togglescores : BIND_TOGGLESCORES;
+}
+
+static bool lui_event(uintptr_t state, const char* name, int controller, bool immediate, bool dispatch_children)
+{
+    if (g_iw->kbm.lui_event)
+        return g_iw->kbm.lui_event(name, controller, immediate, dispatch_children);
+
+    if (((lui_begin_event_t)(g_base + g_iw->LUI_BeginEvent))(CLIENT, name, state) != 1)
+        return false;
+
+    if (controller >= 0)
+        ((lui_set_number_t)(g_base + g_iw->LUI_SetTableInt))("controller", controller, state);
+
+    if (immediate)
+        ((lui_set_number_t)(g_base + g_iw->LUI_SetTableBool))("immediate", 1, state);
+
+    if (dispatch_children)
+        ((lui_set_number_t)(g_base + g_iw->LUI_SetTableBool))("dispatchChildren", 1, state);
+
+    ((lui_end_event_t)(g_base + g_iw->LUI_EndEvent))(state);
+    return true;
+}
+
 static uint32_t catchers()
 {
     return *(const uint32_t*)(g_base + g_iw->clientUIActives + g_iw->kbm.catchers_stride * CLIENT + CATCHERS);
@@ -356,13 +399,16 @@ static uint32_t catchers()
 
 static bool text_edit_active()
 {
-    const int controller = ((controller_t)(g_base + g_iw->CL_ControllerIndexFromClientNum))(CLIENT);
+    const int controller = controller_index();
 
     return *(const int32_t*)(g_base + g_iw->luiClients + LUI_CLIENT_STRIDE * (size_t)controller + LUI_TEXT_EDIT) != LUI_NO_TEXT_EDIT;
 }
 
 static void char_event(uint32_t character)
 {
+    if (!g_iw->CL_CharEvent)
+        return;
+
     ((char_event_t)(g_base + g_iw->CL_CharEvent))(CLIENT, (int)character);
 }
 
@@ -478,12 +524,12 @@ static action_t resolve(const char* command)
 
     const uintptr_t table = g_base + g_iw->bindCommands;
 
-    for (int16_t i = 1; i < BIND_COMMANDS; ++i)
+    for (int16_t i = 1; i < bind_commands(); ++i)
     {
         const char* const name = *(const char* const*)(table + (size_t)i * sizeof(uintptr_t));
 
         if (name && readable((uintptr_t)name, 1) && !strcasecmp(name, command))
-            return { i <= BIND_LAST_HELD && (i & 1) ? ACTION_HOLD : ACTION_PRESS, i };
+            return { i <= bind_last_held() && (i & 1) ? ACTION_HOLD : ACTION_PRESS, i };
     }
 
     if (command[0] == '+' || command[0] == '-')
@@ -494,7 +540,7 @@ static action_t resolve(const char* command)
 
 static int pad_key_for(int binding)
 {
-    const uintptr_t players = *(const uintptr_t*)(g_base + g_iw->playerKeys);
+    const uintptr_t players = iw_player_keys(g_base);
 
     if (!players || !readable(players + PLAYER_BINDS, (size_t)PAD_KEYS_END * PLAYER_BIND_SIZE))
         return 0;
@@ -558,7 +604,7 @@ static void press(int key, const char* command, action_t action)
     {
     case ACTION_PRESS:
     {
-        const int pad = action.value == BIND_TOGGLESCORES ? pad_key_for(action.value) : 0;
+        const int pad = action.value == bind_togglescores() ? pad_key_for(action.value) : 0;
 
         if (pad)
         {
@@ -750,14 +796,7 @@ static void send_key_bound()
     if (!state)
         return;
 
-    const int controller = ((controller_t)(g_base + g_iw->CL_ControllerIndexFromClientNum))(CLIENT);
-
-    if (((lui_begin_event_t)(g_base + g_iw->LUI_BeginEvent))(CLIENT, "key_bound", state) != 1)
-        return;
-
-    ((lui_set_number_t)(g_base + g_iw->LUI_SetTableInt))("controller", controller, state);
-    ((lui_set_number_t)(g_base + g_iw->LUI_SetTableBool))("immediate", 1, state);
-    ((lui_end_event_t)(g_base + g_iw->LUI_EndEvent))(state);
+    lui_event(state, "key_bound", controller_index(), true, false);
 }
 
 static bool console_key(int key)
@@ -974,7 +1013,7 @@ static float dvar_float(uintptr_t& cache, const char* name, float fallback)
     if (!cache)
         cache = iw_dvar_find(name);
 
-    if (!cache || *(const int8_t*)(cache + IW_DVAR_TYPE) != IW_DVAR_FLOAT)
+    if (!cache || *(const int8_t*)(cache + iw_dvar_type_at()) != IW_DVAR_FLOAT)
         return fallback;
 
     return *(const float*)(cache + IW_DVAR_CURRENT);
@@ -985,7 +1024,7 @@ static bool dvar_bool(uintptr_t& cache, const char* name, bool fallback)
     if (!cache)
         cache = iw_dvar_find(name);
 
-    if (!cache || *(const int8_t*)(cache + IW_DVAR_TYPE) != IW_DVAR_BOOL)
+    if (!cache || *(const int8_t*)(cache + iw_dvar_type_at()) != IW_DVAR_BOOL)
         return fallback;
 
     return *(const uint8_t*)(cache + IW_DVAR_CURRENT) != 0;
@@ -1072,6 +1111,12 @@ void iw_kbm_draw()
 
     if (!g_iw->kbm.cursor_screen(g_cursor_x, g_cursor_y, &x, &y))
         return;
+
+    if (g_iw->kbm.cursor_draw)
+    {
+        g_iw->kbm.cursor_draw(x, y);
+        return;
+    }
 
     if (!g_cursor_material)
     {
@@ -1243,9 +1288,18 @@ static int Key_GetCommandAssignmentInternal_d(int client, const char* command, c
             if (!bound || !command_matches(bound, command))
                 continue;
 
-            const char* const name = ((key_name_t)(g_base + g_iw->Key_KeynumToString))(key, 1, 0);
+            if (g_iw->kbm.key_name)
+            {
+                if (!g_iw->kbm.key_name(key, out + ASSIGNMENT_SIZE * (size_t)found, ASSIGNMENT_SIZE))
+                    continue;
+            }
+            else
+            {
+                const char* const name = ((key_name_t)(g_base + g_iw->Key_KeynumToString))(key, 1, 0);
 
-            snprintf(out + ASSIGNMENT_SIZE * (size_t)found, ASSIGNMENT_SIZE, "%s", name ? name : "");
+                snprintf(out + ASSIGNMENT_SIZE * (size_t)found, ASSIGNMENT_SIZE, "%s", name ? name : "");
+            }
+
             ++found;
         }
 
@@ -1291,8 +1345,10 @@ static bool vk_open()
     char state[96];
 
     snprintf(state, sizeof(state), "%d wait %d %d %d", g_vk_serial, g_vk_limit, g_vk_type, g_vk_verify ? 1 : 0);
-    ((set_dvar_string_t)(g_base + g_iw->Dvar_SetStringByName))(VK_TEXT_DVAR, g_vk_initial);
-    ((set_dvar_string_t)(g_base + g_iw->Dvar_SetStringByName))(VK_RESULT_DVAR, state);
+    const set_dvar_string_t set = g_iw->set_dvar_string ? g_iw->set_dvar_string : (set_dvar_string_t)(g_base + g_iw->Dvar_SetStringByName);
+
+    set(VK_TEXT_DVAR, g_vk_initial);
+    set(VK_RESULT_DVAR, state);
     return true;
 }
 
@@ -1335,7 +1391,7 @@ static bool vk_dvar(uintptr_t& cache, const char* name, char* out, size_t size)
 static void vk_finish(bool success, const char* text)
 {
     const keyboard_callback_t callback = (keyboard_callback_t)g_vk_callback;
-    const int client = ((client_of_controller_t)(g_base + g_iw->CL_LocalClientNumFromControllerIndex))(g_vk_controller);
+    const int client = g_iw->kbm.client_of_controller ? g_iw->kbm.client_of_controller(g_vk_controller) : ((client_of_controller_t)(g_base + g_iw->CL_LocalClientNumFromControllerIndex))(g_vk_controller);
 
     g_vk_callback = 0;
 
@@ -1349,7 +1405,11 @@ static void vk_finish(bool success, const char* text)
     {
         callback(client, 0, nullptr);
         ((error_message_t)(g_base + g_iw->Com_SetLocalizedErrorMessage))(VK_INVALID_TEXT);
-        ((open_menu_t)(g_base + g_iw->LUI_OpenMenu))(client, VK_INVALID_MENU, 1, 0, 1);
+
+        if (g_iw->kbm.open_menu)
+            g_iw->kbm.open_menu(client, VK_INVALID_MENU);
+        else
+            ((open_menu_t)(g_base + g_iw->LUI_OpenMenu))(client, VK_INVALID_MENU, 1, 0, 1);
         return;
     }
 
@@ -1436,13 +1496,16 @@ static void prompts_frame()
         return;
 
     for (const char* name : PROMPT_EVENTS)
-    {
-        if (((lui_begin_event_t)(g_base + g_iw->LUI_BeginEvent))(CLIENT, name, state) != 1)
-            continue;
+        lui_event(state, name, -1, false, true);
+}
 
-        ((lui_set_number_t)(g_base + g_iw->LUI_SetTableBool))("dispatchChildren", 1, state);
-        ((lui_end_event_t)(g_base + g_iw->LUI_EndEvent))(state);
-    }
+bool iw_menu_open()
+{
+    if (!g_iw->clientUIActives)
+        return false;
+
+    g_base = (uintptr_t)get_base_address();
+    return (catchers() & CATCHER_UI) != 0;
 }
 
 bool iw_kbm_active()

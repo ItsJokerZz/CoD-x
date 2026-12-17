@@ -27,6 +27,8 @@ Everything here works the same in every supported game. What only one game has i
 
 Plug in a USB keyboard and mouse to play and use the menus like on PC. Binds are set in the PC options menu and saved to `binds.cfg`. The controller stops vibrating while you play on keyboard and mouse.
 
+Menus show the PC mouse cursor, which stays until you pick up the controller. Button prompts switch between keyboard and controller as soon as you change.
+
 ## PC touches
 
 - Chat from the server shows on screen like on PC, and `say` / `say_team` reach the server you joined.
@@ -47,7 +49,7 @@ Every command of the game's PC client works, plus these.
 | Command | What it does |
 | --- | --- |
 | `connect <address> [password]` | Joins a server, with its password if it has one |
-| `clanname [tag]` | Shows or sets your clan tag, up to 4 characters; `setClanName` works too |
+| `clanname [tag]` | Shows or sets your clan tag, up to 4 characters; `setClanName` works too. Saved in `config.cfg`. Your first load with CoD-x sets it to `xCoD` once |
 | `devmap <map>` | Starts a map with `sv_cheats` on |
 | `removeBot [count\|all]` | Removes bots from a match you host |
 | `unlockall [0/1]` | Turns every unlock toggle on or off |
@@ -58,6 +60,7 @@ Every command of the game's PC client works, plus these.
 | `dumpfile <path>` | Copies a file the game can read to `/data/CoD-x/dump` |
 | `overlay [0/1]`, `overlaylog [0/1]` | Shows or hides the console prompt and the log panel |
 | `vid_restart` | Restarts the game, for example after copying a new `CoD-x.sprx` |
+| `launch_mp [0/1]` | 1 starts multiplayer whenever the game opens in single player, and going back to the main menu asks to exit the game instead. Saved in `config.cfg`, off by default; only for games that have a multiplayer executable |
 | `clear` | Clears the console |
 | `vstr <dvar>` | Runs the commands stored in a dvar |
 

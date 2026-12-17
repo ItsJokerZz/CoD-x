@@ -85,12 +85,18 @@ static void run_handler(const web_request_t& request, web_reply_t* reply)
 
 static void add_command(const char* name, void* user)
 {
-    web_reply_printf(((names_context_t*)user)->reply, "c\t%s\n", name);
+    web_reply_printf(((names_context_t*)user)->reply, "%c\t%s\n", console_command_has_value(name) ? 'v' : 'c', name);
 }
+
+static bool g_names_large_noted = false;
 
 static void send_snapshot(const char* text, size_t size, void* user)
 {
-    web_reply_append((web_reply_t*)user, text, size);
+    if (web_reply_append((web_reply_t*)user, text, size) || g_names_large_noted)
+        return;
+
+    g_names_large_noted = true;
+    printf("[web] the name list is %u KB, too big for one reply, so the console page gets no names\n", (unsigned)(size / 1024));
 }
 
 static void names_handler(const web_request_t&, web_reply_t* reply)
@@ -185,6 +191,11 @@ static void detail_handler(const web_request_t& request, web_reply_t* reply)
     web_reply_printf(reply, "value\t%s\nlatched\t%s\nreset\t%s\nhaslatched\t%d\n%s", detail.value, detail.latched, detail.reset, detail.has_latched ? 1 : 0, detail.domain);
 }
 
+static void colors_handler(const web_request_t&, web_reply_t* reply)
+{
+    web_reply_printf(reply, "%s", iw_colors_web_text());
+}
+
 static void version_handler(const web_request_t&, web_reply_t* reply)
 {
     web_reply_printf(reply, "%s\n%s", CODX_VERSION, console_build_line());
@@ -202,6 +213,7 @@ bool webconsole_start()
     web_handle("/api/values", values_handler);
     web_handle("/api/detail", detail_handler);
     web_handle("/api/version", version_handler);
+    web_handle("/api/colors", colors_handler);
 
     return web_start(FIRST_PORT, PORT_ATTEMPTS);
 }

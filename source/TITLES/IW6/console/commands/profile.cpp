@@ -21,6 +21,6 @@ static void clanname_command(const console_args_t& args)
 
 void iw6_profile_commands_register()
 {
-    console_command("clanname", clanname_command);
-    console_command("setClanName", clanname_command);
+    console_command_value("clanname", clanname_command, iw6_clanname_value, "xCoD");
+    console_command_value("setClanName", clanname_command, iw6_clanname_value, "xCoD");
 }

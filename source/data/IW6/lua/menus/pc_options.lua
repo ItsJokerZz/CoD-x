@@ -259,6 +259,16 @@ local function pc_wrap_module( name )
 		return
 	end
 	pc_wrapped[name] = true
+	if type( rawget( module, "GamepadDisabledFunc" ) ) == "function" then
+		rawset( module, "GamepadDisabledFunc", function ()
+			return pc_dvar_text( "codx_kbm_active" ) ~= "1"
+		end )
+	end
+	if type( rawget( module, "InGameDisabledFunc" ) ) == "function" then
+		rawset( module, "InGameDisabledFunc", function ()
+			return not Engine.InFrontend()
+		end )
+	end
 	local factory = rawget( module, "OptionFactory" )
 	if type( factory ) == "function" then
 		module.OptionFactory = function ( dvar, label, choices, ... )
@@ -471,3 +481,20 @@ pc_wrap_titles()
 pc_wrap_popups()
 
 pc_load_modules()
+
+do
+	if pc_dvar_text( "codx_graphics_new" ) == "1" then
+		pcall( pc_engine_exec, "set codx_graphics_new 0" )
+		local saved = {}
+		for index = 1, #pc_video_dvars, 1 do
+			local pair = pc_video_dvars[index]
+			if pc_dvar_text( pair.real ) ~= nil then
+				saved[#saved + 1] = pair.real
+				if pair.blur then
+					saved[#saved + 1] = pair.blur
+				end
+			end
+		end
+		pcall( pc_mark_saved, saved )
+	end
+end

@@ -3,8 +3,6 @@
 #include "SHARED/console/dvars.hpp"
 #include "SHARED/ui/browser.hpp"
 
-using cbuf_add_text_t = void (*)(int client, const char* text);
-
 static constexpr int BROWSER_ROWS = 64;
 static constexpr uint64_t PUBLISH_SPACING_US = 500 * 1000;
 static constexpr uint16_t DEFAULT_PORT = 27016;
@@ -20,7 +18,7 @@ static uint64_t g_last_publish = 0;
 
 static void add_text(const char* text)
 {
-    ((cbuf_add_text_t)((uintptr_t)get_base_address() + g_iw->Cbuf_AddText))(0, text);
+    iw_cbuf_add(text);
 }
 
 static void clean_copy(char* out, size_t size, const char* text)
@@ -54,19 +52,29 @@ static void set_sl_dvar(const char* suffix, const char* value)
     set_dvar(name, value);
 }
 
-static void publish(server_list_t* list)
+static void publish(server_list_t* list, server_list_t* other)
 {
     server_entry_t* const entries = (server_entry_t*)pool_alloc(sizeof(server_entry_t) * SERVER_LIST_MAX);
 
     if (!entries)
         return;
 
-    const int count = serverlist_snapshot(list, entries, SERVER_LIST_MAX);
+    const int main_count = serverlist_snapshot(list, entries, SERVER_LIST_MAX);
+    const int count = main_count + (other ? serverlist_snapshot(other, entries + main_count, SERVER_LIST_MAX - main_count) : 0);
     int rows = 0;
 
     for (int i = 0; i < count && rows < BROWSER_ROWS; ++i)
     {
         const server_entry_t& entry = entries[i];
+        const bool from_other = i >= main_count;
+        bool duplicate = false;
+
+        for (int j = 0; from_other && j < main_count && !duplicate; ++j)
+            duplicate = net_adr_equal(entries[j].address, entry.address);
+
+        if (duplicate)
+            continue;
+
         char host[64];
         char map[64];
         char type[32];
@@ -82,6 +90,9 @@ static void publish(server_list_t* list)
 
         const int written = snprintf(record, sizeof(record), "%s|%s|%s|%d|%d|%d|%s|%d|%s|%s|%d|%d|%d", host, map, type, entry.clients, entry.max_clients, entry.bots, net_adr_text(entry.address).text, entry.ping_ms, description, mod, entry.hardcore ? 1 : 0, entry.is_private ? 1 : 0, net_adr_is_lan(entry.address) ? 1 : 0);
 
+        if (!g_iw->browser_map_info && from_other && written > 0 && (size_t)written < sizeof(record))
+            snprintf(record + written, sizeof(record) - (size_t)written, "|||other");
+
         if (g_iw->browser_map_info && written > 0 && (size_t)written < sizeof(record))
         {
             const char* raw_longname = nullptr;
@@ -95,7 +106,7 @@ static void publish(server_list_t* list)
                 clean_copy(image, sizeof(image), raw_image);
             }
 
-            snprintf(record + written, sizeof(record) - (size_t)written, "|%s|%s", longname, image);
+            snprintf(record + written, sizeof(record) - (size_t)written, "|%s|%s%s", longname, image, from_other ? "|other" : "");
         }
 
         if (strcmp(record, g_published[rows]))
@@ -277,6 +288,9 @@ static void handle_requests(server_list_t* list)
     if (take_request(g_refresh_request, value, sizeof(value)))
     {
         serverlist_request_refresh(list);
+
+        if (server_list_t* const other = serverlist_find(server_profile(g_iw->id, 1)))
+            serverlist_request_refresh(other);
         serverlist_broadcast(list, DEFAULT_PORT);
 
         for (int i = 0; i < g_favorites.count; ++i)
@@ -344,7 +358,8 @@ void iw_browser_frame()
         str_copy(g_published_state, sizeof(g_published_state), state);
     }
 
-    const uint32_t revision = serverlist_revision(list);
+    server_list_t* const other = serverlist_find(server_profile(g_iw->id, 1));
+    const uint32_t revision = serverlist_revision(list) + (other ? serverlist_revision(other) * 65599u : 0u);
     const uint64_t now = sceKernelGetProcessTime();
 
     if (revision == g_revision && g_published_count >= 0)
@@ -355,5 +370,5 @@ void iw_browser_frame()
 
     g_revision = revision;
     g_last_publish = now;
-    publish(list);
+    publish(list, other);
 }

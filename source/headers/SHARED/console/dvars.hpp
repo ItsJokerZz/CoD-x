@@ -3,6 +3,8 @@
 inline constexpr size_t IW_DVAR_NAME = 0x0;
 inline constexpr size_t IW_DVAR_FLAGS = 0x8;
 inline constexpr size_t IW_DVAR_TYPE = 0xC;
+inline constexpr size_t IW_DVAR_HASHED_FLAGS = 0x4;
+inline constexpr size_t IW_DVAR_HASHED_TYPE = 0x8;
 inline constexpr size_t IW_DVAR_CURRENT = 0x10;
 inline constexpr size_t IW_DVAR_LATCHED = 0x20;
 inline constexpr size_t IW_DVAR_RESET = 0x30;
@@ -24,6 +26,9 @@ inline constexpr int8_t IW_DVAR_STRING = 7;
 inline constexpr int8_t IW_DVAR_COLOR = 8;
 inline constexpr int8_t IW_DVAR_RGB = 9;
 
+size_t iw_dvar_flags_at();
+size_t iw_dvar_type_at();
+const char* iw_dvar_name(uintptr_t dvar);
 uintptr_t iw_dvar_find(const char* name);
 bool iw_dvar_text(uintptr_t dvar, size_t slot, char* out, size_t size);
 bool iw_dvar_on(const char* name, bool fallback);

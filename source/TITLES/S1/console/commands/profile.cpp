@@ -21,6 +21,6 @@ static void clanname_command(const console_args_t& args)
 
 void s1_profile_commands_register()
 {
-    console_command("clanname", clanname_command);
-    console_command("setClanName", clanname_command);
+    console_command_value("clanname", clanname_command, s1_clanname_value, "xCoD");
+    console_command_value("setClanName", clanname_command, s1_clanname_value, "xCoD");
 }

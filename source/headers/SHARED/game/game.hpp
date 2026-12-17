@@ -16,3 +16,5 @@ inline volatile bool g_game_detected = false;
 
 game detect_current_game();
 const char* game_tag(game game);
+bool launch_mp_enabled();
+bool launch_mp_set(bool enabled);

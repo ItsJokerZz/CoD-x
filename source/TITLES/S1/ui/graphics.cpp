@@ -5,6 +5,7 @@ using cbuf_add_text_t = void (*)(int client, const char* text);
 static constexpr char GRAPHICS_FILE[] = "graphics.cfg";
 static constexpr char SAVE_DVAR[] = "codx_graphics_save";
 static constexpr char SAVE_CLEAR[] = "set codx_graphics_save \"\"\n";
+static constexpr char FIRST_SAVE[] = "set codx_graphics_new 1\n";
 static constexpr int FRAMES_BETWEEN_POLLS = 15;
 static const char* const VIDEO_DVARS[] = {
     "r_vsync",
@@ -65,36 +66,8 @@ static const char* const PLAYER_FOV_DVARS[] = { "cg_fov", "cg_fovScale" };
 static int g_server_fov_refused = 0;
 static void* CG_PlayBoltedEffect_s = nullptr;
 static uintptr_t g_view_effect_return = 0;
-
-static constexpr float VIEW_EFFECT_STOCK_FOV = 65.0f;
-static constexpr float VIEW_EFFECT_OVERSCALE = 1.75f;
-static constexpr float DEGREES_TO_HALF_RADIANS = 3.14159265f / 360.0f;
-static constexpr size_t FX_DEF_ELEMS = 0x38;
-static constexpr size_t FX_DEF_COUNTS = 0x10;
-static constexpr int FX_DEF_COUNT_KINDS = 3;
-static constexpr size_t FX_ELEM_SIZE = 0x140;
-static constexpr size_t FX_ELEM_TYPE = 180;
-static constexpr size_t FX_ELEM_VIS_INTERVALS = 184;
-static constexpr size_t FX_ELEM_VIS_SAMPLES = 200;
-static constexpr uint8_t FX_ELEM_LAST_SPRITE = 2;
-static constexpr size_t FX_VIS_SAMPLE_SIZE = 112;
-static constexpr size_t FX_VIS_BASE_SIZE = 36;
-static constexpr size_t FX_VIS_AMPLITUDE_SIZE = 92;
-static constexpr int FX_ELEMS_MAX = 32;
-static constexpr int VIEW_EFFECTS_MAX = 32;
-static constexpr int VIEW_EFFECT_FLOATS = 512;
-
-struct view_effect_t
-{
-    uintptr_t def;
-    uintptr_t name;
-    int count;
-    float scale;
-    float original[VIEW_EFFECT_FLOATS];
-};
-
-static view_effect_t g_view_effects[VIEW_EFFECTS_MAX];
-static int g_view_effect_count = 0;
+static void* CG_ExoMoveEvent_s = nullptr;
+static bool g_exo_first_person = false;
 
 using calc_fov_t = float (*)(uint32_t local_client);
 
@@ -186,121 +159,24 @@ static float CG_CalcFov_d(uint32_t local_client)
 }
 
 using play_bolted_effect_t = uint64_t (*)(uint32_t local_client, uintptr_t effect, uint32_t dobj, uint32_t bone, uint32_t flags);
-
-template <typename visit_t>
-static int each_sprite_size(uintptr_t def, visit_t visit)
-{
-    const uintptr_t elems = *(const uintptr_t*)(def + FX_DEF_ELEMS);
-
-    if (!elems)
-        return 0;
-
-    int total = 0;
-
-    for (int kind = 0; kind < FX_DEF_COUNT_KINDS; ++kind)
-        total += *(const int32_t*)(def + FX_DEF_COUNTS + kind * sizeof(int32_t));
-
-    if (total <= 0 || total > FX_ELEMS_MAX)
-        return 0;
-
-    int floats = 0;
-
-    for (int i = 0; i < total; ++i)
-    {
-        const uintptr_t elem = elems + (size_t)i * FX_ELEM_SIZE;
-
-        if (*(const uint8_t*)(elem + FX_ELEM_TYPE) > FX_ELEM_LAST_SPRITE)
-            continue;
-
-        const uintptr_t samples = *(const uintptr_t*)(elem + FX_ELEM_VIS_SAMPLES);
-
-        if (!samples)
-            continue;
-
-        const int sample_count = *(const uint8_t*)(elem + FX_ELEM_VIS_INTERVALS) + 1;
-
-        for (int sample = 0; sample < sample_count; ++sample)
-        {
-            float* const base = (float*)(samples + (size_t)sample * FX_VIS_SAMPLE_SIZE + FX_VIS_BASE_SIZE);
-            float* const amplitude = (float*)(samples + (size_t)sample * FX_VIS_SAMPLE_SIZE + FX_VIS_AMPLITUDE_SIZE);
-
-            if (floats + 4 > VIEW_EFFECT_FLOATS)
-                return floats;
-
-            visit(floats++, base[0]);
-            visit(floats++, base[1]);
-            visit(floats++, amplitude[0]);
-            visit(floats++, amplitude[1]);
-        }
-    }
-
-    return floats;
-}
-
-static view_effect_t* view_effect(uintptr_t def)
-{
-    const uintptr_t name = *(const uintptr_t*)def;
-    view_effect_t* saved = nullptr;
-
-    for (int i = 0; i < g_view_effect_count && !saved; ++i)
-    {
-        if (g_view_effects[i].def != def)
-            continue;
-
-        if (g_view_effects[i].name == name)
-            return &g_view_effects[i];
-
-        saved = &g_view_effects[i];
-    }
-
-    if (!saved)
-    {
-        if (g_view_effect_count >= VIEW_EFFECTS_MAX)
-            return nullptr;
-
-        saved = &g_view_effects[g_view_effect_count++];
-    }
-
-    saved->def = def;
-    saved->name = name;
-    saved->scale = 1.0f;
-    saved->count = each_sprite_size(def, [saved](int index, float& value) { saved->original[index] = value; });
-
-    return saved;
-}
-
-static void scale_view_effect(uint32_t local_client, uintptr_t def)
-{
-    if (!def || !readable(def + FX_DEF_ELEMS, sizeof(uintptr_t)))
-        return;
-
-    view_effect_t* const saved = view_effect(def);
-
-    if (!saved || saved->count <= 0)
-        return;
-
-    const float fov = ((calc_fov_t)CG_CalcFov_s)(local_client);
-
-    if (!(fov > 1.0f && fov < 179.0f))
-        return;
-
-    const float widen = tanf(fov * DEGREES_TO_HALF_RADIANS) / tanf(VIEW_EFFECT_STOCK_FOV * DEGREES_TO_HALF_RADIANS);
-    const float scale = widen > 1.0f ? 1.0f + (widen - 1.0f) * VIEW_EFFECT_OVERSCALE : 1.0f;
-
-    if (fabsf(scale - saved->scale) < 0.001f)
-        return;
-
-    saved->scale = scale;
-    each_sprite_size(def, [saved, scale](int index, float& value) { value = saved->original[index] * scale; });
-}
+using exo_move_event_t = uint64_t (*)(uint32_t local_client, uint64_t entity, uint32_t event, uint32_t parm, uint8_t first_person, uintptr_t origin, uint8_t ability);
 
 static uint64_t CG_PlayBoltedEffect_d(uint32_t local_client, uintptr_t effect, uint32_t dobj, uint32_t bone, uint32_t flags)
 {
-    if ((uintptr_t)__builtin_return_address(0) == g_view_effect_return)
-        scale_view_effect(local_client, effect);
+    if (g_exo_first_person && (uintptr_t)__builtin_return_address(0) == g_view_effect_return)
+        return 0;
 
     return ((play_bolted_effect_t)CG_PlayBoltedEffect_s)(local_client, effect, dobj, bone, flags);
 }
+
+static uint64_t CG_ExoMoveEvent_d(uint32_t local_client, uint64_t entity, uint32_t event, uint32_t parm, uint8_t first_person, uintptr_t origin, uint8_t ability)
+{
+    g_exo_first_person = first_person != 0;
+    const uint64_t result = ((exo_move_event_t)CG_ExoMoveEvent_s)(local_client, entity, event, parm, first_person, origin, ability);
+    g_exo_first_person = false;
+    return result;
+}
+
 static void save_names(char* names)
 {
     char path[256];
@@ -381,8 +257,10 @@ void s1_graphics_prepare()
 
     g_view_effect_return = (uintptr_t)get_base_address() + s1_addr::client::CG_ExoMoveEvent_viewEffectReturn;
 
-    if (!HOOK(CG_PlayBoltedEffect, (uintptr_t)get_base_address() + s1_addr::client::CG_PlayBoltedEffect))
-        printf("[graphics] exo screen blur could not be hooked, it shows as a box at wide field of view\n");
+    const bool bolted = HOOK(CG_PlayBoltedEffect, (uintptr_t)get_base_address() + s1_addr::client::CG_PlayBoltedEffect);
+
+    if (!bolted || !HOOK(CG_ExoMoveEvent, (uintptr_t)get_base_address() + s1_addr::client::CG_ExoMoveEvent))
+        printf("[graphics] first person exo effects could not be turned off, they stay misplaced at a wide field of view\n");
 }
 
 static void read_chosen_fov(const console_args_t& args, void*)
@@ -400,6 +278,12 @@ void s1_graphics_load()
 
     if (!s1_user_file(GRAPHICS_FILE, path, sizeof(path)))
         return;
+
+    if (!file_exists(path))
+    {
+        iw_cbuf_add(FIRST_SAVE);
+        return;
+    }
 
     console_config_each(path, read_chosen_fov, nullptr);
 

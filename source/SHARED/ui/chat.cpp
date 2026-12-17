@@ -13,12 +13,21 @@ static constexpr size_t CHAT_ROW = 160;
 static constexpr int WRAP_CHARS = 52;
 static constexpr char DEFAULT_COLOR = '7';
 static constexpr int TEXT_SHADOWED = 3;
-static constexpr float VIRTUAL_WIDTH = 640.0f;
 static constexpr float VIRTUAL_HEIGHT = 480.0f;
 static constexpr float ROW_VIRTUAL = 10.0f;
 static constexpr float FADE_MS = 200.0f;
 static constexpr float SHADE_TINT = 0.25f;
 static constexpr float SHADE_ALPHA = 0.6f;
+static constexpr float BAR_PADDING = 24.0f;
+static constexpr char TEAM_ONLY_DVAR[] = "cg_teamChatsOnly";
+static constexpr char SAY_KEY[] = "EXE_SAY";
+static constexpr char SAY_TEAM_KEY[] = "EXE_SAYTEAM";
+static constexpr char SAY_FALLBACK[] = "Say";
+static constexpr char SAY_TEAM_FALLBACK[] = "Say Team";
+static constexpr char TEAM_MARK[] = "Team";
+static constexpr uint64_t CARET_BLINK_MS = 250;
+static constexpr float CARET_WIDTH = 2.0f;
+static constexpr size_t SAY_TEXT_MAX = 512;
 static constexpr int COLOR_CODES = 10;
 static constexpr int DEFAULT_CHAT_MS = 12000;
 static constexpr int DEFAULT_CHAT_ROWS = 4;
@@ -37,6 +46,8 @@ static void* g_font = nullptr;
 static uintptr_t g_time_dvar = 0;
 static uintptr_t g_rows_dvar = 0;
 static uintptr_t g_position_dvar = 0;
+
+static void draw_say(float x, float top, float scale, float row_height);
 
 static uint64_t now_ms()
 {
@@ -157,7 +168,7 @@ void iw_chat_draw()
 {
     if (!g_font)
     {
-        g_font = iw_draw_font(g_iw->chat_font);
+        g_font = iw_draw_font(g_iw->chat_font, g_iw->chat_font_size);
 
         if (!g_font)
             return;
@@ -172,6 +183,8 @@ void iw_chat_draw()
     if (!g_position_dvar)
         g_position_dvar = iw_dvar_find("cg_hudChatPosition");
 
+    overlay_set_chat_native_input(true);
+
     const int life = dvar_int(g_time_dvar, DEFAULT_CHAT_MS);
     int rows = dvar_int(g_rows_dvar, DEFAULT_CHAT_ROWS);
 
@@ -181,8 +194,8 @@ void iw_chat_draw()
     if (rows > CHAT_SLOTS)
         rows = CHAT_SLOTS;
 
-    const float sx = IW_SCREEN_WIDTH / VIRTUAL_WIDTH;
     const float sy = IW_SCREEN_HEIGHT / VIRTUAL_HEIGHT;
+    const float sx = sy;
     const float x = dvar_float(g_position_dvar, 0, DEFAULT_CHAT_X) * sx;
     const float bottom = dvar_float(g_position_dvar, sizeof(float), DEFAULT_CHAT_Y) * sy;
     const float row_height = ROW_VIRTUAL * sy;
@@ -218,11 +231,13 @@ void iw_chat_draw()
         const float white[4] = { 1.0f, 1.0f, 1.0f, fade };
         const float width = iw_draw_font_width(g_font, g_rows[slot], row_height);
 
-        iw_draw_rect(x, top, width, row_height, shade);
-        iw_draw_font_text(g_font, g_rows[slot], x, top + row_height - sy, row_height, white, TEXT_SHADOWED);
+        iw_draw_rect(0.0f, top, x + width + BAR_PADDING, row_height, shade);
+        iw_draw_font_text(g_font, g_rows[slot], x, top + row_height - sy, row_height, white, g_iw->chat_text_style ? g_iw->chat_text_style : TEXT_SHADOWED);
     }
 
     spin_unlock(&g_lock);
+
+    draw_say(x, bottom, sy, row_height);
 }
 
 static const char* localized(const char* key)
@@ -292,4 +307,65 @@ void iw_chat_receive(const char* text)
 
     printf("[chat] %s\n", line);
     add_rows(line);
+}
+
+bool iw_chat_wanted(const char* command)
+{
+    if (!command || !command[0] || (command[1] && command[1] != ' '))
+        return false;
+
+    if (command[0] == 'U')
+        return true;
+
+    return command[0] == 'T' && !iw_dvar_on(TEAM_ONLY_DVAR, false);
+}
+
+static const char* say_label(const char* key, const char* fallback)
+{
+    const char* const value = localized(key);
+
+    return value == key ? fallback : value;
+}
+
+static void draw_say(float x, float top, float scale, float row_height)
+{
+    char prompt[64];
+    char text[SAY_TEXT_MAX];
+    int cursor = 0;
+    bool overwrite = false;
+
+    if (!overlay_chat_input_state(prompt, sizeof(prompt), text, sizeof(text), &cursor, &overwrite))
+        return;
+
+    const bool team = strstr(prompt, TEAM_MARK) != nullptr;
+    char label[128];
+
+    snprintf(label, sizeof(label), "%s: ", team ? say_label(SAY_TEAM_KEY, SAY_TEAM_FALLBACK) : say_label(SAY_KEY, SAY_FALLBACK));
+
+    const float baseline = top + row_height - scale;
+    const float white[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+    const int style = g_iw->chat_text_style ? g_iw->chat_text_style : TEXT_SHADOWED;
+    const float label_width = iw_draw_font_width(g_font, label, row_height);
+
+    iw_draw_font_text(g_font, label, x, baseline, row_height, white, style);
+
+    if (text[0])
+        iw_draw_font_text(g_font, text, x + label_width, baseline, row_height, white, style);
+
+    if ((now_ms() / CARET_BLINK_MS) & 1)
+        return;
+
+    const int length = (int)strlen(text);
+
+    if (cursor < 0 || cursor > length)
+        cursor = length;
+
+    char before[SAY_TEXT_MAX];
+
+    str_copy(before, sizeof(before), text);
+    before[cursor] = 0;
+
+    const float at = x + label_width + iw_draw_font_width(g_font, before, row_height);
+
+    iw_draw_rect(at, top, overwrite ? row_height * 0.5f : CARET_WIDTH, row_height, white);
 }

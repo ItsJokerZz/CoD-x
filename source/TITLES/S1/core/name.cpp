@@ -133,41 +133,68 @@ static void clan_frame()
     }
 }
 
-static constexpr char DEFAULT_CLAN_TAG[] = "CoDx";
+static constexpr char DEFAULT_CLAN_TAG[] = "xCoD";
+static constexpr char CLAN_KEY[] = "clanname";
 static constexpr char DEFAULT_CLAN_MARKER[] = "clan_default";
-static constexpr int DEFAULT_CLAN_DELAY = 600;
 static constexpr size_t DEFAULT_CLAN_PATH = 256;
+static constexpr int DEFAULT_CLAN_DELAY = 600;
+static constexpr int CLAN_SAVE_CHECK = 60;
+static constexpr size_t CLAN_LINE_SIZE = 32;
 
 static bool g_default_clan_done = false;
 static int g_default_clan_frames = 0;
+static char g_clan_saved[CLAN_TAG_SIZE] = {};
+
+static const char* current_clan_tag()
+{
+    return profile_clan_tag(0);
+}
+
+static void save_clan_tag(const char* tag)
+{
+    char line[CLAN_LINE_SIZE];
+
+    str_copy(g_clan_saved, sizeof(g_clan_saved), tag);
+    snprintf(line, sizeof(line), "%s \"%s\"", CLAN_KEY, tag);
+
+    if (!console_config_set(CLAN_KEY, line))
+        printf("[name] the clan tag could not be saved to config.cfg\n");
+}
 
 static void default_clan_frame()
 {
-    if (g_default_clan_done || ++g_default_clan_frames < DEFAULT_CLAN_DELAY)
-        return;
-
-    if (!(signed_in_name(0)[0]))
-        return;
-
-    g_default_clan_done = true;
-
-    char folder[DEFAULT_CLAN_PATH];
-    char marker[DEFAULT_CLAN_PATH];
-
-    if (!data_user_folder(s1_user_id(), folder, sizeof(folder)) || snprintf(marker, sizeof(marker), "%s/%s", folder, DEFAULT_CLAN_MARKER) >= (int)sizeof(marker))
-        return;
-
-    if (file_exists(marker))
-        return;
-
-    if (!(profile_clan_tag(0))[0])
+    if (!g_default_clan_done)
     {
+        if (++g_default_clan_frames < DEFAULT_CLAN_DELAY || !(signed_in_name(0)[0]))
+            return;
+
+        g_default_clan_done = true;
+        str_copy(g_clan_saved, sizeof(g_clan_saved), current_clan_tag());
+
+        char folder[DEFAULT_CLAN_PATH];
+        char marker[DEFAULT_CLAN_PATH];
+
+        if (!data_user_folder(s1_user_id(), folder, sizeof(folder)) || snprintf(marker, sizeof(marker), "%s/%s", folder, DEFAULT_CLAN_MARKER) >= (int)sizeof(marker) || file_exists(marker))
+            return;
+
         str_copy(g_clan_tag[0], CLAN_TAG_SIZE, DEFAULT_CLAN_TAG);
         __sync_synchronize();
         g_clan_pending[0] = true;
+        save_clan_tag(DEFAULT_CLAN_TAG);
+        file_write(marker, "1", 1);
+        printf("[name] first load with CoD-x, clan tag set to %s\n", DEFAULT_CLAN_TAG);
+        return;
     }
 
-    file_write(marker, "1", 1);
+    if (g_clan_pending[0] || ++g_default_clan_frames % CLAN_SAVE_CHECK)
+        return;
+
+    char tag[CLAN_TAG_SIZE];
+
+    str_copy(tag, sizeof(tag), current_clan_tag());
+
+    if (strcmp(tag, g_clan_saved))
+        save_clan_tag(tag);
 }
 
 void s1_clanname_show(int player)
@@ -176,6 +203,18 @@ void s1_clanname_show(int player)
 
     str_copy(tag, sizeof(tag), profile_clan_tag(player));
     console_reply("clanname", "clan tag of player %d is \"%s\", change it with clanname <tag> (up to %d characters)", player + 1, tag, (int)CLAN_TAG_SIZE - 1);
+}
+
+bool s1_clanname_value(char* out, size_t size)
+{
+    if (!s1_name_ready())
+    {
+        out[0] = 0;
+        return true;
+    }
+
+    str_copy(out, size < CLAN_TAG_SIZE ? size : CLAN_TAG_SIZE, profile_clan_tag(0));
+    return true;
 }
 
 void s1_clanname_set(int player, const char* typed)

@@ -145,22 +145,11 @@ function kbm.restore_controls( text )
 end
 
 Engine.Exec = function ( text, ... )
-	if kbm.restore_controls( text ) then
-		return
-	end
+	kbm.restore_controls( text )
 	return kbm.exec( text, ... )
 end
 
 function kbm.active()
-	if kbm.gamepad_enabled then
-		local ok, enabled = pcall( kbm.gamepad_enabled )
-		if ok and type( enabled ) == "boolean" then
-			return not enabled
-		end
-		if ok and type( enabled ) == "number" then
-			return enabled == 0
-		end
-	end
 	return kbm.text( "codx_kbm_active" ) == "1"
 end
 
@@ -286,13 +275,14 @@ end
 function kbm.rebuild_item( old )
 	local a = old.codx_args
 	local item = kbm.item_builder( a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12] )
-	if type( item ) ~= "table" then
+	if item == nil then
 		return nil
 	end
 	item.id = old.id
 	item.triggers_event = old.triggers_event
 	item.codx_args = a
 	item.codx_mode = kbm.active()
+	pcall( kbm.watch_item, item )
 	if Engine.IsConsoleGame() and not kbm.active() then
 		item:makeNotFocusable()
 	end
@@ -346,10 +336,77 @@ function kbm.rebuild_list( list )
 	end
 end
 
+function kbm.item_refresh( item, event )
+	if item.codx_mode == kbm.active() then
+		return
+	end
+	local list = item:getParent()
+	if list then
+		pcall( kbm.rebuild_list, list )
+	end
+end
+
+function kbm.watch_item( item )
+	if type( item.registerEventHandler ) ~= "function" then
+		return
+	end
+	item:registerEventHandler( "refresh_button_helper", kbm.item_refresh )
+	item:registerEventHandler( "codx_item_check", kbm.item_refresh )
+	item:addElement( LUI.UITimer.new( 250, "codx_item_check", nil, false, item ) )
+end
+
 function kbm.helper_redo( container )
 	local lists = kbm.helper_lists( container )
 	for index = 1, #lists, 1 do
 		pcall( kbm.rebuild_list, lists[index] )
+	end
+end
+
+function kbm.helper_record( container, data, func, extra )
+	if container == nil or type( data ) ~= "table" then
+		return
+	end
+	local key = data.button_ref or data.id
+	if key == nil then
+		return
+	end
+	local list = container.codx_helper_calls
+	if list == nil then
+		list = {}
+		container.codx_helper_calls = list
+		container.codx_helper_mode = kbm.active()
+	end
+	for index = #list, 1, -1 do
+		if list[index].key == key then
+			table.remove( list, index )
+		end
+	end
+	if data.helper_text ~= "" then
+		list[#list + 1] = {
+			key = key,
+			data = data,
+			func = func,
+			extra = extra
+		}
+	end
+end
+
+function kbm.helper_reapply( container )
+	local mode = kbm.active()
+	if container.codx_helper_mode == mode then
+		return
+	end
+	container.codx_helper_mode = mode
+	local list = container.codx_helper_calls
+	if list == nil or kbm.clear_helper == nil then
+		return
+	end
+	for index = 1, #list, 1 do
+		pcall( kbm.clear_helper, container, list[index].data )
+	end
+	for index = 1, #list, 1 do
+		local call = list[index]
+		pcall( kbm.add_helper, container, call.data, call.func, call.extra )
 	end
 end
 
@@ -360,10 +417,11 @@ function kbm.wrap_helpers()
 	end
 	kbm.helpers_wrapped = true
 	kbm.add_helper = helper.AddHelperTextObject
+	kbm.clear_helper = helper.ClearHelperTextObject
 	kbm.item_builder = helper.helper_text_item
 	rawset( helper, "helper_text_item", function ( a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12 )
 		local item = kbm.item_builder( a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12 )
-		if type( item ) == "table" then
+		if item ~= nil then
 			item.codx_args = {
 				a1,
 				a2,
@@ -379,27 +437,25 @@ function kbm.wrap_helpers()
 				a12
 			}
 			item.codx_mode = kbm.active()
+			pcall( kbm.watch_item, item )
 		end
 		return item
 	end )
 	rawset( helper, "AddHelperTextObject", function ( container, data, func, extra )
-		if type( container ) == "table" and not container.codx_prompt_refresh and type( container.addEventHandler ) == "function" then
+		if container ~= nil and not container.codx_prompt_refresh and type( container.addEventHandler ) == "function" then
 			container.codx_prompt_refresh = true
 			container:addEventHandler( "refresh_button_helper", function ( element, event )
-				pcall( kbm.helper_redo, element )
+				pcall( kbm.helper_reapply, element )
 			end )
 			container:registerEventHandler( "codx_prompt_check", function ( element, event )
-				pcall( kbm.helper_redo, element )
+				pcall( kbm.helper_reapply, element )
 			end )
 			pcall( function ()
 				container:addElement( LUI.UITimer.new( 250, "codx_prompt_check", nil, false, container ) )
 			end )
 		end
-		local result = kbm.add_helper( container, data, func, extra )
-		if type( container ) == "table" then
-			pcall( kbm.helper_redo, container )
-		end
-		return result
+		pcall( kbm.helper_record, container, data, func, extra )
+		return kbm.add_helper( container, data, func, extra )
 	end )
 end
 

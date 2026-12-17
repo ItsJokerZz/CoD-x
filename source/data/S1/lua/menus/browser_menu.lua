@@ -67,10 +67,7 @@ local function favorite_helper( element, favorite )
 	end
 end
 
-local function browser_create( element, event )
-	local data = LUI.FlowManager.GetMenuScopedDataFromElement( element )
-	data.menu = element
-	data.signature = nil
+local function browser_helpers( element )
 	element:processEvent( {
 		name = "add_button_helper_text",
 		button_ref = "button_action",
@@ -93,6 +90,20 @@ local function browser_create( element, event )
 		side = "left",
 		clickable = true
 	} )
+end
+
+local function browser_create( element, event )
+	local data = LUI.FlowManager.GetMenuScopedDataFromElement( element )
+	data.menu = element
+	data.signature = nil
+	browser_helpers( element )
+end
+
+local function browser_refresh_helpers( element, event )
+	browser_helpers( element )
+	if sl_focused then
+		favorite_helper( element, is_favorite( sl_focused.address ) )
+	end
 end
 
 local function browser_update( element, event )
@@ -683,6 +694,7 @@ local function server_browser_def()
 		},
 		handlers = {
 			menu_create = sl_guard( "server browser open", browser_create ),
+			refresh_button_helper = sl_guard( "server browser prompts", browser_refresh_helpers ),
 			s1_select_server = sl_guard( "server browser join", browser_join ),
 			text_input_complete = sl_guard( "server password", sl_password.typed )
 		},

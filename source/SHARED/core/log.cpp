@@ -156,19 +156,27 @@ static Sink get_sink()
     return sink;
 }
 
-static constexpr char LOG_FILE[] = "log.txt";
-static constexpr char LOG_PREVIOUS_FILE[] = "log_previous.txt";
+static constexpr char LOG_DIR[] = "logs";
+static constexpr char LOG_FILE[] = "logs/current.txt";
+static constexpr char LOG_PREVIOUS_FILE[] = "logs/previous.txt";
 static constexpr size_t EARLY_BYTES = 32 * 1024;
 
 static char g_early[EARLY_BYTES];
 static size_t g_early_used = 0;
 
+static bool log_dirs(bool (*make_path)(char*, size_t, const char*))
+{
+    char directory[128];
+
+    return make_path(directory, sizeof(directory), LOG_DIR) && dir_make_all(directory);
+}
+
 static bool log_paths(char* path, char* previous, size_t size)
 {
-    if (data_path(path, size, LOG_FILE) && data_path(previous, size, LOG_PREVIOUS_FILE) && data_ensure_dirs())
+    if (data_path(path, size, LOG_FILE) && data_path(previous, size, LOG_PREVIOUS_FILE) && log_dirs(data_path))
         return true;
 
-    return data_root_path(path, size, LOG_FILE) && data_root_path(previous, size, LOG_PREVIOUS_FILE) && dir_make_all(DATA_ROOT);
+    return data_root_path(path, size, LOG_FILE) && data_root_path(previous, size, LOG_PREVIOUS_FILE) && log_dirs(data_root_path);
 }
 
 static void write_file(const char* data, size_t size)
@@ -294,7 +302,7 @@ static bool flusher_running()
     {
         ScePthread thread;
 
-        g_flusher_state = thread_start(&thread, flusher, "codx_log", FLUSH_STACK, true) ? 2 : 3;
+        g_flusher_state = thread_start(&thread, flusher, "CoD-x Logs", FLUSH_STACK, true) ? 2 : 3;
     }
 
     return g_flusher_state == 2;

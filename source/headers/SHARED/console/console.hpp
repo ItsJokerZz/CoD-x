@@ -10,6 +10,7 @@ inline constexpr int CONSOLE_HANDLERS_MAX = 64;
 inline constexpr size_t CONSOLE_NAME_MAX = 32;
 
 using console_handler_t = void (*)(const console_args_t& args);
+using console_value_t = bool (*)(char* out, size_t size);
 using console_exec_t = void (*)(const char* line);
 using console_inspect_t = bool (*)(const char* name, char* out, size_t size);
 using console_name_t = void (*)(const char* name, void* user);
@@ -43,6 +44,8 @@ struct console_inspect_batch_t
 
 bool console_command(const char* name, console_handler_t handler);
 bool console_command_hidden(const char* name, console_handler_t handler);
+bool console_command_value(const char* name, console_handler_t handler, console_value_t value, const char* reset);
+bool console_command_has_value(const char* name);
 void console_set_executor(console_exec_t executor);
 void console_set_inspector(console_inspect_t inspector);
 bool console_inspect_batch(console_inspect_batch_t* batch);

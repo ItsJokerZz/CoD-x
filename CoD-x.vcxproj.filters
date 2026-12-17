@@ -73,6 +73,36 @@
     <Filter Include="source">
       <UniqueIdentifier>{c2b958f1-1f92-40a6-9f91-dd4091e0480c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="source\TITLES\H1">
+      <UniqueIdentifier>{55684871-23ce-4232-83b9-cfeaa68acaf0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\H1\console">
+      <UniqueIdentifier>{594b7b88-9110-4268-a3c3-9efa9c5fd063}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\H1\core">
+      <UniqueIdentifier>{c439a976-207c-4fb5-a12d-a4fbdc83574c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1">
+      <UniqueIdentifier>{38b83efb-4dc8-43fa-858b-77c9d1000912}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\console">
+      <UniqueIdentifier>{afb04051-ccae-44bd-80ae-89230ccf8ab8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\core">
+      <UniqueIdentifier>{55203eab-582e-4afc-a904-7aed338f2ab6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\H1\net">
+      <UniqueIdentifier>{0a1e1e75-d20e-4495-b110-6d10718ae28c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\net">
+      <UniqueIdentifier>{18b35c9e-8989-4de5-af71-0d6eb59e44d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\H1\online">
+      <UniqueIdentifier>{9d53d8d2-3b02-4405-8925-d44873d42730}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\online">
+      <UniqueIdentifier>{93e8ff6c-6f3e-44d1-b52d-9775e6937a90}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\TITLES\S1">
       <UniqueIdentifier>{04ae679b-b207-4ff7-b136-6306f976d203}</UniqueIdentifier>
     </Filter>
@@ -268,6 +298,9 @@
     <Filter Include="source\data\S1\netconst">
       <UniqueIdentifier>{8a2d1cb5-843d-489e-b98f-d4ded79741ba}</UniqueIdentifier>
     </Filter>
+    <Filter Include="source\data\H1\netconst">
+      <UniqueIdentifier>{063d823b-ffeb-410a-904f-a19136f5e3ac}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\data\S1">
       <UniqueIdentifier>{b612e1e0-3a09-42d3-96e6-875e01e2688d}</UniqueIdentifier>
     </Filter>
@@ -279,6 +312,33 @@
     </Filter>
     <Filter Include="source\data\S1\emblems">
       <UniqueIdentifier>{7930c65e-f019-45f3-afb9-41cdf2f06ead}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\H1\gsc">
+      <UniqueIdentifier>{cf09ec48-4b9f-4a6a-a895-68b3b2de6713}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\gsc">
+      <UniqueIdentifier>{6ef214db-2305-4b4a-9aab-59beb45011a2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\H1\ui">
+      <UniqueIdentifier>{268a8af9-97ab-4579-9e0e-2120049dfc74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\ui">
+      <UniqueIdentifier>{825b16e5-a7f6-492e-9f85-fea4a46eb7ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\H1">
+      <UniqueIdentifier>{bd9b2d47-b57e-4a2e-9908-d32f664c543d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\H1\localize">
+      <UniqueIdentifier>{ce2aeae7-b943-4d4a-a2ca-506c6c57e950}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\H1\lua">
+      <UniqueIdentifier>{e6125916-8bc5-4fdc-bab5-53dfb57e4eda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\H1\lua\match">
+      <UniqueIdentifier>{63d8e49e-36cb-44a4-97fa-2c74063e6e3a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\H1\lua\menus">
+      <UniqueIdentifier>{e51f275e-221c-41a2-848a-12ef20d5b203}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\data\S1\lua">
       <UniqueIdentifier>{e58409f8-8fce-4831-aa5c-28fce8662fa8}</UniqueIdentifier>
@@ -307,6 +367,12 @@
     <Filter Include="source\headers\TITLES\IW6\console\commands">
       <UniqueIdentifier>{a9789595-2472-443c-909a-ff39753616d4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="source\TITLES\H1\console\commands">
+      <UniqueIdentifier>{cea03785-9b25-4ad8-92fb-b921914af25f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\H1\console\commands">
+      <UniqueIdentifier>{8465b849-6ef0-4c84-a349-aa6356095cf5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\TITLES\S1\console\commands">
       <UniqueIdentifier>{a74dcb48-539e-47a6-8341-6c788684b776}</UniqueIdentifier>
     </Filter>
@@ -318,8 +384,14 @@
     <ClCompile Include="source\TITLES\S1\gsc\names_ps4.cpp">
       <Filter>source\TITLES\S1\gsc</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\H1\gsc\names_ps4.cpp">
+      <Filter>source\TITLES\H1\gsc</Filter>
+    </ClCompile>
     <ClCompile Include="source\TITLES\S1\gsc\gsc.cpp">
       <Filter>source\TITLES\S1\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\gsc\gsc.cpp">
+      <Filter>source\TITLES\H1\gsc</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\IW6\gsc\names_ps4.cpp">
       <Filter>source\TITLES\IW6\gsc</Filter>
@@ -351,6 +423,9 @@
     <ClCompile Include="source\TITLES\IW6\ui\lua.cpp">
       <Filter>source\TITLES\IW6\ui</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\ui\colors.cpp">
+      <Filter>source\TITLES\IW6\ui</Filter>
+    </ClCompile>
     <ClInclude Include="source\headers\SHARED\gsc\Formats\Container.h">
       <Filter>source\headers\SHARED\gsc\Formats</Filter>
     </ClInclude>
@@ -375,8 +450,14 @@
     <ClInclude Include="source\headers\TITLES\S1\gsc\gsc.hpp">
       <Filter>source\headers\TITLES\S1\gsc</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\gsc\gsc.hpp">
+      <Filter>source\headers\TITLES\H1\gsc</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\gsc\Console.h">
       <Filter>source\headers\TITLES\S1\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\gsc\Console.h">
+      <Filter>source\headers\TITLES\H1\gsc</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp">
       <Filter>source\headers\TITLES\IW6\gsc</Filter>
@@ -507,6 +588,9 @@
     <ClInclude Include="source\headers\TITLES\IW6\ui\lua.hpp">
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\ui\colors.hpp">
+      <Filter>source\headers\TITLES\IW6\ui</Filter>
+    </ClInclude>
     <None Include="source\data\IW6\lua\menus\kbm.lua">
       <Filter>source\data\IW6\lua\menus</Filter>
     </None>
@@ -543,6 +627,108 @@
     <None Include="source\data\S1\emblems\codx_ps5.emblem">
       <Filter>source\data\S1\emblems</Filter>
     </None>
+    <ClCompile Include="source\TITLES\H1\ui\lua.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\lua_trace.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\colors.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\chat.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\kbm.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\cursor.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\localize.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\browser.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\graphics.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClInclude Include="source\headers\TITLES\H1\ui\lua.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\lua_trace.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\colors.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\chat.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\kbm.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\cursor.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\localize.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\browser.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\graphics.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <None Include="source\data\H1\lua\menus\browser_rows.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\browser_menu.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\buttons.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\stats_menu.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\pc_options.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\kbm.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\cursor.png">
+      <Filter>source\data\H1</Filter>
+    </None>
+    <None Include="source\data\H1\vlobby.gsc">
+      <Filter>source\data\H1</Filter>
+    </None>
+    <None Include="source\data\H1\localize\keyboard.ini">
+      <Filter>source\data\H1\localize</Filter>
+    </None>
+    <None Include="source\data\H1\lua\match\ranked.lua">
+      <Filter>source\data\H1\lua\match</Filter>
+    </None>
+    <None Include="source\data\H1\lua\match\pause.lua">
+      <Filter>source\data\H1\lua\match</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\depot.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\localize\menus.ini">
+      <Filter>source\data\H1\localize</Filter>
+    </None>
+    <None Include="source\data\H1\localize\options_video.ini">
+      <Filter>source\data\H1\localize</Filter>
+    </None>
+    <None Include="source\data\H1\localize\options_controls.ini">
+      <Filter>source\data\H1\localize</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\hooks.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
     <None Include="source\data\S1\lua\menus\loot.lua">
       <Filter>source\data\S1\lua\menus</Filter>
     </None>
@@ -557,6 +743,75 @@
     </None>
     <None Include="source\data\S1\lua\menus\buttons.lua">
       <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_backlot.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_bloc.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_bog.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_bog_summer.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_broadcast.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_carentan.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_cargoship.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_citystreets.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_convoy.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_countdown.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_crash.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_crash_snow.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_creek.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_crossfire.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_farm.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_farm_spring.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_killhouse.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_overgrown.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_pipeline.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_shipment.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_showdown.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_strike.txt">
+      <Filter>source\data\H1\netconst</Filter>
+    </None>
+    <None Include="source\data\H1\netconst\mp_vacant.txt">
+      <Filter>source\data\H1\netconst</Filter>
     </None>
     <None Include="source\data\S1\netconst\mp_zombie_ark.txt">
       <Filter>source\data\S1\netconst</Filter>
@@ -804,6 +1059,90 @@
     <ClCompile Include="source\SHARED\game\title.cpp">
       <Filter>source\SHARED\game</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\commands\commands.cpp">
+      <Filter>source\TITLES\H1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\commands\network.cpp">
+      <Filter>source\TITLES\H1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\commands\profile.cpp">
+      <Filter>source\TITLES\H1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\commands\ui.cpp">
+      <Filter>source\TITLES\H1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\server.cpp">
+      <Filter>source\TITLES\H1\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\fps.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\dvar_names.cpp">
+      <Filter>source\TITLES\H1\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\console.cpp">
+      <Filter>source\TITLES\H1\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\draw.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\engine.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\errors.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\frame.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\name.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\storage.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\online\demonware.cpp">
+      <Filter>source\TITLES\H1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\fields.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\netfields.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\wire.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\join.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\host.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\serve.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\online\unlock.cpp">
+      <Filter>source\TITLES\H1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\online\stats.cpp">
+      <Filter>source\TITLES\H1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\online\depot.cpp">
+      <Filter>source\TITLES\H1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\console\commands\stats.cpp">
+      <Filter>source\TITLES\H1\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\online\party.cpp">
+      <Filter>source\TITLES\H1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\online\psn.cpp">
+      <Filter>source\TITLES\H1\online</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\title.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
     <ClCompile Include="source\TITLES\S1\core\title.cpp">
       <Filter>source\TITLES\S1\core</Filter>
     </ClCompile>
@@ -834,6 +1173,9 @@
     <ClCompile Include="source\TITLES\S1\ui\lua.cpp">
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
+    <ClCompile Include="source\TITLES\S1\ui\colors.cpp">
+      <Filter>source\TITLES\S1\ui</Filter>
+    </ClCompile>
     <ClCompile Include="source\TITLES\S1\ui\localize.cpp">
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
@@ -848,6 +1190,9 @@
     </ClCompile>
     <ClCompile Include="source\TITLES\S1\net\netconst.cpp">
       <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\net\netconst.cpp">
+      <Filter>source\TITLES\H1\net</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\S1\net\events.cpp">
       <Filter>source\TITLES\S1\net</Filter>
@@ -1220,6 +1565,96 @@
     <ClInclude Include="source\headers\SHARED\game\title.hpp">
       <Filter>source\headers\SHARED\game</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\commands.hpp">
+      <Filter>source\headers\TITLES\H1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\network.hpp">
+      <Filter>source\headers\TITLES\H1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\profile.hpp">
+      <Filter>source\headers\TITLES\H1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\ui.hpp">
+      <Filter>source\headers\TITLES\H1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\server.hpp">
+      <Filter>source\headers\TITLES\H1\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\fps.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\dvar_names.hpp">
+      <Filter>source\headers\TITLES\H1\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\console.hpp">
+      <Filter>source\headers\TITLES\H1\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\addresses.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\draw.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\engine.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\errors.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\frame.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\name.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\storage.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\online\demonware.hpp">
+      <Filter>source\headers\TITLES\H1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\fields.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\netfields.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\wire.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\join.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\host.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\serve.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\online\unlock.hpp">
+      <Filter>source\headers\TITLES\H1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\online\stats.hpp">
+      <Filter>source\headers\TITLES\H1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\online\depot.hpp">
+      <Filter>source\headers\TITLES\H1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\console\commands\stats.hpp">
+      <Filter>source\headers\TITLES\H1\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\online\party.hpp">
+      <Filter>source\headers\TITLES\H1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\online\psn.hpp">
+      <Filter>source\headers\TITLES\H1\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\title.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\includes.hpp">
+      <Filter>source\headers\TITLES\H1</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\includes.hpp">
       <Filter>source\headers\TITLES\S1</Filter>
     </ClInclude>
@@ -1256,6 +1691,9 @@
     <ClInclude Include="source\headers\TITLES\S1\ui\lua.hpp">
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\ui\colors.hpp">
+      <Filter>source\headers\TITLES\S1\ui</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\ui\localize.hpp">
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
@@ -1288,6 +1726,9 @@
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\net\netconst.hpp">
       <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\net\netconst.hpp">
+      <Filter>source\headers\TITLES\H1\net</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\net\events.hpp">
       <Filter>source\headers\TITLES\S1\net</Filter>
@@ -1671,6 +2112,9 @@
       <Filter>tools</Filter>
     </None>
     <None Include="tools\pack_data.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\stamp_build.py">
       <Filter>tools</Filter>
     </None>
     <None Include="source\data\S1\localize\options_video.ini">

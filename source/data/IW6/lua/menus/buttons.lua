@@ -102,7 +102,6 @@ end
 
 local mods_pending = nil
 local mods_focus = nil
-local mods_armed = nil
 local mods_root = nil
 local mods_count = 0
 local open_mods_menu
@@ -136,7 +135,6 @@ local function mods_feeder( element )
 	local buttons = {}
 	mods_count = 0
 	mods_focus = nil
-	mods_armed = nil
 	local settings = rawget( _G, "GenericButtonSettings" )
 	local variants = type( settings ) == "table" and settings.Variants or nil
 	local count = tonumber( mods_dvar( "codx_mods_count" ) ) or 0
@@ -156,7 +154,6 @@ local function mods_feeder( element )
 					button_over_func = function ()
 						if mods_focus ~= folder then
 							mods_focus = folder
-							mods_armed = nil
 							if mods_root then
 								mods_helpers( mods_root )
 							end
@@ -166,7 +163,6 @@ local function mods_feeder( element )
 						if not ( mods_root and mods_root.codx_ready ) then
 							return
 						end
-						mods_armed = nil
 						if folder == mods_current() then
 							mods_pending = ""
 							mods_request( "unload" )
@@ -205,7 +201,7 @@ mods_helpers = function ( element )
 		element:dispatchEventToRoot( {
 			name = "add_button_helper_text",
 			button_ref = "button_alt2",
-			helper_text = codx_text( mods_armed == mods_focus and "CODX_MOD_DELETE_CONFIRM" or "CODX_MOD_DELETE" ),
+			helper_text = codx_text( "CODX_MOD_DELETE" ),
 			side = "left",
 			clickable = true,
 			immediate = true
@@ -242,6 +238,29 @@ local function mods_list_state()
 		bottom = dims.menu_top + height * 11 + 2 + 60
 	}
 end
+
+local mods_delete = nil
+
+LUI.MenuBuilder.registerDef( "codx_mod_delete_popmenu", function ()
+	return {
+		type = "generic_yesno_popup",
+		id = "codx_mod_delete_popmenu_id",
+		properties = {
+			popup_title = codx_text( "CODX_MOD_DELETE" ),
+			message_text = codx_text( "CODX_MOD_DELETE_PROMPT" ),
+			yes_action = function ( element, event )
+				local target = mods_delete
+				mods_delete = nil
+				if target ~= nil then
+					mods_request_later( "delete " .. target, target == mods_current() and "" or nil )
+				end
+			end,
+			no_action = function ( element, event )
+				mods_delete = nil
+			end
+		}
+	}
+end )
 
 LUI.MenuBuilder.registerDef( "codx_mods_menu", function ()
 	return {
@@ -304,23 +323,14 @@ LUI.MenuBuilder.registerDef( "codx_mods_menu", function ()
 				handlers = {
 					button_secondary = MBh.LeaveMenu(),
 					button_alt1 = function ( element, event )
-						mods_armed = nil
 						mods_request_later( "refresh", nil )
 					end,
 					button_alt2 = function ( element, event )
 						if mods_focus == nil then
 							return
 						end
-						if mods_armed ~= mods_focus then
-							mods_armed = mods_focus
-							if mods_root then
-								mods_helpers( mods_root )
-							end
-							return
-						end
-						local target = mods_focus
-						mods_armed = nil
-						mods_request_later( "delete " .. target, target == mods_current() and "" or nil )
+						mods_delete = mods_focus
+						pcall( LUI.FlowManager.RequestPopupMenu, element, "codx_mod_delete_popmenu", true, event and event.controller or Engine.GetFirstActiveController(), false )
 					end
 				}
 			},

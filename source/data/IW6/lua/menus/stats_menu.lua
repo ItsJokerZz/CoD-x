@@ -249,6 +249,19 @@ local function stats_shown( entry, aliens )
 	return entry.modes ~= "aliens"
 end
 
+local stats_settled = false
+
+local function stats_guard( action )
+	if type( action ) ~= "function" then
+		return action
+	end
+	return function ( element, event )
+		if stats_settled then
+			action( element, event )
+		end
+	end
+end
+
 local function stats_rows()
 	local aliens = Engine.IsAliensMode() == true
 	local settings = rawget( _G, "GenericButtonSettings" )
@@ -330,6 +343,14 @@ local function stats_rows()
 		type = "button_desc_text",
 		id = "codx_stats_desc_id"
 	}
+	for index = 1, #rows, 1 do
+		local properties = rows[index].properties
+		if type( properties ) == "table" then
+			properties.button_left_func = stats_guard( properties.button_left_func )
+			properties.button_right_func = stats_guard( properties.button_right_func )
+			properties.button_action_func = stats_guard( properties.button_action_func )
+		end
+	end
 	return rows
 end
 
@@ -369,6 +390,11 @@ LUI.MenuBuilder.registerDef( "codx_stats_menu", function ()
 		},
 		handlers = {
 			menu_create = function ( element, event )
+				stats_settled = false
+				element:registerEventHandler( "codx_stats_settle", function ( target, settle )
+					stats_settled = true
+				end )
+				element:addElement( LUI.UITimer.new( 400, "codx_stats_settle", nil, true ) )
 				element:processEvent( LUI.ButtonHelperText.CommonEvents.addBackButton )
 			end
 		},

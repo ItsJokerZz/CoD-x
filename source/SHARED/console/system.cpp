@@ -43,6 +43,30 @@ static void vid_restart_command(const console_args_t&)
     sceSystemServiceLoadExec(path, nullptr);
 }
 
+static bool launch_mp_value(char* out, size_t size)
+{
+    return snprintf(out, size, "%d", launch_mp_enabled() ? 1 : 0) > 0;
+}
+
+static void launch_mp_command(const console_args_t& args)
+{
+    const char* value = console_arg(args, 1);
+
+    if (!value[0])
+    {
+        console_reply("launch_mp", "launch_mp is %d, 1 starts multiplayer when single player loads", launch_mp_enabled() ? 1 : 0);
+        return;
+    }
+
+    const bool enabled = atoi(value) != 0;
+
+    if (enabled != launch_mp_enabled() && !launch_mp_set(enabled))
+        printf("[system] launch_mp could not be saved to config.cfg\n");
+
+    if (g_iw)
+        iw_cbuf_add(enabled ? "set codx_launch_mp 1\n" : "set codx_launch_mp 0\n");
+}
+
 static void player_command(const console_args_t& args)
 {
     const char* value = console_arg(args, 1);
@@ -177,5 +201,6 @@ void system_commands_register()
     console_command("quit", exit_command);
     console_command("vid_restart", vid_restart_command);
     console_command("player", player_command);
+    console_command_value("launch_mp", launch_mp_command, launch_mp_value, "0");
     console_command("dumpfile", dumpfile_command);
 }

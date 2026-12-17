@@ -14,6 +14,7 @@ static constexpr int STATUS_OK = 200;
 static constexpr char USER_AGENT[] = "CoD-x";
 static constexpr char HTTP_MODULE[] = "libSceHttp.sprx";
 static constexpr char SSL_MODULE[] = "libSceSsl.sprx";
+static constexpr char SSL_PATH[] = "/%s/common/lib/libSceSsl.sprx";
 
 struct https_state_t
 {
@@ -26,6 +27,13 @@ struct https_state_t
     char         pem[ROOTS_MAX][PEM_BYTES];
 };
 
+using ssl_init_t = int (*)(size_t);
+using ssl_term_t = int (*)(int);
+using sandbox_word_t = const char* (*)();
+
+static ssl_init_t g_ssl_init = nullptr;
+static ssl_term_t g_ssl_term = nullptr;
+
 struct request_t
 {
     int tmpl;
@@ -35,9 +43,6 @@ struct request_t
 
 static https_state_t g_https = { 0, false, -1, -1, -1, {}, {} };
 
-// The SSL library takes each root certificate as its own PEM entry and refuses
-// DER with SCE_SSL_ERROR_INVALID_FORMAT. Writes the base64 form with 64 column
-// lines and the BEGIN/END markers, and returns the length, or 0 if it does not fit.
 static size_t der_to_pem(const uint8_t* der, size_t size, char* out, size_t capacity)
 {
     static const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -106,15 +111,86 @@ static bool library_bound(const void* stub, const char* module, const char* func
     return false;
 }
 
+static int32_t ssl_handle()
+{
+    module_table_t table;
+
+    modules_collect(&table);
+
+    for (int i = 0; i < table.count; ++i)
+        if (!strcmp(table.modules[i].name, SSL_MODULE))
+            return table.modules[i].handle;
+
+    return -1;
+}
+
+static bool bind_ssl()
+{
+    if (g_ssl_init && g_ssl_term)
+        return true;
+
+    char found[MODULE_NAME_MAX];
+
+    import_module((const void*)&sceSslInit, found, sizeof(found));
+
+    if (!strcmp(found, SSL_MODULE))
+    {
+        g_ssl_init = sceSslInit;
+        g_ssl_term = sceSslTerm;
+        return true;
+    }
+
+    int32_t handle = ssl_handle();
+
+    if (handle < 0)
+    {
+        const sandbox_word_t sandbox_word = (sandbox_word_t)find_kernel_symbol("sceKernelGetFsSandboxRandomWord");
+        const char* word = sandbox_word ? sandbox_word() : nullptr;
+
+        if (!word || !word[0])
+        {
+            printf("[https] the sandbox folder name is unknown, so %s cannot be loaded and HTTPS is unavailable\n", SSL_MODULE);
+            return false;
+        }
+
+        char path[128];
+        snprintf(path, sizeof(path), SSL_PATH, word);
+        handle = sceKernelLoadStartModule(path, 0, nullptr, 0, nullptr, nullptr);
+
+        if (handle < 0)
+        {
+            printf("[https] loading %s failed: 0x%08X, so HTTPS is unavailable\n", path, (unsigned)handle);
+            return false;
+        }
+    }
+
+    void* init = nullptr;
+    void* term = nullptr;
+
+    const int init_found = handle < 0 ? -1 : sceKernelDlsym(handle, "sceSslInit", &init);
+    const int term_found = handle < 0 ? -1 : sceKernelDlsym(handle, "sceSslTerm", &term);
+
+    if (init_found != SCE_OK || term_found != SCE_OK || !init || !term)
+    {
+        printf("[https] sceSslInit could not be found in %s (handle 0x%X, results 0x%08X 0x%08X), so HTTPS is unavailable\n", SSL_MODULE, (unsigned)handle, (unsigned)init_found, (unsigned)term_found);
+        return false;
+    }
+
+    g_ssl_init = (ssl_init_t)init;
+    g_ssl_term = (ssl_term_t)term;
+    printf("[https] the game uses %s, CoD-x loaded %s for HTTPS\n", found[0] ? found : "no SSL library", SSL_MODULE);
+    return true;
+}
+
 static bool initialize_locked()
 {
     if (g_https.ready)
         return true;
 
-    if (!library_bound((const void*)&sceHttpInit, HTTP_MODULE, "sceHttpInit") || !library_bound((const void*)&sceSslInit, SSL_MODULE, "sceSslInit"))
+    if (!library_bound((const void*)&sceHttpInit, HTTP_MODULE, "sceHttpInit") || !bind_ssl())
         return false;
 
-    const int pool = sceNetPoolCreate("CoD-x https", NET_POOL_BYTES, 0);
+    const int pool = sceNetPoolCreate("CoD-x HTTPS", NET_POOL_BYTES, 0);
 
     if (pool < 0)
     {
@@ -122,7 +198,7 @@ static bool initialize_locked()
         return false;
     }
 
-    const int ssl = sceSslInit(SSL_POOL_BYTES);
+    const int ssl = g_ssl_init(SSL_POOL_BYTES);
 
     if (ssl < 0)
     {
@@ -136,7 +212,7 @@ static bool initialize_locked()
     if (http < 0)
     {
         printf("[https] sceHttpInit failed: 0x%08X\n", (unsigned)http);
-        sceSslTerm(ssl);
+        g_ssl_term(ssl);
         sceNetPoolDestroy(pool);
         return false;
     }
@@ -245,8 +321,6 @@ static bool read_body(int request, uint8_t* out, size_t capacity, size_t* size)
     return true;
 }
 
-// Accepts every server certificate, the way curl -k does: the connection stays
-// encrypted but the server is not verified, so any site loads.
 static int accept_certificate(int, unsigned int, SceSslCert* const[], int, void*)
 {
     return SCE_OK;
@@ -354,7 +428,7 @@ void https_shutdown()
     {
         sceHttpsUnloadCert(g_https.http);
         sceHttpTerm(g_https.http);
-        sceSslTerm(g_https.ssl);
+        g_ssl_term(g_https.ssl);
         sceNetPoolDestroy(g_https.pool);
 
         g_https.ready = false;

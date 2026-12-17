@@ -16,6 +16,7 @@
   var win = document.getElementById('window');
 
   var COLORS = { '0': '#000000', '1': '#ff5c5c', '2': '#00ff00', '3': '#ffff00', '4': '#0000ff', '5': '#00ffff', '6': '#ff5cff', '7': '#ffffff', '8': null, '9': '#a0a0a0' };
+  var COLOR_PATTERN = /\^([0-9])/g;
   var VALUE_WORDS = { set: 1, seta: 1, setu: 1, sets: 1, setd: 1, toggle: 1, togglep: 1, reset: 1 };
   var ROW_LIMIT = 2000;
   var MATCH_LIMIT = 24;
@@ -60,7 +61,7 @@
   function paint(row, source) {
     var color = null;
     var last = 0;
-    var pattern = /\^([0-9])/g;
+    var pattern = new RegExp(COLOR_PATTERN.source, 'g');
     var found;
 
     function put(chunk) {
@@ -68,7 +69,9 @@
         return;
       }
       var node = document.createElement('span');
-      if (color) {
+      if (color === 'rainbow') {
+        node.className = 'rainbow';
+      } else if (color) {
         node.style.color = color;
       }
       node.textContent = chunk;
@@ -989,10 +992,35 @@
     })
     .catch(function () {});
 
+  function escapeCode(code) {
+    return code.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&');
+  }
+
+  function loadColors() {
+    return fetch('/api/colors', { cache: 'no-store' })
+      .then(function (response) { return response.text(); })
+      .then(function (text) {
+        var lines = text.split('\n');
+        var colors = {};
+        var codes = '';
+        lines.forEach(function (line) {
+          if (!line) return;
+          var code = line.charAt(0);
+          var value = line.slice(2) || null;
+          colors[code] = value;
+          codes += escapeCode(code);
+        });
+        if (!codes) return;
+        COLORS = colors;
+        COLOR_PATTERN = new RegExp('\\^([' + codes + '])', 'g');
+      })
+      .catch(function () {});
+  }
+
   loadNames();
   loadMatchMode();
   setInterval(loadNames, 60000);
   setInterval(loadMatchMode, 5000);
-  poll();
+  loadColors().then(poll);
   input.focus();
 })();

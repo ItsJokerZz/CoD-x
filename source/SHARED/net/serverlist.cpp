@@ -167,6 +167,10 @@ static void read_entry(const char* info, size_t size, server_entry_t* entry)
 
     info_get(info, size, "description", entry->description, sizeof(entry->description));
     info_get(info, size, "modName", entry->mod_name, sizeof(entry->mod_name));
+
+    if (!entry->mod_name[0])
+        info_get(info, size, "fs_game", entry->mod_name, sizeof(entry->mod_name));
+
     info_get(info, size, "sv_motd", entry->motd, sizeof(entry->motd));
 
     if (entry->clients < 0)
@@ -504,8 +508,14 @@ static void apply_listed_entries(server_list_t* list, const server_entry_t* entr
 
     const server_profile_t* profile = list->profile;
 
+    list->pending_count = 0;
+    list->pending_cursor = 0;
+
     for (int i = 0; i < count; ++i)
     {
+        if (list->pending_count < KNOWN_MAX)
+            list->pending[list->pending_count++] = entries[i].address;
+
         server_slot_t* slot = find_or_add_slot_locked(list, entries[i].address);
 
         if (!slot)

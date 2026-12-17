@@ -10,6 +10,16 @@ static bool parse_flag(const console_args_t& args, bool current)
     return strcmp(value, "0") && strcmp(value, "off") && strcmp(value, "false");
 }
 
+static bool overlay_value(char* out, size_t size)
+{
+    return snprintf(out, size, "%d", overlay_visible() ? 1 : 0) > 0;
+}
+
+static bool overlay_log_value(char* out, size_t size)
+{
+    return snprintf(out, size, "%d", overlay_log_visible() ? 1 : 0) > 0;
+}
+
 static void overlay_command(const console_args_t& args)
 {
     const bool next = parse_flag(args, overlay_visible());
@@ -107,6 +117,6 @@ void overlay_commands_register()
     console_command("con_visiblechannellist", visible_channel_list_command);
     console_command("con_showchannel", show_channel_command);
     console_command("con_hidechannel", hide_channel_command);
-    console_command("overlay", overlay_command);
-    console_command("overlaylog", overlay_log_command);
+    console_command_value("overlay", overlay_command, overlay_value, "0");
+    console_command_value("overlaylog", overlay_log_command, overlay_log_value, "0");
 }

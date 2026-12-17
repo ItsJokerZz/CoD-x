@@ -226,7 +226,17 @@ local function stats_reset( element, event )
 	LUI.FlowManager.RequestLeaveMenu( element )
 end
 
+local function stats_guard( menu, action )
+	return function ( element, event )
+		if menu ~= nil and menu.codxSettled == true then
+			action( element, event )
+		end
+	end
+end
+
 local function add_select( menu, text, desc, display, left, right )
+	left = stats_guard( menu, left )
+	right = stats_guard( menu, right )
 	local properties = {
 		variant = GenericButtonSettings.Variants.Select,
 		button_text = Engine.Localize( text ),
@@ -262,6 +272,11 @@ local function stats_menu( root, properties )
 		menu_width = GenericMenuDims.menu_right_wide - GenericMenuDims.menu_left,
 		menu_height = 548
 	} )
+	menu.codxSettled = false
+	menu:registerEventHandler( "codx_stats_settle", function ( element, event )
+		element.codxSettled = true
+	end )
+	menu:addElement( LUI.UITimer.new( 400, "codx_stats_settle", nil, true ) )
 	for index = 1, #stats_pickers, 1 do
 		local picker = stats_pickers[index]
 		add_select( menu, picker.text, picker.desc, function ( element, event )
@@ -282,7 +297,7 @@ local function stats_menu( root, properties )
 		end, flip, flip )
 	end
 	if stats_modified() then
-		menu:AddButton( "@CODX_STATS_RESET_EARNED", stats_reset, nil, false, nil, {
+		menu:AddButton( "@CODX_STATS_RESET_EARNED", stats_guard( menu, stats_reset ), nil, false, nil, {
 			desc_text = Engine.Localize( "@CODX_STATS_RESET_EARNED_RANK_DESC" )
 		} )
 	end

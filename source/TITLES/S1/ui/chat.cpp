@@ -3,7 +3,6 @@
 static constexpr int CMD_ARGS_COUNT = 17;
 static constexpr int CMD_ARGS_VALUES = 13;
 static constexpr size_t SERVER_COMMAND_SIZE = 1024;
-static constexpr char CHAT_COMMAND[] = "T";
 
 using server_command_t = uint64_t (*)(uint32_t local_client);
 
@@ -27,7 +26,7 @@ static uint64_t CG_DeployServerCommand_d(uint32_t local_client)
 {
     const char* const command = command_arg(0);
 
-    if (command && !strcmp(command, CHAT_COMMAND))
+    if (iw_chat_wanted(command))
     {
         const char* const text = command_arg(1);
 

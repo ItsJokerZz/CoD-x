@@ -1,0 +1,77 @@
+list ncs_mdl_level 0 0 12
+com_bomb_objective
+com_bomb_objective_d
+com_cellphone_on
+com_plasticcase_beige_big
+h1_flag_mp_ctf_arab_blue
+h1_flag_mp_ctf_arab_red
+laptop_toughbook_01_open
+me_picture3
+perc_last_stand
+perc_stoppingpower
+weapon_minigun
+weapon_saw_mg_setup
+list ncs_vfx_level 4 0 53
+fx/ambient_runners/mp_farm_water_noise01
+fx/ambient_runners/mp_farm_water_noise_ud01
+fx/ambient_runners/mp_overgrown_fog_daytime01
+fx/ambient_runners/mp_overgrown_insects01
+fx/ambient_runners/mp_overgrown_insects02
+fx/ambient_runners/mp_overgrown_insects03
+fx/ambient_runners/mp_overgrown_insects04
+fx/ambient_runners/mp_overgrown_insects05
+fx/ambient_runners/mp_overgrown_leavesfall01
+fx/ambient_runners/mp_overgrown_leavesground01
+fx/explosions/grenadeexp_concrete_1
+fx/explosions/grenadeexp_dirt_1
+fx/explosions/grenadeexp_wood
+fx/maps/mp_downpour/vfx_water_drips
+fx/maps/mp_farm_spring/mp_balloon_pop
+fx/smoke/battlefield_smokebank_s
+fx/smoke/thin_black_smoke_l
+fx/weather/fog_daytime
+vfx/animal/dlc/insects_light_moths_complex
+vfx/animal/insects_dragonfly_runner_a
+vfx/animal/insects_flies_wall
+vfx/animal/roach_flock_scatter_radial_nofly_runner
+vfx/cloud/00_particle_shadow_clouds
+vfx/fire/barrel_fire_mp
+vfx/fire/barrel_fire_nolight_mp
+vfx/fire/dlc/fire_campfire_small
+vfx/fire/fire_wreckage_ground_mp
+vfx/fire/fireplace_fire_mp
+vfx/lensflare/fx_flare_anamorphic_rain
+vfx/lensflare/hazy_sun_lensflare
+vfx/lights/godray_ambient_mp
+vfx/map/mp_carentan/drips_med_edge_mp_carentan
+vfx/map/mp_clowntown/sewage_flies_flying_bog
+vfx/map/mp_farm_spring/fx_flare_bulkhead_mp_farm_spring
+vfx/map/mp_farm_spring/light_spotlight_mp_farm_spring
+vfx/map/mp_farm_spring/particulates_100_mp_farm_spring
+vfx/map/mp_farm_spring/rainbow_flare_mp_farm_spring
+vfx/map/mp_farm_spring/rainbow_sprite_mp_farm_spring
+vfx/map/mp_pipeline/pip_ambient_particles
+vfx/map/mp_pipeline/pip_hazy_sun_lensflare
+vfx/rain/water_drips_med
+vfx/smoke/smoke_chimney_breeze_small
+vfx/smoke/smoldering_smk_direction_s
+vfx/treadfx/body_wake_water
+vfx/treadfx/body_wake_water_stationary
+vfx/water/body_splash
+vfx/water/body_splash_exit
+vfx/water/water_flow_rain_gutter_mp
+vfx/water/water_sweeping_cgoshp
+vfx/water/water_sweeping_cgoshp_sml
+vfx/water/wave_hit_large
+vfx/wind/dlc/leaves_blowing_slow
+vfx/wind/leaves_windblown_slw_constant
+list ncs_wep_patch_mp_farm_spring 16 1 1
+saw_bipod_stand_mp
+list ncs_wep_level 16 0 1
+saw_bipod_crouch_mp
+list ncs_hnt_patch_mp_farm_spring 18 1 2
+PLATFORM_HOLD_TO_DROP
+PLATFORM_HOLD_TO_USE
+list ncs_hnt_level 18 0 2
+PLATFORM_HOLD_TO_DROP
+PLATFORM_HOLD_TO_USE

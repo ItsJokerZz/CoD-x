@@ -1,0 +1,81 @@
+list ncs_mdl_patch_mp_farm 0 1 22
+ch_lawnmower_wet_01
+com_barrel_blue_rust
+com_barrel_white_rust
+com_cafe_chair
+com_cardboardbox01
+com_dresser_d
+com_furniture_sidetable1
+com_paintcan
+com_pallet_2
+com_tv2
+com_wheelbarrow
+foliage_red_pine_log_lg
+foliage_red_pine_stump_lg_wet
+h1_foliage_mp_farm_beech_tree_01_storm
+h1_mp_farm_dumpster_01_wet_closed
+h1_mp_farm_plasticcase_green_big_wet
+h1_mp_farm_plasticcase_green_rifle_wet
+h1_shp_pallet_stack_01
+me_market_stand1
+me_streetlight
+old_wood_bucket_03
+vehicle_80s_sedan1_tandest_wet
+list ncs_mdl_level 0 0 12
+com_bomb_objective
+com_bomb_objective_d
+com_cellphone_on
+com_plasticcase_beige_big
+h1_flag_mp_ctf_arab_blue
+h1_flag_mp_ctf_arab_red
+laptop_toughbook_01_open
+me_picture3
+perc_last_stand
+perc_stoppingpower
+weapon_minigun
+weapon_saw_mg_setup
+list ncs_vfx_level 4 0 34
+fx/ambient_runners/mp_farm_rain_splash01
+fx/ambient_runners/mp_farm_water_noise01
+fx/ambient_runners/mp_farm_water_noise_ud01
+fx/explosions/grenadeexp_concrete_1
+fx/explosions/grenadeexp_dirt_1
+fx/explosions/grenadeexp_wood
+fx/maps/mp_downpour/vfx_water_drips
+fx/weather/lightning_mp_farm
+fx/weather/rain_heavy_mist_mpfarm
+fx/weather/rain_splashes_mpfarm
+vfx/fire/barrel_fire_mp
+vfx/fire/dlc/fire_campfire_small
+vfx/lensflare/fx_flare_anamorphic_rain
+vfx/lightning/lightning_mp_farm
+vfx/lightning/lightning_strike_01
+vfx/lightning/lightning_strike_runner
+vfx/lights/godray_ambient_rain_mp
+vfx/lights/mpfarm_headlight
+vfx/rain/rain_splash_sm_20x20_no_dist_lp
+vfx/rain/rain_splash_sm_5x5_no_dist_lp
+vfx/rain/rain_splash_sm_x20_no_dist_lp
+vfx/rain/screen_rain_mp
+vfx/rain/water_drips_med
+vfx/rain/water_roof_gutter_gush_fall
+vfx/smoke/smoldering_smk_direction_s
+vfx/treadfx/body_wake_water
+vfx/treadfx/body_wake_water_stationary
+vfx/water/body_splash
+vfx/water/body_splash_exit
+vfx/water/falling_water_heavydoor_cgoshp
+vfx/water/water_flow_rain_gutter_mp
+vfx/water/water_sweeping_cgoshp
+vfx/water/water_sweeping_cgoshp_sml
+vfx/water/wave_hit_large
+list ncs_wep_patch_mp_farm 16 1 1
+saw_bipod_stand_mp
+list ncs_wep_level 16 0 1
+saw_bipod_crouch_mp
+list ncs_hnt_patch_mp_farm 18 1 2
+PLATFORM_HOLD_TO_DROP
+PLATFORM_HOLD_TO_USE
+list ncs_hnt_level 18 0 2
+PLATFORM_HOLD_TO_DROP
+PLATFORM_HOLD_TO_USE

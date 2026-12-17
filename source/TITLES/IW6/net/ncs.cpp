@@ -284,6 +284,20 @@ static uint64_t NCS_AddList_d(const ncs_asset_t* list)
     return ((add_list_t)NCS_AddList_s)(trimmed);
 }
 
+static const char* const EXTINCTION_LISTS[] = {
+    "ncs_vfx_code_nvidia_mp",
+    "ncs_mnu_common_mp",
+};
+
+static bool in_extinction(const char* name)
+{
+    for (const char* list : EXTINCTION_LISTS)
+        if (!strcmp(list, name))
+            return true;
+
+    return false;
+}
+
 static uint32_t DB_GetAllXAssetOfType_d(int64_t type, uintptr_t* out)
 {
     uint32_t count = ((all_of_type_t)DB_GetAllXAssetOfType_s)(type, out);
@@ -305,7 +319,7 @@ static uint32_t DB_GetAllXAssetOfType_d(int64_t type, uintptr_t* out)
 
         if (i < count)
             out[i] = (uintptr_t)&PC_NCS[p];
-        else if (!extinction && count < NCS_LIST_MAX)
+        else if ((!extinction || in_extinction(PC_NCS[p].name)) && count < NCS_LIST_MAX)
             out[count++] = (uintptr_t)&PC_NCS[p];
     }
 

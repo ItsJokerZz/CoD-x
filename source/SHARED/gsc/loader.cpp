@@ -41,6 +41,8 @@ struct script_t
     char path[SANDBOX_PATH_SIZE];
     bool source;
     bool ready;
+    const unsigned char* text;
+    size_t text_size;
     int32_t main;
     int32_t init;
     uint8_t* buffer;
@@ -69,6 +71,9 @@ static int g_count = 0;
 static sandbox_path_t g_roots[2 * SANDBOX_ROOT_COUNT + 2];
 static bool g_root_source[2 * SANDBOX_ROOT_COUNT + 2];
 static int g_root_count = 0;
+static const iw_gsc_builtin_t* g_builtins = nullptr;
+static int g_builtin_count = 0;
+static constexpr char BUILTIN_PATH[] = "CoD-x.sprx";
 
 static void* GScr_LoadGameTypeScript_s = nullptr;
 static void* G_LoadStructs_s = nullptr;
@@ -323,7 +328,7 @@ static bool read_binary(const char* name, gsc_output_t* out)
 static bool build(script_t& script, gsc_output_t* out)
 {
     size_t size = 0;
-    uint8_t* const data = file_read_all(script.path, FILE_MAX, &size);
+    uint8_t* const data = script.text ? copy_bytes(script.text, size = script.text_size) : file_read_all(script.path, FILE_MAX, &size);
 
     if (!data)
     {
@@ -407,7 +412,7 @@ static void prepare(bool source)
 static void load_all()
 {
     uint32_t* const checksum = (uint32_t*)(g_base + g_iw->scrVarPub + g_iw->scr_checksum_at);
-    const load_script_t load = (load_script_t)(g_base + g_iw->Scr_LoadScript);
+    const load_script_t load = g_iw->load_script ? g_iw->load_script : (load_script_t)(g_base + g_iw->Scr_LoadScript);
     const function_handle_t handle = (function_handle_t)(g_base + g_iw->Scr_GetFunctionHandle);
 
     for (int i = 0; i < g_count; ++i)
@@ -435,7 +440,7 @@ static void load_all()
 
 static void run(bool main)
 {
-    const exec_thread_t exec = (exec_thread_t)(g_base + g_iw->Scr_ExecThread);
+    const exec_thread_t exec = g_iw->exec_thread ? g_iw->exec_thread : (exec_thread_t)(g_base + g_iw->Scr_ExecThread);
     const free_thread_t release = (free_thread_t)(g_base + g_iw->Scr_FreeThread);
 
     for (int i = 0; i < g_count; ++i)
@@ -450,16 +455,29 @@ static void run(bool main)
     }
 }
 
-static void GScr_LoadGameTypeScript_d()
+void iw_gsc_load_scripts()
 {
-    ((void_fn_t)GScr_LoadGameTypeScript_s)();
-
     clear_scripts();
 
-    if (g_iw->scripts_blocked && g_iw->scripts_blocked())
-        return;
+    if (!g_iw->scripts_blocked || !g_iw->scripts_blocked())
+        scan_roots();
 
-    scan_roots();
+    for (int i = 0; i < g_builtin_count; ++i)
+    {
+        const iw_gsc_builtin_t& builtin = g_builtins[i];
+
+        if (!builtin.text || (builtin.wanted && !builtin.wanted()))
+            continue;
+
+        add_script(builtin.name, BUILTIN_PATH, true);
+        script_t* const script = find_script(builtin.name);
+
+        if (script && !script->text && !strcmp(script->path, BUILTIN_PATH))
+        {
+            script->text = builtin.text;
+            script->text_size = (size_t)(builtin.end - builtin.text);
+        }
+    }
 
     if (!g_count)
         return;
@@ -469,16 +487,38 @@ static void GScr_LoadGameTypeScript_d()
     load_all();
 }
 
-static void G_LoadStructs_d()
+void iw_gsc_set_builtins(const iw_gsc_builtin_t* list, int count)
+{
+    g_builtins = list;
+    g_builtin_count = list ? count : 0;
+}
+
+void iw_gsc_run_main()
 {
     run(true);
+}
+
+void iw_gsc_run_init()
+{
+    run(false);
+}
+
+static void GScr_LoadGameTypeScript_d()
+{
+    ((void_fn_t)GScr_LoadGameTypeScript_s)();
+    iw_gsc_load_scripts();
+}
+
+static void G_LoadStructs_d()
+{
+    iw_gsc_run_main();
     ((void_fn_t)G_LoadStructs_s)();
 }
 
 static void Scr_LoadLevel_d()
 {
     ((void_fn_t)Scr_LoadLevel_s)();
-    run(false);
+    iw_gsc_run_init();
 }
 
 static int32_t DB_IsXAssetDefault_d(uint32_t type, const char* name)
@@ -512,6 +552,10 @@ bool iw_gsc_loader_install()
     gsc_set_readers(read_text, read_binary);
 
     const bool is_default = HOOK(DB_IsXAssetDefault, g_base + g_iw->DB_IsXAssetDefault);
+
+    if (is_default && !g_iw->GScr_LoadGameTypeScript)
+        return true;
+
     const bool gametype = is_default && HOOK(GScr_LoadGameTypeScript, g_base + g_iw->GScr_LoadGameTypeScript);
     const bool structs = gametype && HOOK(G_LoadStructs, g_base + g_iw->G_LoadStructs);
     const bool level = structs && HOOK(Scr_LoadLevel, g_base + g_iw->Scr_LoadLevel);

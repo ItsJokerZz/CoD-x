@@ -30,6 +30,7 @@
 #include "TITLES/S1/ui/kbm.hpp"
 
 #include "TITLES/S1/ui/lua.hpp"
+#include "TITLES/S1/ui/colors.hpp"
 #include "TITLES/S1/ui/localize.hpp"
 #include "TITLES/S1/net/join.hpp"
 #include "TITLES/S1/net/netfields.hpp"

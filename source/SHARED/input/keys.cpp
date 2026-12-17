@@ -3,8 +3,6 @@
 #include "SHARED/console/dvars.hpp"
 #include "SHARED/input/keys.hpp"
 
-using cbuf_add_text_t = void (*)(int client, const char* text);
-
 static constexpr size_t KEY_NAME_SIZE = 16;
 static constexpr size_t KEY_NAME_NUMBER = 8;
 static constexpr int KEY_NAMES_MAX = 512;
@@ -21,6 +19,8 @@ static constexpr int FRAMES_AFTER_PUBLISH = 10;
 static constexpr int BINDS_PER_COMMAND = 2;
 static constexpr char BINDS_DVAR[] = "codx_kbm_binds";
 static constexpr char ENTRY_END = ';';
+static constexpr char WHEEL_COMMAND[] = "weapnext";
+static constexpr const char* WHEEL_KEYS[] = { "MWHEELUP", "MWHEELDOWN" };
 
 struct default_bind_t
 {
@@ -57,7 +57,9 @@ static const default_bind_t DEFAULT_BINDS[] = {
     { "F2", "vote no" },
     { "MOUSE1", "+attack" },
     { "MOUSE2", "+toggleads_throw" },
-    { "MOUSE3", "+frag" }
+    { "MOUSE3", "+frag" },
+    { "MWHEELUP", "weapnext" },
+    { "MWHEELDOWN", "weapnext" }
 };
 
 static char g_commands[IW_KEY_COUNT][COMMAND_MAX] = {};
@@ -200,6 +202,24 @@ static void load_defaults()
         set_command(iw_key_from_name(bind.key), bind.command, strlen(bind.command));
 }
 
+static bool fill_wheel()
+{
+    bool filled = false;
+
+    for (const char* name : WHEEL_KEYS)
+    {
+        const int key = iw_key_from_name(name);
+
+        if (key > 0 && key < IW_KEY_COUNT && !g_commands[key][0])
+        {
+            set_command(key, WHEEL_COMMAND, strlen(WHEEL_COMMAND));
+            filled = true;
+        }
+    }
+
+    return filled;
+}
+
 static void build(char* out, size_t size)
 {
     size_t used = 0;
@@ -235,7 +255,7 @@ static void publish()
     char line[LINE_MAX_LENGTH];
 
     snprintf(line, sizeof(line), "set %s \"%s\"\n", BINDS_DVAR, g_text);
-    ((cbuf_add_text_t)((uintptr_t)get_base_address() + g_iw->Cbuf_AddText))(0, line);
+    iw_cbuf_add(line);
 
     g_quiet = FRAMES_AFTER_PUBLISH;
     g_changed = true;
@@ -263,6 +283,14 @@ void iw_keys_frame()
         if (read_dvar(text, sizeof(text)) && text[0])
         {
             parse(text);
+
+            if (fill_wheel())
+            {
+                publish();
+                printf("[kbm] keyboard and mouse binds loaded from %s, the mouse wheel now switches weapons\n", IW_BINDS_FILE);
+                return;
+            }
+
             build(g_text, sizeof(g_text));
             printf("[kbm] keyboard and mouse binds loaded from %s\n", IW_BINDS_FILE);
             return;

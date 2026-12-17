@@ -13,8 +13,9 @@ CoD-x/
 ├── XUIDs/                   one identity per console user
 ├── clock                    the clock CoD-x trusts for timed rewards
 └── <game>/
-    ├── log.txt              this session's log
-    ├── log_previous.txt     the session before
+    ├── logs/
+    │   ├── current.txt      this session's log
+    │   └── previous.txt     the session before
     ├── servers.txt          the last server list from the master
     ├── storage/<user>/
     │   ├── config/
@@ -37,7 +38,7 @@ The `.cfg` files are plain console commands, one per line, run when the game sta
 
 | File | What writes it |
 | --- | --- |
-| `config.cfg` | General settings: name, chat and console options, `sv_cheats` |
+| `config.cfg` | General settings: name, clan tag, chat and console options, `sv_cheats`, `launch_mp` |
 | `graphics.cfg` | **Options > Graphics** and the FPS counter |
 | `binds.cfg` | **Options > Controls**. Starts with `unbindall`, then one `bind` per key |
 

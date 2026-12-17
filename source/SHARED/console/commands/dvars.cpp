@@ -18,7 +18,7 @@ static void vstr_command(const console_args_t& args)
         return;
     }
 
-    const int8_t type = *(const int8_t*)(dvar + IW_DVAR_TYPE);
+    const int8_t type = *(const int8_t*)(dvar + iw_dvar_type_at());
 
     if (type != IW_DVAR_STRING && type != IW_DVAR_ENUM)
     {
