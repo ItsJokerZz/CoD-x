@@ -5,7 +5,6 @@
 
 inline constexpr uint32_t DXBC_CHUNKS_MAX = 32;
 inline constexpr uint32_t DXBC_SIGNATURE_MAX = 64;
-inline constexpr uint32_t DXBC_STAT_MAX = 64;
 inline constexpr uint32_t DXBC_OPCODE_COUNT = 236;
 inline constexpr uint32_t DXBC_INDEX_NONE = 0xFFFFFFFFu;
 
@@ -20,11 +19,9 @@ inline constexpr uint32_t DXBC_TAG_ISG1 = dxbc_tag("ISG1");
 inline constexpr uint32_t DXBC_TAG_OSGN = dxbc_tag("OSGN");
 inline constexpr uint32_t DXBC_TAG_OSG5 = dxbc_tag("OSG5");
 inline constexpr uint32_t DXBC_TAG_OSG1 = dxbc_tag("OSG1");
-inline constexpr uint32_t DXBC_TAG_PCSG = dxbc_tag("PCSG");
 inline constexpr uint32_t DXBC_TAG_PSG1 = dxbc_tag("PSG1");
 inline constexpr uint32_t DXBC_TAG_SHDR = dxbc_tag("SHDR");
 inline constexpr uint32_t DXBC_TAG_SHEX = dxbc_tag("SHEX");
-inline constexpr uint32_t DXBC_TAG_STAT = dxbc_tag("STAT");
 
 enum dxbc_stage_t : uint8_t
 {
@@ -351,19 +348,6 @@ enum dxbc_resource_dimension_t : uint8_t
     DXBC_RESOURCE_STRUCTURED_BUFFER = 12
 };
 
-enum dxbc_return_type_t : uint8_t
-{
-    DXBC_RETURN_UNORM = 1,
-    DXBC_RETURN_SNORM = 2,
-    DXBC_RETURN_SINT = 3,
-    DXBC_RETURN_UINT = 4,
-    DXBC_RETURN_FLOAT = 5,
-    DXBC_RETURN_MIXED = 6,
-    DXBC_RETURN_DOUBLE = 7,
-    DXBC_RETURN_CONTINUED = 8,
-    DXBC_RETURN_UNUSED = 9
-};
-
 enum dxbc_interpolation_t : uint8_t
 {
     DXBC_INTERP_UNDEFINED = 0,
@@ -525,19 +509,6 @@ struct dxbc_type_t
     const char* name;
 };
 
-struct dxbc_member_t
-{
-    const char* name;
-    uint32_t    type_offset;
-    uint32_t    offset;
-};
-
-struct dxbc_stat_t
-{
-    uint32_t count;
-    uint32_t values[DXBC_STAT_MAX];
-};
-
 struct dxbc_operand_t
 {
     uint8_t  type;
@@ -606,19 +577,14 @@ const dxbc_chunk_t* dxbc_find_chunk(const dxbc_container_t* container, uint32_t 
 const dxbc_chunk_t* dxbc_find_code(const dxbc_container_t* container);
 
 bool dxbc_parse_signature(const dxbc_chunk_t* chunk, dxbc_signature_t* out);
-bool dxbc_parse_stat(const dxbc_chunk_t* chunk, dxbc_stat_t* out);
 
 bool dxbc_parse_rdef(const dxbc_chunk_t* chunk, dxbc_rdef_t* out);
 bool dxbc_rdef_binding(const dxbc_rdef_t* rdef, uint32_t index, dxbc_binding_t* out);
 bool dxbc_rdef_cbuffer(const dxbc_rdef_t* rdef, uint32_t index, dxbc_cbuffer_t* out);
 bool dxbc_rdef_variable(const dxbc_rdef_t* rdef, const dxbc_cbuffer_t* buffer, uint32_t index, dxbc_variable_t* out);
 bool dxbc_rdef_type(const dxbc_rdef_t* rdef, uint32_t offset, dxbc_type_t* out);
-bool dxbc_rdef_member(const dxbc_rdef_t* rdef, const dxbc_type_t* type, uint32_t index, dxbc_member_t* out);
 
 bool dxbc_decode_program(const dxbc_chunk_t* chunk, dxbc_program_t* out);
 void dxbc_free_program(dxbc_program_t* program);
 
 const dxbc_operand_t* dxbc_instruction_operand(const dxbc_program_t* program, const dxbc_instruction_t* instruction, uint32_t index);
-
-size_t dxbc_format_operand(const dxbc_program_t* program, const dxbc_operand_t* operand, char* out, size_t size);
-size_t dxbc_format_instruction(const dxbc_program_t* program, const dxbc_instruction_t* instruction, char* out, size_t size);

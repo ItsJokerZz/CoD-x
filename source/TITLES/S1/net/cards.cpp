@@ -53,7 +53,7 @@ bool s1_cards_install()
     const bool ok = HOOK(Party_GetMember, g_base + s1_addr::party::Party_GetMember);
 
     if (!ok)
-        printf("[cards] calling cards could not be hooked\n");
+        log_warning("connect", "calling cards may be wrong on PC servers");
 
     return ok;
 }

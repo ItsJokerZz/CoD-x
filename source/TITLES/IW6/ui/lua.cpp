@@ -6,32 +6,81 @@ static constexpr size_t LUA_TOP = 72;
 static constexpr size_t LUA_SLOT = 16;
 static constexpr size_t LUA_BASE = 80;
 
-EMBED_TEXT(iw6_lua_menus_browser_rows, "source/data/IW6/lua/menus/browser_rows.lua");
-EMBED_TEXT(iw6_lua_menus_browser_menu, "source/data/IW6/lua/menus/browser_menu.lua");
+EMBED_TEXT(iw_lua_browser_details, "source/data/SHARED/lua/browser/details.lua");
+EMBED_TEXT(iw_lua_browser_join, "source/data/SHARED/lua/browser/join.lua");
+EMBED_TEXT(iw_lua_browser_maps, "source/data/SHARED/lua/browser/maps.lua");
+EMBED_TEXT(iw_lua_browser_menu, "source/data/SHARED/lua/browser/menu.lua");
+EMBED_TEXT(iw_lua_browser_rows, "source/data/SHARED/lua/browser/rows.lua");
+EMBED_TEXT(iw_lua_browser_servers, "source/data/SHARED/lua/browser/servers.lua");
+EMBED_TEXT(iw_lua_browser_text, "source/data/SHARED/lua/browser/text.lua");
+EMBED_TEXT(iw_lua_common_errors, "source/data/SHARED/lua/common/errors.lua");
+EMBED_TEXT(iw_lua_common_lists, "source/data/SHARED/lua/common/lists.lua");
+EMBED_TEXT(iw_lua_common_text, "source/data/SHARED/lua/common/text.lua");
+EMBED_TEXT(iw_lua_keyboard_binds, "source/data/SHARED/lua/keyboard/binds.lua");
+EMBED_TEXT(iw_lua_keyboard_modules, "source/data/SHARED/lua/keyboard/modules.lua");
+EMBED_TEXT(iw_lua_keyboard_prompts, "source/data/SHARED/lua/keyboard/prompts.lua");
+EMBED_TEXT(iw_lua_keyboard_screen, "source/data/SHARED/lua/keyboard/screen.lua");
+EMBED_TEXT(iw_lua_menus_common, "source/data/SHARED/lua/menus/common.lua");
+EMBED_TEXT(iw_lua_menus_mods, "source/data/SHARED/lua/menus/mods.lua");
+EMBED_TEXT(iw_lua_menus_motd, "source/data/SHARED/lua/menus/motd.lua");
+EMBED_TEXT(iw_lua_menus_pause, "source/data/SHARED/lua/menus/pause.lua");
+EMBED_TEXT(iw_lua_menus_requests, "source/data/SHARED/lua/menus/requests.lua");
+EMBED_TEXT(iw_lua_options_choices, "source/data/SHARED/lua/options/choices.lua");
+EMBED_TEXT(iw_lua_options_engine, "source/data/SHARED/lua/options/engine.lua");
+EMBED_TEXT(iw_lua_options_settings, "source/data/SHARED/lua/options/settings.lua");
+EMBED_TEXT(iw_lua_stats_challenges, "source/data/SHARED/lua/stats/challenges.lua");
+EMBED_TEXT(iw_lua_stats_members, "source/data/SHARED/lua/stats/members.lua");
+EMBED_TEXT(iw_lua_stats_menu, "source/data/SHARED/lua/stats/menu.lua");
+
+EMBED_TEXT(iw6_lua_menus_title, "source/data/IW6/lua/menus/title.lua");
+EMBED_TEXT(iw6_lua_menus_browser, "source/data/IW6/lua/menus/browser.lua");
 EMBED_TEXT(iw6_lua_menus_stats_menu, "source/data/IW6/lua/menus/stats_menu.lua");
 EMBED_TEXT(iw6_lua_menus_pc_options, "source/data/IW6/lua/menus/pc_options.lua");
 EMBED_TEXT(iw6_lua_menus_kbm, "source/data/IW6/lua/menus/kbm.lua");
 EMBED_TEXT(iw6_lua_menus_killstreaks, "source/data/IW6/lua/menus/killstreaks.lua");
+EMBED_TEXT(iw6_lua_menus_mods, "source/data/IW6/lua/menus/mods.lua");
 EMBED_TEXT(iw6_lua_menus_buttons, "source/data/IW6/lua/menus/buttons.lua");
+EMBED_TEXT(iw6_lua_menus_scoreboard, "source/data/IW6/lua/menus/scoreboard.lua");
+EMBED_TEXT(iw6_lua_menus_pause, "source/data/IW6/lua/menus/pause.lua");
 EMBED_TEXT(iw6_lua_menus_hooks, "source/data/IW6/lua/menus/hooks.lua");
 
 static const lua_part_t MENUS_PARTS[] = {
-    { "menus/browser_rows", iw6_lua_menus_browser_rows },
-    { "menus/browser_menu", iw6_lua_menus_browser_menu },
+    { "common/text", iw_lua_common_text },
+    { "common/errors", iw_lua_common_errors },
+    { "common/lists", iw_lua_common_lists },
+    { "menus/title", iw6_lua_menus_title },
+    { "browser/servers", iw_lua_browser_servers },
+    { "browser/text", iw_lua_browser_text },
+    { "browser/rows", iw_lua_browser_rows },
+    { "browser/join", iw_lua_browser_join },
+    { "browser/details", iw_lua_browser_details },
+    { "browser/menu", iw_lua_browser_menu },
+    { "menus/browser", iw6_lua_menus_browser },
     { "menus/stats_menu", iw6_lua_menus_stats_menu },
+    { "options/settings", iw_lua_options_settings },
+    { "options/engine", iw_lua_options_engine },
+    { "options/choices", iw_lua_options_choices },
     { "menus/pc_options", iw6_lua_menus_pc_options },
+    { "keyboard/binds", iw_lua_keyboard_binds },
+    { "keyboard/modules", iw_lua_keyboard_modules },
+    { "keyboard/screen", iw_lua_keyboard_screen },
     { "menus/kbm", iw6_lua_menus_kbm },
     { "menus/killstreaks", iw6_lua_menus_killstreaks },
+    { "menus/common", iw_lua_menus_common },
+    { "menus/mods", iw6_lua_menus_mods },
     { "menus/buttons", iw6_lua_menus_buttons },
+    { "menus/scoreboard", iw6_lua_menus_scoreboard },
+    { "menus/pause", iw6_lua_menus_pause },
     { "menus/hooks", iw6_lua_menus_hooks },
 };
 
-static lua_script_parts_t g_menus = { "codx/menus.lua", LUA_PARTS(MENUS_PARTS) };
+static lua_script_parts_t g_menus = { "ffotd.lua", LUA_PARTS(MENUS_PARTS) };
 
 using find_asset_t = uint64_t (*)(uint32_t type, const char* name, int32_t flags);
 using require_module_t = char (*)(const char* name, uintptr_t state);
 using lua_reader_t = const char* (*)(uintptr_t state, void* data, uint64_t* size);
 
+static constexpr char LUA_FOLDER[] = "ui/lui";
 static constexpr char FFOTD_ASSET[] = "ui/lui/ffotd.lua";
 static constexpr char FFOTD_MODULE[] = "lui.ffotd";
 static constexpr char MAIN_MODULE[] = "LUI.mp_menus.main";
@@ -60,6 +109,11 @@ static uint64_t DB_FindXAssetHeader_d(uint32_t type, const char* name, int32_t f
         if (entry)
             return (uint64_t)entry;
     }
+
+    uint64_t picture = 0;
+
+    if (iw_picture_find(type, name, &picture))
+        return picture;
 
     const uint64_t script = iw_gsc_find(type, name);
 
@@ -107,17 +161,17 @@ static uint64_t LUI_ReportError_d(const char* text, uintptr_t state)
             message = ((to_string_t)(g_base + iw6_addr::lua::hks_tolstring))(state, top, nullptr);
     }
 
-    printf("[lua] %s%s%s\n", text ? text : "Lua error", message ? ": " : "", message ? message : "");
+    log_error("lua", "%s%s%s", text ? text : "Lua error", message ? ": " : "", message ? message : "");
 
     if (message)
-        lua_parts_explain(&g_menus, "codx", message);
+        lua_parts_explain(&g_menus, LUA_FOLDER, message);
 
     return ((report_error_t)LUI_ReportError_s)(text, state);
 }
 
 static void* LUI_RequireModule_s = nullptr;
 
-static bool load_codx(uintptr_t state, const char* when)
+static bool load_codx(uintptr_t state)
 {
     uint8_t* const checked = (uint8_t*)(g_base + iw6_addr::lua::luiFFotDChecked);
 
@@ -131,7 +185,7 @@ static bool load_codx(uintptr_t state, const char* when)
     if (!loaded && g_loads < 8)
     {
         ++g_loads;
-        printf("[lua] CoD-x's Lua did NOT load %s, see the game's Lua error\n", when);
+        log_error("lua", "CoD-x's menus did not load");
     }
 
     return loaded;
@@ -143,9 +197,8 @@ static char LUI_RequireModule_d(const char* name, uintptr_t state)
 
     if (result && name && str_equals_nocase(name, MAIN_MODULE))
     {
-        boot_mark("LUI main menus loaded");
         crash_boot_watch();
-        load_codx(state, "right after LUI.mp_menus.main, before the first menu opens");
+        load_codx(state);
     }
 
     return result;
@@ -153,7 +206,7 @@ static char LUI_RequireModule_d(const char* name, uintptr_t state)
 
 static uint64_t LUI_UpdateFFotD_d()
 {
-    return load_codx(*(const uintptr_t*)(g_base + iw6_addr::lua::luiState), "on the first LUI frame") ? 1 : 0;
+    return load_codx(*(const uintptr_t*)(g_base + iw6_addr::lua::luiState)) ? 1 : 0;
 }
 
 static constexpr char EXIT_DVAR[] = "codx_exit";
@@ -188,22 +241,37 @@ static void open_requested_menu()
 
     if (!state)
     {
-        console_error("lui_open", "LUI is not running");
+        const console_reply_t reply;
+
+        log_warning("lui_open", "the menus are not running");
         return;
     }
 
     ((lui_open_menu_t)(g_base + iw6_addr::lua::LUI_OpenMenu))(0, menu, state);
-    console_reply("lui_open", "opened %s", menu);
 }
 
 void iw6_lui_restart()
 {
     g_restart = true;
-    console_reply("lui_restart", "restarting the menus and every Lua script on the next frame");
+}
+
+static constexpr char LUA_ERROR_DVAR[] = "codx_lua_error";
+static char g_lua_error[256];
+
+static void report_lua_error()
+{
+    char text[256];
+
+    if (!iw_dvar_text(iw_dvar_find(LUA_ERROR_DVAR), IW_DVAR_CURRENT, text, sizeof(text)) || !text[0] || !strcmp(text, g_lua_error))
+        return;
+
+    str_copy(g_lua_error, sizeof(g_lua_error), text);
+    log_error("lua", "menu error in %s", text);
 }
 
 void iw6_lua_frame()
 {
+    report_lua_error();
     open_requested_menu();
 
     if (g_restart)
@@ -218,7 +286,6 @@ void iw6_lua_frame()
     if (iw_dvar_text(iw_dvar_find(EXIT_DVAR), IW_DVAR_CURRENT, exit_request, sizeof(exit_request)) && !strcmp(exit_request, "1") && !g_exiting)
     {
         g_exiting = true;
-        printf("[lua] Exit Game picked in the Main Menu popup\n");
         system_exit();
     }
 }
@@ -230,7 +297,7 @@ bool iw6_lua_install()
     static constexpr uint8_t JMP_SHORT = 0xEB;
 
     if (!patch_value<uint8_t>(g_base + iw6_addr::lua::Parser_LocalVarLimitBranch, JMP_SHORT))
-        printf("[lua] the Lua compiler's local variable limit could not be patched\n");
+        log_warning("lua", "the Lua local variable limit was not raised");
 
     static constexpr uint32_t REGISTER_LIMIT = 250;
     bool raised = true;
@@ -239,13 +306,13 @@ bool iw6_lua_install()
         raised = patch_value<uint32_t>(g_base + immediate, REGISTER_LIMIT) && raised;
 
     if (!raised)
-        printf("[lua] the Lua compiler's register limit could not be fully raised\n");
+        log_warning("lua", "the Lua register limit was not raised");
 
     const char* const script = lua_parts_join(&g_menus);
 
     if (!script)
     {
-        printf("[lua] no memory to build CoD-x's Lua, the game's menus stay stock\n");
+        log_error("lua", "out of memory, CoD-x's menus are off");
         return false;
     }
 
@@ -261,13 +328,13 @@ bool iw6_lua_install()
     const bool update = HOOK(LUI_UpdateFFotD, g_base + iw6_addr::lua::LUI_UpdateFFotD);
 
     if (!early)
-        printf("[lua] the module loader could not be hooked, CoD-x's menu changes apply from the first LUI frame (after the first menu)\n");
+        log_warning("lua", "CoD-x's menus will load after the first menu");
 
     if (!HOOK(LUI_ReportError, g_base + iw6_addr::lua::LUI_ReportError))
-        printf("[lua] the game's Lua error report could not be hooked, Lua errors are not logged\n");
+        log_warning("lua", "Lua errors will not be logged");
 
     if (!reader || !asset || !update)
-        printf("[lua] CoD-x's Lua may not load: reader %s, asset %s, ffotd %s\n", reader ? "on" : "FAILED", asset ? "on" : "FAILED", update ? "on" : "FAILED");
+        log_error("lua", "CoD-x's menus could not be hooked");
 
     return reader && asset && update;
 }

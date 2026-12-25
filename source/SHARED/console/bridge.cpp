@@ -3,20 +3,20 @@
 #include "SHARED/console/dvars.hpp"
 #include "SHARED/console/server.hpp"
 #include "SHARED/console/bridge.hpp"
-
-using cbuf_add_text_t = void (*)(int client, const char* text);
+#include "SHARED/console/answers.hpp"
+#include "SHARED/console/binds.hpp"
+#include "SHARED/game/name.hpp"
+#include "SHARED/game/players.hpp"
+#include "SHARED/game/users.hpp"
 
 static constexpr int DRAIN_BUDGET = 8;
-static constexpr int ASK_SLOTS = 4;
 static constexpr size_t BUFFER_FIELDS = 16;
+static constexpr size_t PATH_BUFFER = 256;
+static constexpr int CONFIG_WAIT_TICKS = 1200;
 
-static cbuf_add_text_t g_add_text = nullptr;
+static iw_cbuf_add_text_t g_add_text = nullptr;
 static bool g_config_loaded = false;
 static int g_config_waits = 0;
-static constexpr int CONFIG_WAIT_TICKS = 1200;
-static volatile int g_ask_lock = 0;
-static char g_asks[ASK_SLOTS][CONSOLE_INSPECT_NAME];
-static volatile int g_ask_count = 0;
 
 bool iw_console_ready()
 {
@@ -64,39 +64,26 @@ static bool inspect(const char* name, char* out, size_t size)
     return iw_console_ready() && iw_dvar_text(iw_dvar_find(name), IW_DVAR_CURRENT, out, size);
 }
 
-static void answer(const char* command)
-{
-    const char* const name = command[0] == '/' ? command + 1 : command;
-
-    if (!name[0] || strchr(name, ' ') || strlen(name) >= CONSOLE_INSPECT_NAME)
-        return;
-
-    spin_lock(&g_ask_lock);
-
-    if (g_ask_count < ASK_SLOTS)
-    {
-        str_copy(g_asks[g_ask_count], CONSOLE_INSPECT_NAME, name);
-        g_ask_count = g_ask_count + 1;
-    }
-
-    spin_unlock(&g_ask_lock);
-}
-
 static void send(const char* command)
 {
-    char text[CONSOLE_LINE_MAX + 2];
-    const int length = snprintf(text, sizeof(text), "%s\n", command);
+    const std::string text = std::string(command) + "\n";
 
-    if (g_add_text && length > 0 && (size_t)length < sizeof(text))
-        g_add_text(console_player(), text);
+    if (text.size() > CONSOLE_LINE_MAX)
+    {
+        log_warning("commands", "the game cannot run a command longer than %u characters", (unsigned)(CONSOLE_LINE_MAX - 1));
+        return;
+    }
+
+    if (g_add_text)
+        g_add_text(iw_console_player(), text.c_str());
 }
 
 static void run_command(const char* command, void*)
 {
-    if (iw_cheat_refused(command))
+    if (iw_cheat_refused(command) || iw_name_typed(command))
         return;
 
-    answer(command);
+    console_answer_queue(command);
     send(command);
 }
 
@@ -105,58 +92,45 @@ static void execute(const char* line)
     console_split(line, run_command, nullptr);
 }
 
-static void answer_frame()
-{
-    while (g_ask_count)
-    {
-        char name[CONSOLE_INSPECT_NAME];
-        char value[CONSOLE_INSPECT_VALUE];
-        char text[CONSOLE_INSPECT_VALUE + CONSOLE_INSPECT_NAME + 16];
-
-        spin_lock(&g_ask_lock);
-
-        const bool any = g_ask_count > 0;
-
-        if (any)
-        {
-            str_copy(name, sizeof(name), g_asks[0]);
-
-            for (int i = 1; i < g_ask_count; ++i)
-                memcpy(g_asks[i - 1], g_asks[i], CONSOLE_INSPECT_NAME);
-
-            g_ask_count = g_ask_count - 1;
-        }
-
-        spin_unlock(&g_ask_lock);
-
-        if (!any)
-            break;
-
-        if (!iw_command_exists(name) && inspect(name, value, sizeof(value)))
-        {
-            snprintf(text, sizeof(text), "%s is \"%s\"", name, value);
-            log_ring_add(LOG_KIND_CONSOLE, text);
-        }
-    }
-}
-
 void iw_console_frame()
 {
     console_service();
     edit_frame();
-    answer_frame();
+    console_answer_frame(iw_command_exists);
 }
 
 bool iw_console_install()
 {
-    g_add_text = (cbuf_add_text_t)((uintptr_t)get_base_address() + g_iw->Cbuf_AddText);
+    g_add_text = (iw_cbuf_add_text_t)((uintptr_t)get_base_address() + g_iw->Cbuf_AddText);
     g_config_loaded = false;
     console_set_executor(execute);
     console_set_inspector(inspect);
     console_set_enumerator(enumerate);
     console_set_describer(describe);
+    input_set_player_resolver(iw_player_of_user);
 
     return true;
+}
+
+static void load_config()
+{
+    char path[PATH_BUFFER];
+    const bool known = iw_user_config(path, sizeof(path));
+
+    if (!known && ++g_config_waits < CONFIG_WAIT_TICKS)
+        return;
+
+    g_config_loaded = true;
+
+    if (g_iw->graphics_prepare)
+        g_iw->graphics_prepare();
+
+    if (known)
+        console_config_use(path);
+
+    console_config_run();
+    g_iw->graphics_load();
+    iw_binds_load();
 }
 
 void iw_console_tick()
@@ -164,26 +138,8 @@ void iw_console_tick()
     if (!iw_console_ready())
         return;
 
-    if (!g_config_loaded && g_iw->config_ready())
-    {
-        char path[256];
-        const bool known = g_iw->config_path(path, sizeof(path));
-
-        if (known || ++g_config_waits >= CONFIG_WAIT_TICKS)
-        {
-            g_config_loaded = true;
-
-            g_iw->config_before();
-
-            if (known)
-                console_config_use(path);
-
-            printf("[config] config from %s\n", known ? path : "the title folder");
-            console_config_run(nullptr);
-            g_iw->config_after();
-            boot_mark("config queued");
-        }
-    }
+    if (!g_config_loaded && iw_name_ready() && iw_server_ready() && g_iw->unlock_ready())
+        load_config();
 
     if (console_pending())
         console_drain(DRAIN_BUDGET);

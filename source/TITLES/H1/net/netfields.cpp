@@ -25,7 +25,6 @@ static constexpr size_t SNAPSHOT_SERVER_TIME = 18988;
 static constexpr int BASELINES = 128;
 static constexpr unsigned GLASS_QUEUE = 1536;
 static constexpr size_t SPLIT_GUARD_SIZE = 65536;
-static constexpr int REPORTS = 8;
 
 struct entity_table_t
 {
@@ -68,8 +67,6 @@ alignas(128) static uint8_t g_to[sizeof(g_from)];
 static extra_baseline_t g_baselines[BASELINES];
 static unsigned g_baseline_next = 0;
 static uint8_t g_split_guard[SPLIT_GUARD_SIZE];
-static unsigned g_delta_reports = 0;
-static unsigned g_glass_reports = 0;
 
 static void null_baseline(uint8_t* out)
 {
@@ -139,10 +136,6 @@ static int64_t MSG_ReadDeltaPlayerstate_d(int client, h1_msg_t* msg, uint32_t ti
         if (!found)
         {
             msg->overflowed = 1;
-
-            if (g_delta_reports++ < REPORTS)
-                printf("[netfields] no PC baseline for snapshot time %u, waiting for a full one\n", base_time);
-
             return 0;
         }
     }
@@ -164,8 +157,6 @@ static int64_t MSG_ReadDeltaPlayerstate_d(int client, h1_msg_t* msg, uint32_t ti
         baseline.valid = true;
         memcpy(baseline.bytes, g_to + H1_PLAYER_STATE_SIZE, H1_PLAYER_EXTRA_SIZE);
     }
-    else if (g_delta_reports++ < REPORTS)
-        printf("[netfields] player state read past the snapshot (time %u, %d bytes, read %d)\n", time, size, msg->read_count);
 
     return result;
 }
@@ -196,9 +187,6 @@ static int64_t MSG_ReadDeltaGlass_d(h1_msg_t* msg, int index, double unused)
         pending[slot] = 0;
     else if (msg->overflowed)
         pending[slot] = saved;
-
-    if (!known && g_glass_reports++ < REPORTS / 2)
-        printf("[netfields] glass piece %d is not on this map, skipped\n", index);
 
     return result;
 }
@@ -253,7 +241,7 @@ bool h1_netfields_pc(bool pc)
 
     if (pc && !g_player_table)
     {
-        printf("[netfields] no room near the game for the PC player state table, not joining PC servers\n");
+        log_warning("connect", "PC servers cannot be joined, there is no memory for the player state");
         return false;
     }
 
@@ -281,12 +269,10 @@ bool h1_netfields_pc(bool pc)
 
     memset(g_baselines, 0, sizeof(g_baselines));
     g_baseline_next = 0;
-    g_delta_reports = 0;
-    g_glass_reports = 0;
     g_pc = pc;
 
     if (!ok)
-        printf("[netfields] some PC server patches could not be %s\n", pc ? "applied" : "undone");
+        log_warning("connect", "the snapshot format could not be switched to the %s one", pc ? "PC" : "console");
 
     return ok;
 }
@@ -308,7 +294,7 @@ bool h1_netfields_install()
     const bool glass = HOOK(MSG_ReadDeltaGlass, g_base + h1_addr::net::MSG_ReadDeltaGlass);
 
     if (!page || !player || !glass)
-        printf("[netfields] PC snapshots: table %s, player state %s, glass %s\n", page ? "on" : "FAILED", player ? "on" : "FAILED", glass ? "on" : "FAILED");
+        log_warning("connect", "joining PC servers may not work, some snapshot functions could not be hooked");
 
     return page && player && glass;
 }

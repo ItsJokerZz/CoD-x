@@ -3,8 +3,8 @@
 #include "Rows.h"
 
 struct NameTable {
-    std::unordered_map<std::string_view, uint64_t> ids;
-    std::unordered_map<uint64_t, const char*>      names;
+    std::vector<uint32_t> byName;
+    std::vector<uint32_t> byId;
 };
 
 inline constexpr uint64_t g_hashSeed      = 0x79D6530B0BB9B5D1;
@@ -38,15 +38,43 @@ inline const NameTable& TableOf(const NameList& list)
 
     NameTable& table = tables[list.rows];
 
-    table.ids.reserve(list.count);
-    table.names.reserve(list.count);
+    const NameRow* const rows = list.rows;
 
-    for (size_t i = 0; i < list.count; i++) {
-        table.ids.insert({ list.rows[i].name, list.rows[i].id });
-        table.names.insert({ list.rows[i].id, list.rows[i].name });
-    }
+    table.byName.resize(list.count);
+    table.byId.resize(list.count);
+
+    for (size_t i = 0; i < list.count; i++)
+        table.byName[i] = table.byId[i] = (uint32_t)i;
+
+    std::sort(table.byName.begin(), table.byName.end(), [rows](uint32_t left, uint32_t right) {
+        const int order = strcmp(rows[left].name, rows[right].name);
+
+        return order ? order < 0 : left < right;
+    });
+
+    std::sort(table.byId.begin(), table.byId.end(), [rows](uint32_t left, uint32_t right) {
+        return rows[left].id != rows[right].id ? rows[left].id < rows[right].id : left < right;
+    });
 
     return table;
+}
+
+inline const NameRow* RowOfName(const NameList& list, const char* name)
+{
+    const NameRow* const         rows  = list.rows;
+    const std::vector<uint32_t>& order = TableOf(list).byName;
+    const auto                   found = std::lower_bound(order.begin(), order.end(), name, [rows](uint32_t row, const char* text) { return strcmp(rows[row].name, text) < 0; });
+
+    return found != order.end() && !strcmp(rows[*found].name, name) ? &rows[*found] : nullptr;
+}
+
+inline const NameRow* RowOfId(const NameList& list, uint64_t id)
+{
+    const NameRow* const         rows  = list.rows;
+    const std::vector<uint32_t>& order = TableOf(list).byId;
+    const auto                   found = std::lower_bound(order.begin(), order.end(), id, [rows](uint32_t row, uint64_t value) { return rows[row].id < value; });
+
+    return found != order.end() && rows[*found].id == id ? &rows[*found] : nullptr;
 }
 
 inline std::string NumberedName(const char* prefix, uint64_t id, int width = 4)
@@ -73,19 +101,17 @@ inline uint64_t IdOfName(const NameList& list, const std::string& name, std::str
     if (name.compare(0, prefix.size(), prefix) == 0)
         return NumberOfName(name, prefix);
 
-    const NameTable& table = TableOf(list);
-    const auto       found = table.ids.find(name);
+    const NameRow* const row = RowOfName(list, name.c_str());
 
-    return found != table.ids.end() ? found->second : 0;
+    return row ? row->id : 0;
 }
 
 inline std::string NameOfId(const NameList& list, uint64_t id, const char* prefix)
 {
-    const NameTable& table = TableOf(list);
-    const auto       found = table.names.find(id);
+    const NameRow* const row = RowOfId(list, id);
 
-    if (found != table.names.end() && IdOfName(list, found->second, prefix) == id)
-        return found->second;
+    if (row && IdOfName(list, row->name, prefix) == id)
+        return row->name;
 
     return NumberedName(prefix, id);
 }
@@ -176,11 +202,10 @@ inline const std::unordered_map<uint64_t, std::string>& ClientPaths(const NameLi
 
 inline std::string NameOfHash(const NameList& list, uint64_t id, const char* prefix, bool path = false)
 {
-    const NameTable& table = TableOf(list);
-    const auto       found = table.names.find(id);
+    const NameRow* const row = RowOfId(list, id);
 
-    if (found != table.names.end()) {
-        std::string name = found->second;
+    if (row) {
+        std::string name = row->name;
 
         if (path && name.size() > g_pathExtension.size() && EndsWith(name, g_pathExtension))
             name.resize(name.size() - g_pathExtension.size());

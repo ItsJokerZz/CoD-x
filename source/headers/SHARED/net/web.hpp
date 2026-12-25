@@ -29,7 +29,6 @@ bool web_handle(const char* path, web_handler_t handler);
 
 bool web_start(uint16_t first_port, int attempts);
 void web_stop();
-uint16_t web_port();
 
 bool web_reply_append(web_reply_t* reply, const char* data, size_t size);
 bool web_reply_printf(web_reply_t* reply, const char* format, ...) __attribute__((format(printf, 2, 3)));

@@ -78,11 +78,6 @@ static bool read_binary(const std::string& name, Binary& binary)
     return true;
 }
 
-bool gsc_ready()
-{
-    return GscActiveTitle() != nullptr;
-}
-
 void gsc_set_readers(gsc_read_text_t text, gsc_read_binary_t binary)
 {
     g_text_reader = text;

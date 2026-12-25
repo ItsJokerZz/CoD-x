@@ -75,7 +75,7 @@ void s1_events_pc(bool on)
     g_pc = on;
 
     if (!swap_parm_bits(on))
-        printf("[events] the event parm widths could not be put in %s order\n", on ? "PC" : "console");
+        log_warning("connect", "the game events could not be switched to the %s format", on ? "PC" : "console");
 }
 
 bool s1_events_install()

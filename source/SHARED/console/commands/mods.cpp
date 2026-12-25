@@ -6,7 +6,7 @@ static void loadmod_command(const console_args_t& args)
 {
     if (args.argc < 2)
     {
-        console_error("loadmod", "usage: loadmod mods/<folder>");
+        log_info("loadmod", "usage: loadmod mods/<folder>");
         return;
     }
 

@@ -1,16 +1,7 @@
 #include "TITLES/H1/includes.hpp"
 
-static constexpr char FPS_DVAR[] = "cg_drawFPS";
-static constexpr int HISTORY = 32;
-static constexpr float EDGE = 10.0f;
 static constexpr float DIGIT_HEIGHT = 34.0f;
 static constexpr float BASELINE = 42.0f;
-static constexpr uint32_t DVAR_SAVED = 0x1;
-static constexpr uint64_t MICROSECONDS = 1000000ull;
-static const float FPS_COLOR[4] = { 0.6f, 1.0f, 0.0f, 1.0f };
-static const char* FPS_CHOICES[] = { "Off", "On" };
-static constexpr int32_t FPS_CHOICE_COUNT = 2;
-
 static constexpr char LATENCY_DVAR[] = "cg_infobar_ping";
 static constexpr char LOBBY_DVAR[] = "virtualLobbyActive";
 static constexpr int CONNECTION_ACTIVE = 11;
@@ -28,29 +19,8 @@ static const float BAR_BACK[4] = { 0.0f, 0.0f, 0.0f, 0.5f };
 static const float BAR_LABEL[4] = { 0.8f, 0.8f, 0.8f, 1.0f };
 static const float BAR_VALUE[4] = { 0.6f, 0.6f, 0.6f, 1.0f };
 
-static uintptr_t g_dvar = 0;
 static uintptr_t g_latency_dvar = 0;
 static uintptr_t g_lobby_dvar = 0;
-static uint64_t g_last = 0;
-static uint64_t g_history[HISTORY] = {};
-static int g_index = 0;
-static int g_count = 0;
-
-static void measure()
-{
-    const uint64_t now = sceKernelGetProcessTime();
-
-    if (g_last && now > g_last)
-    {
-        g_history[g_index] = now - g_last;
-        g_index = (g_index + 1) % HISTORY;
-
-        if (g_count < HISTORY)
-            ++g_count;
-    }
-
-    g_last = now;
-}
 
 static const char* text_or(const char* key, const char* fallback)
 {
@@ -118,43 +88,14 @@ static void draw_latency()
 
 void h1_fps_draw()
 {
-    measure();
     draw_latency();
 
-    if (!g_dvar)
-    {
-        g_dvar = iw_dvar_find(FPS_DVAR);
-
-        if (!g_dvar || *(const int8_t*)(g_dvar + iw_dvar_type_at()) != IW_DVAR_ENUM)
-        {
-            g_dvar = 0;
-            return;
-        }
-
-        *(uint32_t*)(g_dvar + iw_dvar_flags_at()) |= DVAR_SAVED;
-        *(int32_t*)(g_dvar + IW_DVAR_DOMAIN_COUNT) = FPS_CHOICE_COUNT;
-        *(const char***)(g_dvar + IW_DVAR_DOMAIN_STRINGS) = FPS_CHOICES;
-    }
-
-    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
-        if (*(const int32_t*)(g_dvar + slot) >= FPS_CHOICE_COUNT)
-            *(int32_t*)(g_dvar + slot) = 1;
-
-    if (!*(const int32_t*)(g_dvar + IW_DVAR_CURRENT) || !g_count)
-        return;
-
-    uint64_t total = 0;
-
-    for (int i = 0; i < g_count; ++i)
-        total += g_history[i];
-
-    if (!total)
-        return;
-
     char text[16];
-    snprintf(text, sizeof(text), "%d", (int)((double)MICROSECONDS * g_count / (double)total + 0.5));
+
+    if (!iw_fps_text(text, sizeof(text)))
+        return;
 
     const float width = iw_draw_text_width(text, DIGIT_HEIGHT);
 
-    iw_draw_text(text, IW_SCREEN_WIDTH - EDGE - width, BASELINE, DIGIT_HEIGHT, FPS_COLOR);
+    iw_draw_text(text, IW_SCREEN_WIDTH - IW_FPS_EDGE - width, BASELINE, DIGIT_HEIGHT, IW_FPS_COLOR);
 }

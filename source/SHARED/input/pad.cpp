@@ -18,7 +18,6 @@ static constexpr uint8_t TRIGGER_ACTIVE = 64;
 static constexpr int PRESS_SLOTS = 8;
 static constexpr int SWIPE_TRAVEL = 300;
 static constexpr int SWIPE_TICKS = 60;
-static constexpr char PAD_MODULE[] = "libScePad.sprx";
 static constexpr char USER_MODULE[] = "libSceUserService.sprx";
 static constexpr char KEYBOARD_TITLE[] = "CoD-x console";
 
@@ -56,7 +55,6 @@ static volatile bool g_enabled = false;
 static volatile int32_t g_owner = -1;
 static volatile int g_request = INPUT_REQUEST_NONE;
 static volatile int g_request_player = 0;
-static volatile bool g_dialog = false;
 static volatile uint32_t g_cross_presses = 0;
 static volatile uint32_t g_pad_activity = 0;
 static volatile uint32_t g_pad_presses = 0;
@@ -225,22 +223,13 @@ static void refresh_pads()
         }
     }
 
-    if (count != g_pad_count)
-        printf("[input] %d pad(s) found, swipe down on the touchpad of any of them to open the console\n", count);
-
     memcpy(g_pads, found, sizeof(found));
     g_pad_count = count;
 }
 
 static bool open_dialog(const char* title, const char* initial, char* typed, size_t size)
 {
-    g_dialog = true;
-
-    const bool ok = keyboard_open(title, initial, typed, size, &g_stop);
-
-    g_dialog = false;
-
-    return ok && typed[0];
+    return keyboard_open(title, initial, typed, size, &g_stop) && typed[0];
 }
 
 static void type_command()
@@ -338,7 +327,7 @@ void input_request(input_request_t request, int player)
 
 bool input_dialog_open()
 {
-    return g_dialog;
+    return keyboard_opened();
 }
 
 uint32_t input_pad_activity()
@@ -396,7 +385,7 @@ static void track_touch(const ScePadData& data, pad_t* pad)
         const int across = abs(pad->last_x - pad->start_x);
         const int down = pad->last_y - pad->start_y;
 
-        if (pad->touch_used || g_dialog || pad->touch_ticks > SWIPE_TICKS)
+        if (pad->touch_used || keyboard_opened() || pad->touch_ticks > SWIPE_TICKS)
             return;
 
         if (!overlay_visible() && down >= SWIPE_TRAVEL && down > across * 2)
@@ -431,7 +420,7 @@ static void run_tick(const ScePadData& data, pad_t* pad)
         (data.buttons & SCE_PAD_BUTTON_DOWN) != 0 || data.rightStick.y > STICK_HIGH
     };
 
-    if (now.cross && !pad->cross_held && !overlay_visible() && !g_dialog)
+    if (now.cross && !pad->cross_held && !overlay_visible() && !keyboard_opened())
         __sync_fetch_and_add(&g_cross_presses, 1u);
 
     pad->cross_held = now.cross;
@@ -543,7 +532,7 @@ bool input_start()
 
     if (!module_loaded(PAD_MODULE) || !module_loaded(USER_MODULE))
     {
-        printf("[input] the pad library is not loaded in this game, the console cannot be opened from the pad\n");
+        log_warning("input", "the pad library is not loaded in this game, the console cannot be opened from the pad");
         return false;
     }
 
@@ -553,7 +542,7 @@ bool input_start()
     g_enabled = g_running;
 
     if (!g_running)
-        printf("[input] could not start the pad thread\n");
+        log_warning("input", "could not start the pad thread");
 
     return g_running;
 }

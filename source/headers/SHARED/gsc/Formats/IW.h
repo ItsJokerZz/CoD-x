@@ -396,11 +396,10 @@ inline std::string HashFormText(Op op, const std::string& name)
 
 inline std::string HashFormName(const NameSet& names, Op op, uint64_t value)
 {
-    const NameList&  list  = op == Op::GetDvarHash ? names.dvars : op == Op::GetStatHash ? names.stats : op == Op::GetEnumHash ? names.enums : names.tags;
-    const NameTable& table = TableOf(list);
-    const auto       found = table.names.find(value);
+    const NameList&      list = op == Op::GetDvarHash ? names.dvars : op == Op::GetStatHash ? names.stats : op == Op::GetEnumHash ? names.enums : names.tags;
+    const NameRow* const row  = RowOfId(list, value);
 
-    return found != table.names.end() && HashFormValue(op, found->second) == value ? found->second : "";
+    return row && HashFormValue(op, row->name) == value ? row->name : "";
 }
 
 inline std::string ShownString(const std::string& raw)

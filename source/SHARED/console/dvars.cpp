@@ -7,6 +7,10 @@ using dvar_find_t = uintptr_t (*)(const char* name);
 static constexpr int CHAIN_LIMIT = 4096;
 static constexpr int COMMAND_LIMIT = 4096;
 static constexpr size_t COMMAND_NAME = 8;
+static constexpr size_t DOMAIN_COUNT = 0x0;
+static constexpr size_t DOMAIN_MAX = 0x4;
+static constexpr size_t DOMAIN_STRINGS = 0x8;
+static constexpr size_t DOMAIN_MAX64 = 0x8;
 static constexpr float COLOR_BYTE = 1.0f / 255.0f;
 static constexpr float FLOAT_LIMIT = 3.402823466e+38f;
 
@@ -53,10 +57,10 @@ static int8_t dvar_type(uintptr_t dvar)
     return *(const int8_t*)(dvar + iw_dvar_type_at());
 }
 
-static const char* enum_name(uintptr_t dvar, int32_t index)
+static const char* enum_name(uintptr_t domain, int32_t index)
 {
-    const int32_t count = *(const int32_t*)(dvar + IW_DVAR_DOMAIN_COUNT);
-    const uintptr_t names = *(const uintptr_t*)(dvar + IW_DVAR_DOMAIN_STRINGS);
+    const int32_t count = *(const int32_t*)(domain + DOMAIN_COUNT);
+    const uintptr_t names = *(const uintptr_t*)(domain + DOMAIN_STRINGS);
 
     if (index < 0 || index >= count || !names || !readable(names + (uintptr_t)index * sizeof(uintptr_t), sizeof(uintptr_t)))
         return nullptr;
@@ -64,23 +68,11 @@ static const char* enum_name(uintptr_t dvar, int32_t index)
     return readable_text(((const char* const*)names)[index]);
 }
 
-bool iw_dvar_text(uintptr_t dvar, size_t slot, char* out, size_t size)
+bool dvar_value_text(int8_t type, uintptr_t value, uintptr_t domain, char* out, size_t size)
 {
-    if (!size)
-        return false;
-
-    out[0] = 0;
-
-    if (!dvar)
-        return false;
-
-    if (g_iw->dvar_text && g_iw->dvar_text(dvar, slot, out, size))
-        return true;
-
-    const uintptr_t value = dvar + slot;
     const float* const f = (const float*)value;
 
-    switch (dvar_type(dvar))
+    switch (type)
     {
     case IW_DVAR_BOOL:
         snprintf(out, size, "%d", *(const uint8_t*)value ? 1 : 0);
@@ -103,7 +95,7 @@ bool iw_dvar_text(uintptr_t dvar, size_t slot, char* out, size_t size)
     case IW_DVAR_ENUM:
     {
         const int32_t index = *(const int32_t*)value;
-        const char* const name = enum_name(dvar, index);
+        const char* const name = enum_name(domain, index);
 
         if (name)
             snprintf(out, size, "%s", name);
@@ -133,9 +125,31 @@ bool iw_dvar_text(uintptr_t dvar, size_t slot, char* out, size_t size)
         snprintf(out, size, "%g %g %g", (double)(bytes[0] * COLOR_BYTE), (double)(bytes[1] * COLOR_BYTE), (double)(bytes[2] * COLOR_BYTE));
         return true;
     }
+    case DVAR_INT64:
+        snprintf(out, size, "%lli", (long long)*(const int64_t*)value);
+        return true;
+    case DVAR_UINT64:
+        snprintf(out, size, "%llu", (unsigned long long)*(const uint64_t*)value);
+        return true;
     default:
         return false;
     }
+}
+
+bool iw_dvar_text(uintptr_t dvar, size_t slot, char* out, size_t size)
+{
+    if (!size)
+        return false;
+
+    out[0] = 0;
+
+    if (!dvar)
+        return false;
+
+    if (g_iw->dvar_text && g_iw->dvar_text(dvar, slot, out, size))
+        return true;
+
+    return dvar_value_text(dvar_type(dvar), dvar + slot, dvar + IW_DVAR_DOMAIN_MIN, out, size);
 }
 
 bool iw_dvar_on(const char* name, bool fallback)
@@ -174,16 +188,16 @@ static void float_domain(char* out, size_t size, float low, float high, int comp
         snprintf(out, size, "Domain is any number from %g to %g", (double)low, (double)high);
 }
 
-static void domain_text(uintptr_t dvar, char* out, size_t size)
+void dvar_domain_text(int8_t type, uintptr_t domain, char* out, size_t size)
 {
-    const float low = *(const float*)(dvar + IW_DVAR_DOMAIN_MIN);
-    const float high = *(const float*)(dvar + IW_DVAR_DOMAIN_MAX);
-    const int32_t int_low = *(const int32_t*)(dvar + IW_DVAR_DOMAIN_MIN);
-    const int32_t int_high = *(const int32_t*)(dvar + IW_DVAR_DOMAIN_MAX);
+    const float low = *(const float*)domain;
+    const float high = *(const float*)(domain + DOMAIN_MAX);
+    const int32_t int_low = *(const int32_t*)domain;
+    const int32_t int_high = *(const int32_t*)(domain + DOMAIN_MAX);
 
     out[0] = 0;
 
-    switch (dvar_type(dvar))
+    switch (type)
     {
     case IW_DVAR_BOOL:
         snprintf(out, size, "Domain is 0 or 1");
@@ -212,12 +226,12 @@ static void domain_text(uintptr_t dvar, char* out, size_t size)
         break;
     case IW_DVAR_ENUM:
     {
-        const int32_t count = *(const int32_t*)(dvar + IW_DVAR_DOMAIN_COUNT);
+        const int32_t count = *(const int32_t*)(domain + DOMAIN_COUNT);
         size_t used = (size_t)snprintf(out, size, "Domain is one of the following:");
 
         for (int32_t i = 0; i < count && used < size; ++i)
         {
-            const char* const name = enum_name(dvar, i);
+            const char* const name = enum_name(domain, i);
             const int wrote = snprintf(out + used, size - used, "\n  %2i: %s", (int)i, name ? name : "");
 
             if (wrote <= 0 || (size_t)wrote >= size - used)
@@ -237,6 +251,36 @@ static void domain_text(uintptr_t dvar, char* out, size_t size)
     case IW_DVAR_RGB:
         snprintf(out, size, "Domain is any 3-component color, in RGB format");
         break;
+    case DVAR_INT64:
+    {
+        const int64_t wide_low = *(const int64_t*)domain;
+        const int64_t wide_high = *(const int64_t*)(domain + DOMAIN_MAX64);
+
+        if (wide_low == INT64_MIN && wide_high == INT64_MAX)
+            snprintf(out, size, "Domain is any integer");
+        else if (wide_low == INT64_MIN)
+            snprintf(out, size, "Domain is any integer %lli or smaller", (long long)wide_high);
+        else if (wide_high == INT64_MAX)
+            snprintf(out, size, "Domain is any integer %lli or bigger", (long long)wide_low);
+        else
+            snprintf(out, size, "Domain is any integer from %lli to %lli", (long long)wide_low, (long long)wide_high);
+        break;
+    }
+    case DVAR_UINT64:
+    {
+        const uint64_t wide_low = *(const uint64_t*)domain;
+        const uint64_t wide_high = *(const uint64_t*)(domain + DOMAIN_MAX64);
+
+        if (!wide_low && wide_high == UINT64_MAX)
+            snprintf(out, size, "Domain is any integer");
+        else if (!wide_low)
+            snprintf(out, size, "Domain is any integer %llu or smaller", (unsigned long long)wide_high);
+        else if (wide_high == UINT64_MAX)
+            snprintf(out, size, "Domain is any integer %llu or bigger", (unsigned long long)wide_low);
+        else
+            snprintf(out, size, "Domain is any integer from %llu to %llu", (unsigned long long)wide_low, (unsigned long long)wide_high);
+        break;
+    }
     default:
         break;
     }
@@ -253,7 +297,7 @@ bool iw_dvar_describe(const char* name, console_detail_t* out)
     iw_dvar_text(dvar, IW_DVAR_LATCHED, out->latched, sizeof(out->latched));
     iw_dvar_text(dvar, IW_DVAR_RESET, out->reset, sizeof(out->reset));
     out->has_latched = strcmp(out->value, out->latched) != 0;
-    domain_text(dvar, out->domain, sizeof(out->domain));
+    dvar_domain_text(dvar_type(dvar), dvar + IW_DVAR_DOMAIN_MIN, out->domain, sizeof(out->domain));
 
     return true;
 }

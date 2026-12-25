@@ -1,0 +1,5 @@
+Graphics.Ensure()
+rawset(_G, "CoDxGraphicsEnsure", Graphics.Ensure)
+rawset(_G, "CoDxGraphicsPC", {})
+flush()
+Engine.SetDvar("codx_graphics_done", 1)

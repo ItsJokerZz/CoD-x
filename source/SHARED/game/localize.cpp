@@ -1,12 +1,26 @@
 #include "includes.hpp"
 
 static constexpr int SECTION_NAME = 32;
+static constexpr int SECTIONS_MAX = 16;
+static constexpr int KEY_BLOCK = 128;
 
-static char g_sections[LOCALIZE_SECTIONS_MAX][SECTION_NAME];
+struct localize_key_t
+{
+    char*            name;
+    localize_entry_t entries[SECTIONS_MAX];
+};
+
+struct key_block_t
+{
+    localize_key_t keys[KEY_BLOCK];
+    key_block_t*   next;
+};
+
+static char g_sections[SECTIONS_MAX][SECTION_NAME];
 static int g_section_count = 0;
-static char* g_keys[LOCALIZE_KEYS_MAX];
-static int g_key_count = 0;
-static localize_entry_t (*g_entries)[LOCALIZE_KEYS_MAX] = nullptr;
+static key_block_t* g_first = nullptr;
+static key_block_t* g_last = nullptr;
+static int g_last_used = KEY_BLOCK;
 static volatile int g_section = -1;
 static int g_fallback = -1;
 
@@ -19,25 +33,44 @@ static int section_index(const char* name)
     return -1;
 }
 
-static int key_index(const char* name, size_t length)
+static int used_in(const key_block_t* block)
 {
-    for (int i = 0; i < g_key_count; ++i)
-        if (!strncmp(g_keys[i], name, length) && !g_keys[i][length])
-            return i;
+    return block == g_last ? g_last_used : KEY_BLOCK;
+}
 
-    if (g_key_count >= LOCALIZE_KEYS_MAX)
-        return -1;
+static localize_key_t* key_named(const char* name, size_t length)
+{
+    for (key_block_t* block = g_first; block; block = block->next)
+        for (int i = 0; i < used_in(block); ++i)
+            if (!strncmp(block->keys[i].name, name, length) && !block->keys[i].name[length])
+                return &block->keys[i];
+
+    if (g_last_used >= KEY_BLOCK)
+    {
+        key_block_t* const block = (key_block_t*)codx_calloc(1, sizeof(key_block_t));
+
+        if (!block)
+            return nullptr;
+
+        if (g_last)
+            g_last->next = block;
+        else
+            g_first = block;
+
+        g_last = block;
+        g_last_used = 0;
+    }
 
     char* const copy = (char*)codx_malloc(length + 1);
 
     if (!copy)
-        return -1;
+        return nullptr;
 
     memcpy(copy, name, length);
     copy[length] = 0;
-    g_keys[g_key_count] = copy;
+    g_last->keys[g_last_used].name = copy;
 
-    return g_key_count++;
+    return &g_last->keys[g_last_used++];
 }
 
 static int add_section(const char* name, size_t length)
@@ -52,7 +85,7 @@ static int add_section(const char* name, size_t length)
 
     const int found = section_index(text);
 
-    if (found >= 0 || g_section_count >= LOCALIZE_SECTIONS_MAX)
+    if (found >= 0 || g_section_count >= SECTIONS_MAX)
         return found;
 
     str_copy(g_sections[g_section_count], sizeof(g_sections[g_section_count]), text);
@@ -69,9 +102,9 @@ static void add_entry(int section, const char* line, size_t length)
 
     const size_t key_length = (size_t)(equals - line);
     const size_t value_length = length - key_length - 1;
-    const int key = key_index(line, key_length);
+    localize_key_t* const key = key_named(line, key_length);
 
-    if (key < 0)
+    if (!key)
         return;
 
     char* const value = (char*)codx_malloc(value_length + 1);
@@ -96,18 +129,12 @@ static void add_entry(int section, const char* line, size_t length)
 
     value[written] = 0;
 
-    g_entries[section][key].value = value;
-    g_entries[section][key].name = g_keys[key];
+    key->entries[section].value = value;
+    key->entries[section].name = key->name;
 }
 
 bool localize_load(const char* text, const char* fallback_section)
 {
-    if (!g_entries)
-        g_entries = (localize_entry_t (*)[LOCALIZE_KEYS_MAX])codx_calloc(LOCALIZE_SECTIONS_MAX, sizeof(*g_entries));
-
-    if (!g_entries)
-        return false;
-
     int section = -1;
 
     while (text && *text)
@@ -133,7 +160,7 @@ bool localize_load(const char* text, const char* fallback_section)
     g_fallback = section_index(fallback_section);
     g_section = g_fallback;
 
-    return g_fallback >= 0 && g_key_count > 0;
+    return g_fallback >= 0 && g_first;
 }
 
 void localize_select(const char* section)
@@ -212,13 +239,6 @@ const char* localize_section_for_yes(const char* yes, const char* fallback)
     return fallback;
 }
 
-const char* localize_section()
-{
-    const int section = g_section;
-
-    return section >= 0 ? g_sections[section] : "";
-}
-
 const localize_entry_t* localize_find(const char* name)
 {
     const int section = g_section;
@@ -226,40 +246,18 @@ const localize_entry_t* localize_find(const char* name)
     if (!name || !name[0] || section < 0 || g_fallback < 0)
         return nullptr;
 
-    for (int key = 0; key < g_key_count; ++key)
-    {
-        if (strcasecmp(g_keys[key], name))
-            continue;
+    for (const key_block_t* block = g_first; block; block = block->next)
+        for (int i = 0; i < used_in(block); ++i)
+        {
+            const localize_key_t& key = block->keys[i];
 
-        const localize_entry_t* entry = &g_entries[section][key];
+            if (strcasecmp(key.name, name))
+                continue;
 
-        if (!entry->value)
-            entry = &g_entries[g_fallback][key];
+            const localize_entry_t* const entry = &key.entries[key.entries[section].value ? section : g_fallback];
 
-        return entry->value ? entry : nullptr;
-    }
+            return entry->value ? entry : nullptr;
+        }
 
     return nullptr;
-}
-
-int localize_section_count()
-{
-    return g_section_count;
-}
-
-int localize_key_count()
-{
-    return g_key_count;
-}
-
-int localize_entry_count()
-{
-    int entries = 0;
-
-    for (int section = 0; section < g_section_count; ++section)
-        for (int key = 0; key < g_key_count; ++key)
-            if (g_entries[section][key].value)
-                ++entries;
-
-    return entries;
 }

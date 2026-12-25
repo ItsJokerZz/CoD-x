@@ -9,9 +9,13 @@ Everything CoD-x keeps is in `/data/CoD-x/`. The game and the menus write these 
 
 ```text
 CoD-x/
+├── config.cfg               settings for every game: auto_update
+├── latest.elf               a newer CoD-x that was downloaded, see client.md
+├── latest.txt               starts of that version that haven't worked yet
 ├── key.bin                  identity seed, shared by every game
 ├── XUIDs/                   one identity per console user
 ├── clock                    the clock CoD-x trusts for timed rewards
+├── dump/                    files copied with dumpfile
 └── <game>/
     ├── logs/
     │   ├── current.txt      this session's log
@@ -25,11 +29,13 @@ CoD-x/
     │   ├── stats/           stats and unlocks
     │   ├── modified/earned  sealed earned stats, kept while the STATS menu has changed them
     │   ├── favorites.txt    favorite servers
-    │   └── recent.txt       recently joined servers
+    │   ├── recent.txt       recently joined servers
+    │   └── motd_day         the last day the message of the day was shown
     └── mods/                see mods.md
 ```
 
 Each console user gets their own `storage/<user>` folder, so settings, binds and stats follow whoever is signed in. See [mods.md](mods.md) for the `mods` folder and the drives it is read from.
+
 Each game keeps a few files of its own on top of these; they are listed in its document.
 
 ## Config files

@@ -179,7 +179,7 @@ static void* async_writer(void*)
     const bool saved = file_write_atomic(g_async_path, g_async_data, g_async_size);
 
     if (!saved)
-        printf("[file] could not save %s\n", g_async_path);
+        log_warning("file", "could not save %s", g_async_path);
 
     __sync_lock_release(&g_async_busy);
 
@@ -385,24 +385,6 @@ bool path_is_relative(const char* name)
             ++part;
         }
     }
-}
-
-bool path_with_extension(char* out, size_t size, const char* name, const char* extension)
-{
-    if (!out || !size || !name || !extension)
-        return false;
-
-    const char* slash = strrchr(name, '/');
-    const char* backslash = strrchr(name, '\\');
-    const char* dot = strrchr(name, '.');
-
-    if (backslash > slash)
-        slash = backslash;
-
-    const bool has_extension = dot && (!slash || dot > slash);
-    const int length = snprintf(out, size, "%s%s", name, has_extension ? "" : extension);
-
-    return length >= 0 && (size_t)length < size;
 }
 
 bool file_backup_session(const char* path)

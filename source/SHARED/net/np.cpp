@@ -187,15 +187,9 @@ bool np_enable(bool enable)
     g_attempts = 0;
 
     if (enable)
-    {
         hook_pending();
-        printf("[np] %d of %d PlayStation Network library calls now answer signed in\n", hooked_count(), SLOTS_MAX);
-    }
     else
-    {
         restore_all();
-        printf("[np] the PlayStation Network library calls are back to the game's own\n");
-    }
 
     return g_wanted;
 }
@@ -209,10 +203,5 @@ void np_tick()
     hook_pending();
 
     if (g_attempts == ATTEMPTS_MAX && hooked_count() != SLOTS_MAX)
-        printf("[np] gave up waiting, %d of %d library calls were ever bound\n", hooked_count(), SLOTS_MAX);
-}
-
-bool np_enabled()
-{
-    return g_wanted;
+        log_warning("np", "%d of %d PlayStation Network calls could not be hooked, Play Online may ask to sign in", SLOTS_MAX - hooked_count(), SLOTS_MAX);
 }

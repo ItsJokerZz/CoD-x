@@ -15,9 +15,6 @@ struct sandbox_path_t
     char path[SANDBOX_PATH_SIZE];
 };
 
-bool sandbox_mount_drives();
-bool sandbox_unmount_drives();
-
 int sandbox_roots(sandbox_path_t* out, int max);
 int sandbox_folders(const char* leaf, sandbox_path_t* out, int max);
 int sandbox_title_folders(const char* leaf, sandbox_path_t* out, int max);

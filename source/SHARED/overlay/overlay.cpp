@@ -38,12 +38,16 @@ static float g_con_colors[OVERLAY_COLORS][4] = {
     { 0.35f, 0.35f, 0.3f, 0.75f },
     { 1.0f, 1.0f, 0.95f, 0.6f },
     { 0.15f, 0.15f, 0.1f, 0.6f },
+    { 1.0f, 1.0f, 0.0f, 1.0f },
+    { 1.0f, 1.0f, 1.0f, 1.0f },
 };
 static float* const CON_INPUT_BOX = g_con_colors[OVERLAY_COLOR_INPUT];
 static float* const CON_HINT_BOX = g_con_colors[OVERLAY_COLOR_HINT];
 static float* const CON_OUTPUT_BOX = g_con_colors[OVERLAY_COLOR_OUTPUT];
 static float* const CON_BAR = g_con_colors[OVERLAY_COLOR_BAR];
 static float* const CON_SLIDER = g_con_colors[OVERLAY_COLOR_SLIDER];
+static float* const CON_TITLE = g_con_colors[OVERLAY_COLOR_TITLE];
+static float* const CON_VALUE = g_con_colors[OVERLAY_COLOR_VALUE];
 static constexpr float CON_WRAP_SPARE = 18.0f;
 static constexpr char CON_WIDTH_SAMPLE[] = "0123456789";
 static constexpr int CON_WRAP_DEFAULT = 150;
@@ -52,7 +56,6 @@ static constexpr char CON_DEFAULT_COLOR = '7';
 static volatile uint32_t g_hidden_channels = 0;
 static volatile bool g_noprint = false;
 static volatile int g_wrap_chars = CON_WRAP_DEFAULT;
-static const float CON_PROMPT_COLOR[4] = { 1.0f, 1.0f, 0.0f, 1.0f };
 static const float CON_TEXT[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 static const float CON_DVAR_NAME[4] = { 1.0f, 1.0f, 0.8f, 1.0f };
 static const float CON_COMMAND_NAME[4] = { 0.8f, 0.8f, 1.0f, 1.0f };
@@ -66,13 +69,11 @@ struct overlay_state_t
     volatile int      scroll;
     volatile int      visible_lines;
     volatile uint32_t frames;
-    overlay_clock_t   clock;
     volatile int      text_lock;
     char              input[OVERLAY_INPUT_LEN];
     int               input_cursor;
     bool              input_overwrite;
     char              prompt[OVERLAY_LABEL_LEN];
-    char              hint[OVERLAY_LABEL_LEN];
     overlay_matches_t matches;
     bool              chat_input;
     char              chat_prompt[OVERLAY_LABEL_LEN];
@@ -106,7 +107,7 @@ static overlay_matches_t g_matches_drawn;
 
 static uint64_t now_us()
 {
-    return g_overlay.clock ? g_overlay.clock() : sceKernelGetProcessTime();
+    return sceKernelGetProcessTime();
 }
 
 static void store_text(char* target, size_t size, const char* text)
@@ -535,7 +536,7 @@ static void draw_output(const overlay_backend_t& b, const console_frame_t& f)
     const float w = (f.max_x - f.min_x) - 2.0f * f.pad;
     const float h = (f.max_y - top) - 2.0f * f.pad;
 
-    b.text(b.user, console_build_line(), x, (y + h - CON_BUILD_RAISE * f.scale) + f.line, CON_PROMPT_COLOR);
+    b.text(b.user, console_build_line(), x, (y + h - CON_BUILD_RAISE * f.scale) + f.line, CON_TITLE);
 
     const int stored = lines_count(&g_overlay.log);
     const int visible = (int)(((f.max_y - f.min_y) - 2.0f * f.line - CON_LINES_RESERVE * f.scale) / f.line);
@@ -616,7 +617,7 @@ static float draw_input(const overlay_backend_t& b, const console_frame_t& f, ui
     const float y = f.min_y + f.pad;
 
     console_box(b, f, f.min_x, f.min_y, f.max_x - f.min_x, f.line + 2.0f * f.pad, CON_INPUT_BOX);
-    b.text(b.user, prompt, x, y + f.line, CON_PROMPT_COLOR);
+    b.text(b.user, prompt, x, y + f.line, CON_TITLE);
 
     const float left = x + text_width(b, prompt);
     const int length = (int)strlen(input);
@@ -688,7 +689,7 @@ static void draw_matches(const overlay_backend_t& b, const console_frame_t& f, f
             console_text(b, shown, CON_NAME_CHARS, left, y + f.line, m.rows[i].command ? CON_COMMAND_NAME : CON_DVAR_NAME);
 
             if (!m.rows[i].command)
-                console_text(b, m.rows[i].value, CON_VALUE_CHARS, column, y + f.line, CON_TEXT);
+                console_text(b, m.rows[i].value, CON_VALUE_CHARS, column, y + f.line, CON_VALUE);
 
             y += f.line;
         }
@@ -700,7 +701,7 @@ static void draw_matches(const overlay_backend_t& b, const console_frame_t& f, f
 
     console_box(b, f, box_x, y - f.pad, box_w, (float)lines * f.line + 2.0f * f.pad, CON_HINT_BOX);
     console_text(b, m.rows[0].name, CON_NAME_CHARS, left, y + f.line, CON_DVAR_NAME);
-    console_text(b, m.rows[0].value, CON_VALUE_CHARS, column, y + f.line, CON_TEXT);
+    console_text(b, m.rows[0].value, CON_VALUE_CHARS, column, y + f.line, CON_VALUE);
     y += f.line;
 
     if (m.has_latched)
@@ -780,11 +781,6 @@ void overlay_frame(const overlay_backend_t& backend)
     draw_matches(backend, frame, left);
 }
 
-uint32_t overlay_frames()
-{
-    return g_overlay.frames;
-}
-
 void overlay_add_line(const char* text)
 {
     overlay_add_line_channel(text, OVERLAY_CHANNEL_DONTFILTER);
@@ -794,6 +790,8 @@ void overlay_add_line_channel(const char* text, int channel)
 {
     if (!text || g_noprint || (channel != OVERLAY_CHANNEL_DONTFILTER && !overlay_channel_visible(channel)))
         return;
+
+    log_ring_add(LOG_KIND_CONSOLE, text);
 
     const int columns = g_wrap_chars > 8 ? g_wrap_chars : CON_WRAP_DEFAULT;
     char color = 0;
@@ -903,12 +901,6 @@ void overlay_scroll(int lines)
     g_overlay.scroll = (int)next;
 }
 
-void overlay_set_input(const char* text)
-{
-    if (text)
-        store_text(g_overlay.input, sizeof(g_overlay.input), text);
-}
-
 void overlay_set_edit(const char* text, int cursor, bool overwrite)
 {
     spin_lock(&g_overlay.text_lock);
@@ -980,12 +972,6 @@ void overlay_set_prompt(const char* prompt)
         store_text(g_overlay.prompt, sizeof(g_overlay.prompt), prompt);
 }
 
-void overlay_set_hint(const char* hint)
-{
-    if (hint)
-        store_text(g_overlay.hint, sizeof(g_overlay.hint), hint);
-}
-
 void overlay_set_visible(bool visible)
 {
     g_overlay.visible = visible;
@@ -1009,24 +995,4 @@ bool overlay_visible()
 bool overlay_log_visible()
 {
     return g_overlay.log_visible;
-}
-
-bool overlay_fps_visible()
-{
-    return g_overlay.fps_visible;
-}
-
-float overlay_fps()
-{
-    return g_overlay.fps_value;
-}
-
-void overlay_set_clock(overlay_clock_t clock)
-{
-    g_overlay.clock = clock;
-}
-
-void overlay_reset()
-{
-    memset((void*)&g_overlay, 0, sizeof(g_overlay));
 }

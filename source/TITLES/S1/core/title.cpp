@@ -4,7 +4,8 @@ static bool install()
 {
     g_iw = s1_engine();
 
-    s1_errors_install();
+    iw_errors_install();
+    iw_fastfiles_install();
     s1_mode_install();
     s1_localize_install();
     s1_lua_install();
@@ -23,11 +24,12 @@ static bool install()
     s1_content_install();
     s1_cards_install();
     s1_storage_install();
+    s1_graphics_install();
     iw_server_install();
-    s1_chat_install();
+    iw_chat_install();
     iw_kbm_install();
     s1_frame_install();
-    s1_commands_register();
+    iw_commands_register();
 
     return iw_console_install();
 }

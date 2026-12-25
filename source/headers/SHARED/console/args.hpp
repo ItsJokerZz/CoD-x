@@ -1,15 +1,15 @@
 #pragma once
 
 inline constexpr size_t CONSOLE_LINE_MAX = 4096;
-inline constexpr int CONSOLE_ARGS_MAX = 32;
 
 struct console_args_t
 {
-    int         argc;
-    const char* argv[CONSOLE_ARGS_MAX];
-    char        storage[CONSOLE_LINE_MAX + CONSOLE_ARGS_MAX];
+    int          argc = 0;
+    const char** argv = nullptr;
+    size_t       room = 0;
 
     console_args_t() = default;
+    ~console_args_t();
     console_args_t(const console_args_t&) = delete;
     console_args_t& operator=(const console_args_t&) = delete;
 };

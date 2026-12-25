@@ -100,7 +100,7 @@ void lua_parts_explain(const lua_script_parts_t* script, const char* folder, con
         if (!local)
             continue;
 
-        printf("[lua]   %s%d is %s.lua:%d\n", key, line, part, local);
+        log_info("lua", "  %s%d is %s.lua:%d", key, line, part, local);
         ++explained;
     }
 }

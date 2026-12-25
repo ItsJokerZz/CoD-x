@@ -2,7 +2,10 @@
 
 static constexpr size_t MAX_PROLOGUE = 32;
 static constexpr size_t DECODE_REACH = 16;
-static constexpr size_t STUB_SIZE = 0x1000;
+static constexpr size_t STUB_SIZE = 0x200;
+static constexpr size_t STUB_BLOCK_SIZE = 0x40000;
+static constexpr int STUB_BLOCKS_MAX = 32;
+static constexpr int64_t STUB_REACH = 0x70000000;
 static constexpr int RECORDS_FIRST = 64;
 static constexpr int HOOK_SYMBOL_COPIES = 8;
 static constexpr int PROT_ALL = PROT_READ | PROT_WRITE | PROT_EXEC;
@@ -199,16 +202,10 @@ static bool legacy_shape(uintptr_t address, size_t offset, insn_shape_t& shape)
     shape.size = hde64_disasm(at, &decoded);
 
     if ((decoded.flags & F_ERROR) || !shape.size)
-    {
-        printf("[hook] an instruction at the hook site can't be decoded\n");
         return false;
-    }
 
     if ((decoded.flags & F_RELATIVE) && (decoded.flags & F_IMM8))
-    {
-        printf("[hook] a short branch is in the bytes the hook replaces\n");
         return false;
-    }
 
     shape.ends_flow = ends_flow(decoded);
 
@@ -242,16 +239,10 @@ static bool decode_prologue(uintptr_t address, size_t min_size, prologue_t& prol
             return false;
 
         if (total + shape.size > MAX_PROLOGUE)
-        {
-            printf("[hook] the function start is too long to move\n");
             return false;
-        }
 
         if (shape.ends_flow && total + shape.size < min_size)
-        {
-            printf("[hook] the function ends before the hook fits\n");
             return false;
-        }
 
         prologue.insns[prologue.count++] = { total, shape.size, shape.has_disp ? total + shape.disp_at : 0, shape.has_disp };
         total += shape.size;
@@ -282,6 +273,122 @@ static bool within_rel32(uintptr_t from, uintptr_t to)
     return distance >= INT32_MIN && distance <= INT32_MAX;
 }
 
+struct stub_block_t
+{
+    uint8_t* base;
+    size_t used;
+};
+
+static stub_block_t g_stub_blocks[STUB_BLOCKS_MAX] = {};
+static int g_stub_block_count = 0;
+
+static void* stub_take(uintptr_t target, bool near_only)
+{
+    stub_block_t* chosen = nullptr;
+
+    for (int i = 0; i < g_stub_block_count && !chosen; ++i)
+    {
+        stub_block_t& block = g_stub_blocks[i];
+        const int64_t distance = (int64_t)(uintptr_t)block.base - (int64_t)target;
+
+        if (block.used + STUB_SIZE <= STUB_BLOCK_SIZE && distance > -STUB_REACH && distance < STUB_REACH)
+            chosen = &block;
+    }
+
+    if (!chosen && g_stub_block_count < STUB_BLOCKS_MAX)
+    {
+        void* base = map_near(target, STUB_BLOCK_SIZE, PROT_ALL);
+
+        if (!base && !near_only &&
+            (sceKernelMmap(nullptr, STUB_BLOCK_SIZE, PROT_ALL, MAP_PRIVATE | MAP_ANON, -1, 0, &base) < 0 || base == MAP_FAILED))
+            base = nullptr;
+
+        if (base && !unprotect((uintptr_t)base, STUB_BLOCK_SIZE))
+        {
+            sceKernelMunmap(base, STUB_BLOCK_SIZE);
+            base = nullptr;
+        }
+
+        if (base)
+        {
+            chosen = &g_stub_blocks[g_stub_block_count++];
+            chosen->base = (uint8_t*)base;
+            chosen->used = 0;
+        }
+    }
+
+    if (!chosen)
+        return nullptr;
+
+    uint8_t* const stub = chosen->base + chosen->used;
+    chosen->used += STUB_SIZE;
+    memset(stub, OP_INT3, STUB_SIZE);
+    return stub;
+}
+
+static void stub_give_back(void* stub)
+{
+    for (int i = 0; i < g_stub_block_count; ++i)
+    {
+        stub_block_t& block = g_stub_blocks[i];
+
+        if (block.used >= STUB_SIZE && (uint8_t*)stub == block.base + block.used - STUB_SIZE)
+        {
+            block.used -= STUB_SIZE;
+            return;
+        }
+    }
+}
+
+static bool stub_near(const void* stub, uintptr_t target)
+{
+    const int64_t distance = (int64_t)(uintptr_t)stub - (int64_t)target;
+    return distance > -STUB_REACH && distance < STUB_REACH;
+}
+
+static bool same_jump(const uint8_t* stub, uintptr_t to)
+{
+    uint8_t jump[ABS64_SIZE];
+
+    write_jump(jump, (uintptr_t)stub, to, true);
+
+    return !memcmp(stub, jump, sizeof(jump));
+}
+
+static void* known_jump(uintptr_t from, uintptr_t to)
+{
+    for (int i = 0; i < g_stub_block_count; ++i)
+        for (size_t at = 0; at < g_stub_blocks[i].used; at += STUB_SIZE)
+            if (stub_near(g_stub_blocks[i].base + at, from) && same_jump(g_stub_blocks[i].base + at, to))
+                return g_stub_blocks[i].base + at;
+
+    return nullptr;
+}
+
+uintptr_t hook_near_jump(uintptr_t from, uintptr_t to)
+{
+    spin_lock(&g_hooks.lock);
+
+    void* stub = known_jump(from, to);
+
+    if (!stub)
+    {
+        stub = stub_take(from, true);
+
+        if (stub && stub_near(stub, from))
+            write_jump((uint8_t*)stub, (uintptr_t)stub, to, true);
+        else if (stub)
+        {
+            stub_give_back(stub);
+            stub = nullptr;
+        }
+    }
+
+    spin_unlock(&g_hooks.lock);
+
+    return (uintptr_t)stub;
+}
+
 static bool relocate_prologue(const char* name, uintptr_t target, uint8_t* stub, const prologue_t& prologue)
 {
     memcpy(stub, (const void*)target, prologue.size);
@@ -301,13 +408,13 @@ static bool relocate_prologue(const char* name, uintptr_t target, uint8_t* stub,
 
         if (to >= target && to < target + prologue.size)
         {
-            printf("[hook] %s: an instruction refers back into the bytes being replaced\n", name);
+            log_warning("hook", "%s: an instruction refers back into the bytes being replaced", name);
             return false;
         }
 
         if (!within_rel32(next, to))
         {
-            printf("[hook] %s: the stub is too far away to move an instruction\n", name);
+            log_warning("hook", "%s: the stub is too far away to move an instruction", name);
             return false;
         }
 
@@ -323,14 +430,14 @@ static bool install_hook(const char* name, uintptr_t target, void* detour, void*
     if (!valid_address(target))
     {
         if (target)
-            printf("[hook] %s skipped, bad address\n", name);
+            log_warning("hook", "%s skipped, bad address", name);
 
         return false;
     }
 
     if (!readable(target, MAX_PROLOGUE + DECODE_REACH))
     {
-        printf("[hook] %s skipped, the address isn't readable\n", name);
+        log_warning("hook", "%s skipped, the address isn't readable", name);
         return false;
     }
 
@@ -338,41 +445,39 @@ static bool install_hook(const char* name, uintptr_t target, void* detour, void*
     {
         if (g_hooks.records[i].target == target)
         {
-            printf("[hook] %s skipped, already hooked\n", name);
+            log_warning("hook", "%s skipped, already hooked", name);
             return false;
         }
     }
 
     if (!reserve_record())
     {
-        printf("[hook] %s skipped, no memory to record it\n", name);
+        log_warning("hook", "%s skipped, no memory to record it", name);
         return false;
     }
 
     prologue_t prologue;
 
     if (!decode_prologue(target, REL32_SIZE, prologue))
-        return false;
-
-    void* page = map_near(target, STUB_SIZE, PROT_ALL);
-    const bool absolute = !page;
-
-    if (absolute)
     {
-        if (!decode_prologue(target, ABS64_SIZE, prologue))
-            return false;
-
-        if (sceKernelMmap(nullptr, STUB_SIZE, PROT_ALL, MAP_PRIVATE | MAP_ANON, -1, 0, &page) < 0 || !page || page == MAP_FAILED)
-        {
-            printf("[hook] %s: no memory for the stub\n", name);
-            return false;
-        }
+        log_warning("hook", "%s skipped, its first instructions cannot be moved", name);
+        return false;
     }
 
-    if (!unprotect((uintptr_t)page, STUB_SIZE))
+    void* page = stub_take(target, false);
+
+    if (!page)
     {
-        printf("[hook] %s: can't make the stub executable\n", name);
-        sceKernelMunmap(page, STUB_SIZE);
+        log_warning("hook", "%s: no memory for the stub", name);
+        return false;
+    }
+
+    const bool absolute = !stub_near(page, target);
+
+    if (absolute && !decode_prologue(target, ABS64_SIZE, prologue))
+    {
+        log_warning("hook", "%s skipped, its first instructions cannot be moved", name);
+        stub_give_back(page);
         return false;
     }
 
@@ -383,14 +488,14 @@ static bool install_hook(const char* name, uintptr_t target, void* detour, void*
 
     if (!absolute && !direct && !within_rel32(target + REL32_SIZE, (uintptr_t)bridge))
     {
-        printf("[hook] %s: no rel32 path to the detour\n", name);
-        sceKernelMunmap(page, STUB_SIZE);
+        log_warning("hook", "%s: no rel32 path to the detour", name);
+        stub_give_back(page);
         return false;
     }
 
     if (!relocate_prologue(name, target, stub, prologue))
     {
-        sceKernelMunmap(page, STUB_SIZE);
+        stub_give_back(page);
         return false;
     }
 
@@ -406,7 +511,7 @@ static bool install_hook(const char* name, uintptr_t target, void* detour, void*
     if (!patch_code(target, patch, prologue.size))
     {
         *stub_slot = nullptr;
-        sceKernelMunmap(page, STUB_SIZE);
+        stub_give_back(page);
         return false;
     }
 
@@ -447,14 +552,14 @@ static bool install_mid(const char* name, uintptr_t target, hook_mid_t handler)
 {
     if (!valid_address(target) || !readable(target, MAX_PROLOGUE + DECODE_REACH))
     {
-        printf("[hook] %s skipped, bad address\n", name);
+        log_warning("hook", "%s skipped, bad address", name);
         return false;
     }
 
     for (int i = 0; i < g_hooks.count; ++i)
         if (g_hooks.records[i].target == target)
         {
-            printf("[hook] %s skipped, already hooked\n", name);
+            log_warning("hook", "%s skipped, already hooked", name);
             return false;
         }
 
@@ -464,19 +569,16 @@ static bool install_mid(const char* name, uintptr_t target, hook_mid_t handler)
     prologue_t moved;
 
     if (!decode_prologue(target, REL32_SIZE, moved))
-        return false;
-
-    void* page = map_near(target, STUB_SIZE, PROT_ALL);
-
-    if (!page)
     {
-        printf("[hook] %s: no stub memory within reach\n", name);
+        log_warning("hook", "%s skipped, its first instructions cannot be moved", name);
         return false;
     }
 
-    if (!unprotect((uintptr_t)page, STUB_SIZE))
+    void* page = stub_take(target, true);
+
+    if (!page || !stub_near(page, target))
     {
-        sceKernelMunmap(page, STUB_SIZE);
+        log_warning("hook", "%s: no stub memory within reach", name);
         return false;
     }
 
@@ -499,7 +601,7 @@ static bool install_mid(const char* name, uintptr_t target, hook_mid_t handler)
 
     if (!relocate_prologue(name, target, stub + moved_at, moved))
     {
-        sceKernelMunmap(page, STUB_SIZE);
+        stub_give_back(page);
         return false;
     }
 
@@ -515,7 +617,7 @@ static bool install_mid(const char* name, uintptr_t target, hook_mid_t handler)
 
     if (!patch_code(target, patch, moved.size))
     {
-        sceKernelMunmap(page, STUB_SIZE);
+        stub_give_back(page);
         return false;
     }
 
@@ -547,28 +649,6 @@ bool hook_function(const char* name, uint64_t target, void* detour, void** stub_
     return ok;
 }
 
-bool hook_function_checked(const char* name, uint64_t target, const char* expect, void* detour, void** stub_slot)
-{
-    if (!name || !detour || !stub_slot)
-        return false;
-
-    pattern_t pattern;
-
-    if (!pattern_parse(expect, pattern))
-    {
-        printf("[hook] %s skipped, bad pattern\n", name);
-        return false;
-    }
-
-    if (!pattern_match((uintptr_t)target, pattern))
-    {
-        printf("[hook] %s does not match this build\n", name);
-        return false;
-    }
-
-    return hook_function(name, target, detour, stub_slot);
-}
-
 bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original_slot)
 {
     if (!name || !detour || !original_slot)
@@ -577,7 +657,7 @@ bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original
     if (!valid_address(slot) || slot % sizeof(void*) || !readable(slot, sizeof(void*)))
     {
         if (slot)
-            printf("[hook] %s skipped, bad address\n", name);
+            log_warning("hook", "%s skipped, bad address", name);
 
         return false;
     }
@@ -587,7 +667,7 @@ bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original
 
     if (original == detour)
     {
-        printf("[hook] %s skipped, already hooked\n", name);
+        log_warning("hook", "%s skipped, already hooked", name);
         return false;
     }
 
@@ -596,7 +676,7 @@ bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original
     if (!patch_code(slot, &detour, sizeof(detour)))
     {
         *original_slot = nullptr;
-        printf("[hook] %s skipped, the import slot cannot be written\n", name);
+        log_warning("hook", "%s skipped, the import slot cannot be written", name);
         return false;
     }
 
@@ -609,7 +689,7 @@ bool hook_import(const char* name, const void* function, void* detour, void** or
 
     if (!slot)
     {
-        printf("[hook] %s skipped, the game does not import it\n", name);
+        log_warning("hook", "%s skipped, the game does not import it", name);
         return false;
     }
 
@@ -642,9 +722,9 @@ bool hook_kernel_import(const char* name, void* detour, void** original_slot)
     }
 
     if (!copies)
-        printf("[hook] %s skipped, no loaded module exports %s\n", name, name);
+        log_warning("hook", "%s skipped, no loaded module exports %s", name, name);
     else
-        printf("[hook] %s skipped, the game does not import it\n", name);
+        log_warning("hook", "%s skipped, the game does not import it", name);
 
     return false;
 }
@@ -657,10 +737,12 @@ void hook_release_all()
         sceKernelUsleep(DRAIN_US);
 
     for (int i = 0; i < g_hooks.count; ++i)
-    {
         *g_hooks.records[i].slot = nullptr;
-        sceKernelMunmap(g_hooks.records[i].page, STUB_SIZE);
-    }
+
+    for (int i = 0; i < g_stub_block_count; ++i)
+        sceKernelMunmap(g_stub_blocks[i].base, STUB_BLOCK_SIZE);
+
+    g_stub_block_count = 0;
 
     codx_free(g_hooks.records);
     g_hooks.records = nullptr;

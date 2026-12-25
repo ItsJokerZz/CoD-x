@@ -315,16 +315,15 @@ static void* Key_GetCommandAssignmentInternal_s = nullptr;
 static void* Sys_ShowKeyboard_s = nullptr;
 static void* scePadSetVibration_s = nullptr;
 
+using set_vibration_t = int (*)(int32_t handle, const uint8_t* motors);
+
 static int scePadSetVibration_d(int32_t handle, const uint8_t* motors)
 {
-    if (g_kbm_last && motors)
-    {
-        const uint8_t still[2] = { 0, 0 };
-        return ((int (*)(int32_t, const uint8_t*))scePadSetVibration_s)(handle, still);
-    }
+    static const uint8_t still[2] = { 0, 0 };
 
-    return ((int (*)(int32_t, const uint8_t*))scePadSetVibration_s)(handle, motors);
+    return ((set_vibration_t)scePadSetVibration_s)(handle, g_kbm_last && motors ? still : motors);
 }
+
 static void* IsGamepadEnabled_s = nullptr;
 static bool g_prompts_kbm = false;
 
@@ -598,8 +597,6 @@ static void stance_set(int16_t mode)
 
 static void press(int key, const char* command, action_t action)
 {
-    char line[64];
-
     switch (action.kind)
     {
     case ACTION_PRESS:
@@ -632,8 +629,7 @@ static void press(int key, const char* command, action_t action)
         input_request(INPUT_REQUEST_CONSOLE, CLIENT);
         break;
     case ACTION_EXEC:
-        snprintf(line, sizeof(line), "%s\n", command);
-        cbuf(line);
+        cbuf((std::string(command) + "\n").c_str());
         break;
     case ACTION_STANCE:
         stance_set(action.value);
@@ -785,7 +781,6 @@ static void capture_frame()
         cbuf(CAPTURE_CLEAR);
         g_capture_since = 0;
         g_refresh_in = REFRESH_DELAY;
-        printf("[kbm] no key was pressed for %s, the bind was left as it was\n", command);
     }
 }
 
@@ -935,18 +930,17 @@ static void ime_event(void*, const SceImeEvent* event)
         break;
     }
     case SCE_IME_KEYBOARD_EVENT_CONNECTION:
-        printf("[kbm] a USB keyboard was connected\n");
+        log_info("kbm", "keyboard connected");
         break;
     case SCE_IME_KEYBOARD_EVENT_DISCONNECTION:
         release_all();
         edit_keyboard_lost();
-        printf("[kbm] the USB keyboard was disconnected\n");
+        log_info("kbm", "keyboard disconnected");
         break;
     case SCE_IME_KEYBOARD_EVENT_ABORT:
         release_all();
         edit_keyboard_lost();
         g_keyboard_reopen = true;
-        printf("[kbm] the system closed the keyboard, held keys were released, it reopens in a moment\n");
         break;
     default:
         break;
@@ -969,7 +963,7 @@ static void keyboard_frame()
             if (loaded != 0 && !module_loaded(IME_MODULE))
             {
                 g_keyboard_failed = true;
-                printf("[kbm] the keyboard library did not load (0x%08X), keyboards are off\n", (uint32_t)loaded);
+                log_warning("kbm", "the keyboard library did not load (0x%08X), keyboards are off", (uint32_t)loaded);
                 return;
             }
         }
@@ -987,7 +981,7 @@ static void keyboard_frame()
         if (opened < 0)
         {
             if (opened != last_failure)
-                printf("[kbm] the keyboard could not be opened (0x%08X), CoD-x keeps trying\n", (uint32_t)opened);
+                log_warning("kbm", "the keyboard could not be opened (0x%08X), CoD-x keeps trying", (uint32_t)opened);
 
             last_failure = opened;
             return;
@@ -1338,17 +1332,13 @@ static bool vk_text_valid(const char* text)
     return visible;
 }
 
-using set_dvar_string_t = void (*)(const char* dvar, const char* value);
-
 static bool vk_open()
 {
     char state[96];
 
     snprintf(state, sizeof(state), "%d wait %d %d %d", g_vk_serial, g_vk_limit, g_vk_type, g_vk_verify ? 1 : 0);
-    const set_dvar_string_t set = g_iw->set_dvar_string ? g_iw->set_dvar_string : (set_dvar_string_t)(g_base + g_iw->Dvar_SetStringByName);
-
-    set(VK_TEXT_DVAR, g_vk_initial);
-    set(VK_RESULT_DVAR, state);
+    iw_set_dvar(VK_TEXT_DVAR, g_vk_initial);
+    iw_set_dvar(VK_RESULT_DVAR, state);
     return true;
 }
 
@@ -1374,7 +1364,7 @@ static void Sys_ShowKeyboard_d(int controller, const char* title, const char* in
     if (vk_open())
         return;
 
-    printf("[kbm] the PC keyboard popup could not be requested, using the system keyboard\n");
+    log_warning("kbm", "the PC keyboard popup could not be requested, using the system keyboard");
 
     g_vk_callback = 0;
     ((show_keyboard_t)Sys_ShowKeyboard_s)(controller, title, initial, limit, verify, type, callback);
@@ -1442,7 +1432,7 @@ static void vk_frame()
         const uintptr_t callback = g_vk_callback;
 
         g_vk_callback = 0;
-        printf("[kbm] the PC keyboard popup did not open, using the system keyboard\n");
+        log_warning("kbm", "the PC keyboard popup did not open, using the system keyboard");
         ((show_keyboard_t)Sys_ShowKeyboard_s)(g_vk_controller, g_vk_title, g_vk_initial, g_vk_limit, g_vk_verify ? 1 : 0, g_vk_type, callback);
         return;
     }
@@ -1520,20 +1510,20 @@ bool iw_kbm_install()
     const bool prompts = HOOK(Key_GetCommandAssignmentInternal, g_base + g_iw->Key_GetCommandAssignmentInternal);
 
     if (!prompts)
-        printf("[kbm] the key name lookup could not be hooked, prompts keep showing pad buttons\n");
+        log_warning("kbm", "the key name lookup could not be hooked, prompts keep showing pad buttons");
 
     const bool menus = HOOK_POINTER(IsGamepadEnabled, g_base + g_iw->IsGamepadEnabled_slot);
 
     if (!menus)
-        printf("[kbm] Engine.IsGamepadEnabled could not be hooked, menus keep showing pad buttons\n");
+        log_warning("kbm", "Engine.IsGamepadEnabled could not be hooked, menus keep showing pad buttons");
 
     const bool fields = HOOK(Sys_ShowKeyboard, g_base + g_iw->Sys_ShowKeyboard);
 
     if (!fields)
-        printf("[kbm] the on-screen keyboard could not be hooked, text fields keep using it\n");
+        log_warning("kbm", "the on-screen keyboard could not be hooked, text fields keep using it");
 
-    if (!HOOK(scePadSetVibration, g_base + g_iw->scePadSetVibration))
-        printf("[kbm] pad rumble could not be hooked, it keeps going while you play on keyboard and mouse\n");
+    if (!module_loaded(PAD_MODULE) || !HOOK_IMPORT(scePadSetVibration))
+        log_warning("kbm", "pad rumble could not be hooked, it keeps going on keyboard and mouse");
 
     return prompts && menus && fields;
 }
@@ -1555,7 +1545,6 @@ void iw_kbm_frame()
         g_mouse = mouse_start();
         cbuf(VK_DVARS);
         cbuf(KBM_ACTIVE_OFF);
-        printf("[kbm] keyboard and mouse support started%s\n", g_mouse ? "" : " (no mouse library)");
     }
 
     const bool ui = (catchers() & CATCHER_UI) != 0;

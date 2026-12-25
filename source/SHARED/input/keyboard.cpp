@@ -8,6 +8,7 @@ static constexpr int KEYBOARD_USER = 0xFE;
 
 static wchar_t g_text[KEYBOARD_TEXT_MAX];
 static wchar_t g_title[TITLE_CHARS];
+static volatile int g_opened = 0;
 
 static void widen(const char* in, wchar_t* out, size_t size)
 {
@@ -37,16 +38,16 @@ static bool dialog_available()
     return module_loaded(SYSMODULE_MODULE) && sceSysmoduleLoadModule(SCE_SYSMODULE_IME_DIALOG) >= 0 && module_loaded(IME_MODULE);
 }
 
-bool keyboard_open(const char* title, const char* initial, char* out, size_t size, const volatile int* cancel)
+bool keyboard_opened()
 {
-    if (!out || !size)
-        return false;
+    return g_opened != 0;
+}
 
-    out[0] = 0;
-
+static bool run_dialog(const char* title, const char* initial, char* out, size_t size, const volatile int* cancel, keyboard_kind kind)
+{
     if (!dialog_available())
     {
-        printf("[keyboard] the IME dialog is not loaded in this game\n");
+        log_warning("keyboard", "the IME dialog is not loaded in this game");
         return false;
     }
 
@@ -66,9 +67,12 @@ bool keyboard_open(const char* title, const char* initial, char* out, size_t siz
     param.inputTextBuffer = g_text;
     param.title = g_title;
 
+    if (kind != keyboard_kind::Text)
+        param.option = SCE_IME_OPTION_NO_AUTO_CAPITALIZATION | SCE_IME_OPTION_NO_LEARNING | (kind == keyboard_kind::Password ? SCE_IME_OPTION_PASSWORD : 0);
+
     if (sceImeDialogInit(&param, nullptr) < 0)
     {
-        printf("[keyboard] the IME dialog would not open\n");
+        log_warning("keyboard", "the IME dialog would not open");
         return false;
     }
 
@@ -107,6 +111,24 @@ bool keyboard_open(const char* title, const char* initial, char* out, size_t siz
     }
 
     sceImeDialogTerm();
+    secure_zero(g_text, sizeof(g_text));
+
+    return typed;
+}
+
+bool keyboard_open(const char* title, const char* initial, char* out, size_t size, const volatile int* cancel, keyboard_kind kind)
+{
+    if (!out || !size)
+        return false;
+
+    out[0] = 0;
+
+    if (__sync_lock_test_and_set(&g_opened, 1))
+        return false;
+
+    const bool typed = run_dialog(title, initial, out, size, cancel, kind);
+
+    __sync_lock_release(&g_opened);
 
     return typed;
 }

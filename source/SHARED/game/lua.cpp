@@ -48,37 +48,6 @@ static bool push_slot(uintptr_t state, uint32_t type, uint64_t payload)
     return true;
 }
 
-int lua_argc(uintptr_t state)
-{
-    uintptr_t base, top;
-
-    if (!read_frame(state, &base, &top))
-        return -1;
-
-    return (int)((top - base) / LUA_SLOT_SIZE);
-}
-
-int lua_arg_type(uintptr_t state, int index)
-{
-    uintptr_t slot;
-
-    if (!arg_slot(state, index, &slot))
-        return -1;
-
-    return (int)(*(const uint32_t*)slot & LUA_TYPE_MASK);
-}
-
-bool lua_arg_bool(uintptr_t state, int index, bool* out)
-{
-    uintptr_t slot;
-
-    if (!out || !arg_slot(state, index, &slot) || (*(const uint32_t*)slot & LUA_TYPE_MASK) != LUA_BOOL)
-        return false;
-
-    *out = (slot_payload(slot) & 0xFF) != 0;
-    return true;
-}
-
 bool lua_arg_number(uintptr_t state, int index, float* out)
 {
     uintptr_t slot;
@@ -159,11 +128,6 @@ bool lua_set_arg_int(uintptr_t state, int index, int32_t value)
     memcpy(&bits, &number, sizeof(bits));
     *(uint64_t*)(slot + SLOT_PAYLOAD) = bits;
     return true;
-}
-
-bool lua_push_nil(uintptr_t state)
-{
-    return push_slot(state, LUA_NIL, 0);
 }
 
 bool lua_push_bool(uintptr_t state, bool value)

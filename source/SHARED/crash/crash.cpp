@@ -131,7 +131,6 @@ static constexpr int SAMPLE_FRAMES = 12;
 static constexpr int SAMPLES_PER_STALL = 8;
 static constexpr int SAMPLE_WAIT_STEPS = 50;
 static constexpr unsigned SAMPLE_WAIT_US = 2000;
-static constexpr size_t SAMPLE_LINE = 1536;
 static constexpr const char* THREAD_KILL_NAMES[] = { "pthread_kill", "scePthreadKill", "_pthread_kill" };
 static constexpr const char* ID_KILL_NAMES[] = { "thr_kill", "_thr_kill", "__sys_thr_kill" };
 
@@ -165,6 +164,18 @@ static crash_state_t g_crash;
 static uint8_t* g_alt_pool = nullptr;
 static volatile uint32_t g_alt_used[ALT_STACK_SLOTS / ALT_SLOT_BITS];
 static crash_frames_t g_frames;
+
+static constexpr int WORKERS_MAX = 8;
+static constexpr char WORKER_PREFIX[] = "jobqueue";
+
+struct worker_entry_t
+{
+    ScePthread thread;
+    char       name[32];
+};
+
+static worker_entry_t g_workers[WORKERS_MAX] = {};
+static int g_worker_count = 0;
 static module_table_t g_modules;
 static char g_report[CRASH_REPORT_MAX];
 static char g_first_look[CRASH_FIRST_LOOK_MAX];
@@ -533,6 +544,16 @@ static void* crash_thread_entry(void* user)
     return result;
 }
 
+static void add_worker(ScePthread thread, const char* name)
+{
+    if (g_worker_count >= WORKERS_MAX)
+        return;
+
+    str_copy(g_workers[g_worker_count].name, sizeof(g_workers[0].name), name);
+    g_workers[g_worker_count].thread = thread;
+    ++g_worker_count;
+}
+
 int crash_thread_create(crash_thread_create_t create, ScePthread* thread, const ScePthreadAttr* attr, void* (*entry)(void*), void* arg, const char* name)
 {
     if (!create)
@@ -550,6 +571,8 @@ int crash_thread_create(crash_thread_create_t create, ScePthread* thread, const 
 
     if (result != 0)
         codx_free(start);
+    else if (name && !strncmp(name, WORKER_PREFIX, sizeof(WORKER_PREFIX) - 1))
+        add_worker(*thread, name);
 
     return result;
 }
@@ -707,7 +730,7 @@ static void hook_libc_fatals()
 
     if (!libc)
     {
-        printf("[crash] %s is not loaded, its fatal calls are not watched\n", LIBC_MODULE);
+        log_warning("crash", "%s is not loaded, its fatal calls are not watched", LIBC_MODULE);
         return;
     }
 
@@ -733,7 +756,7 @@ static void hook_libc_fatals()
     crash_set_symbols(symbol_near);
 
     if (missing_used)
-        printf("[crash] %s calls not watched: %s\n", LIBC_MODULE, missing);
+        log_warning("crash", "%s calls not watched: %s", LIBC_MODULE, missing);
 }
 
 void crash_boot_watch()
@@ -810,7 +833,7 @@ void crash_stall_thread(const ScePthread* slot, const char* name)
     }
 }
 
-static void sample_thread(uint64_t stalled_us, ScePthread thread, const char* name)
+static void sample_thread_locked(uint64_t stalled_us, ScePthread thread, const char* name)
 {
     g_sample.ready = 0;
     __sync_synchronize();
@@ -822,7 +845,7 @@ static void sample_thread(uint64_t stalled_us, ScePthread thread, const char* na
 
     if (sent != 0)
     {
-        printf("[crash] the main thread could not be sampled during the stall (%s returned %d), stall samples are off\n", g_kill_name, sent);
+        log_warning("crash", "the main thread could not be sampled during the stall (%s returned %d), stall samples are off", g_kill_name, sent);
         g_thread_kill = nullptr;
         g_id_kill = nullptr;
         return;
@@ -833,36 +856,245 @@ static void sample_thread(uint64_t stalled_us, ScePthread thread, const char* na
 
     if (!g_sample.ready)
     {
-        printf("[crash] no frame for %llu s, the %s thread did not answer the sample\n", (unsigned long long)(stalled_us / MICROSECONDS), name);
+        log_warning("crash", "no frame for %llu s, the %s thread did not answer the sample", (unsigned long long)(stalled_us / MICROSECONDS), name);
         return;
     }
 
     const crash_game_t game = game_range();
-    char line[SAMPLE_LINE];
     char where[128];
-    size_t used = 0;
 
     if (!crash_where(where, sizeof(where), g_sample.rip, game, g_modules))
         snprintf(where, sizeof(where), "%llx", (unsigned long long)g_sample.rip);
 
-    line[0] = 0;
+    log_info("crash", "no frame for %llu s, the %s thread is in %s", (unsigned long long)(stalled_us / MICROSECONDS), name, where);
 
-    for (int i = 0; i < g_sample.count && used + 1 < sizeof(line); ++i)
+    if (!g_sample.count)
+        log_info("crash", "  called from nothing readable");
+
+    for (int i = 0; i < g_sample.count; ++i)
     {
         char caller[128];
 
         if (!crash_where(caller, sizeof(caller), g_sample.frames[i], game, g_modules))
             snprintf(caller, sizeof(caller), "%llx", (unsigned long long)g_sample.frames[i]);
 
-        const int wrote = snprintf(line + used, sizeof(line) - used, "%s%s", i ? " < " : "", caller);
+        log_info("crash", "  called from %s", caller);
+    }
+}
 
-        if (wrote <= 0)
-            break;
+static constexpr uint64_t SLOW_FRAME_US = 50 * 1000;
+static constexpr uint64_t SLOW_FRAME_LIMIT_US = 1000 * 1000;
+static constexpr unsigned PROFILE_STEP_US = 4 * 1000;
+static constexpr uint64_t PROFILE_GAP_US = 12 * 1000;
+static constexpr uint64_t PROFILE_REPORT_US = 10ull * 1000 * 1000;
+static constexpr int PROFILE_SPOTS = 64;
+static constexpr int PROFILE_DEPTH = 5;
+static constexpr int PROFILE_PRINT = 8;
+static constexpr unsigned PROFILE_WAIT_STEPS = 50;
+static constexpr unsigned PROFILE_WAIT_US = 200;
 
-        used += (size_t)wrote < sizeof(line) - used ? (size_t)wrote : sizeof(line) - used - 1;
+struct profile_spot_t
+{
+    const char* thread;
+    uint64_t    at[PROFILE_DEPTH];
+    int         depth;
+    uint32_t    hits;
+};
+
+static profile_spot_t g_spots[PROFILE_SPOTS];
+static int g_spot_count = 0;
+static uint32_t g_spot_other = 0;
+static uint32_t g_slow_frames = 0;
+static uint32_t g_all_frames = 0;
+static uint64_t g_slowest_us = 0;
+static volatile int g_sample_lock = 0;
+static ScePthread g_profiler;
+static bool g_profiler_running = false;
+
+static bool grab_sample(ScePthread thread, uint64_t* at, int* depth)
+{
+    spin_lock(&g_sample_lock);
+
+    g_sample.ready = 0;
+    __sync_synchronize();
+
+    const int sent = thread ? (g_thread_kill ? g_thread_kill(thread, g_sample_signal) : -1)
+                            : (g_thread_kill ? g_thread_kill(g_main_thread, g_sample_signal) : (g_id_kill ? g_id_kill((long)g_main_id, g_sample_signal) : -1));
+    bool got = false;
+
+    if (sent == 0)
+    {
+        for (unsigned i = 0; i < PROFILE_WAIT_STEPS && !g_sample.ready; ++i)
+            sceKernelUsleep(PROFILE_WAIT_US);
+
+        if (g_sample.ready)
+        {
+            at[0] = g_sample.rip;
+            *depth = 1;
+
+            for (int i = 0; i < g_sample.count && *depth < PROFILE_DEPTH; ++i)
+                at[(*depth)++] = g_sample.frames[i];
+
+            got = true;
+        }
     }
 
-    printf("[crash] no frame for %llu s, the %s thread is in %s; called from %s\n", (unsigned long long)(stalled_us / MICROSECONDS), name, where, line[0] ? line : "nothing readable");
+    spin_unlock(&g_sample_lock);
+    return got;
+}
+
+static void profile_record(const char* thread, const uint64_t* at, int depth)
+{
+    for (int i = 0; i < g_spot_count; ++i)
+    {
+        profile_spot_t& spot = g_spots[i];
+
+        if (spot.thread == thread && spot.depth == depth && !memcmp(spot.at, at, sizeof(uint64_t) * (size_t)depth))
+        {
+            ++spot.hits;
+            return;
+        }
+    }
+
+    if (g_spot_count >= PROFILE_SPOTS)
+    {
+        ++g_spot_other;
+        return;
+    }
+
+    profile_spot_t& spot = g_spots[g_spot_count++];
+
+    spot.thread = thread;
+    memcpy(spot.at, at, sizeof(uint64_t) * (size_t)depth);
+    spot.depth = depth;
+    spot.hits = 1;
+}
+
+static void profile_take()
+{
+    uint64_t at[PROFILE_DEPTH];
+    int depth = 0;
+
+    if (grab_sample(nullptr, at, &depth))
+        profile_record("main", at, depth);
+
+    for (int i = 0; i < EXTRA_THREADS && g_extra_thread[i]; ++i)
+    {
+        const ScePthread thread = *g_extra_thread[i];
+
+        if (thread && g_thread_kill && grab_sample(thread, at, &depth))
+            profile_record(g_extra_name[i], at, depth);
+    }
+}
+
+static void profile_report(uint64_t span_us)
+{
+    if (g_slow_frames)
+    {
+        log_info("frames", "%u of %u frame(s) in the last %llu s took over %llu ms (the slowest %llu ms); where the threads were during them:", g_slow_frames, g_all_frames,
+            (unsigned long long)(span_us / MICROSECONDS), (unsigned long long)(SLOW_FRAME_US / 1000), (unsigned long long)(g_slowest_us / 1000));
+
+        const crash_game_t game = game_range();
+
+        for (int printed = 0; printed < PROFILE_PRINT; ++printed)
+        {
+            int best = -1;
+
+            for (int i = 0; i < g_spot_count; ++i)
+                if (g_spots[i].hits && (best < 0 || g_spots[i].hits > g_spots[best].hits))
+                    best = i;
+
+            if (best < 0)
+                break;
+
+            profile_spot_t& spot = g_spots[best];
+            char line[640];
+            size_t used = (size_t)snprintf(line, sizeof(line), "[frames]   %s, %u sample(s):", spot.thread, spot.hits);
+
+            for (int i = 0; i < spot.depth && used < sizeof(line); ++i)
+            {
+                char where[128];
+
+                if (!crash_where(where, sizeof(where), spot.at[i], game, g_modules))
+                    snprintf(where, sizeof(where), "%llx", (unsigned long long)spot.at[i]);
+
+                used += (size_t)snprintf(line + used, sizeof(line) - used, "%s %s", i ? " <-" : "", where);
+            }
+
+            log_info("game", "%s", line);
+            spot.hits = 0;
+        }
+
+        if (g_spot_other)
+            log_info("frames", "  %u more sample(s) at other places", g_spot_other);
+    }
+
+    g_spot_count = 0;
+    g_spot_other = 0;
+    g_slow_frames = 0;
+    g_all_frames = 0;
+    g_slowest_us = 0;
+}
+
+static void* profiler(void*)
+{
+    uint64_t seen = g_frames.count;
+    uint64_t started = sceKernelGetProcessTime();
+    uint64_t previous_us = SLOW_FRAME_LIMIT_US;
+    uint64_t last_sample = 0;
+    uint64_t report_at = started;
+
+    while (!g_crash.keeper_stop)
+    {
+        sceKernelUsleep(PROFILE_STEP_US);
+
+        const uint64_t now = sceKernelGetProcessTime();
+        const uint64_t count = g_frames.count;
+
+        if (count != seen)
+        {
+            const uint64_t took = now - started;
+
+            if (previous_us < SLOW_FRAME_LIMIT_US && took < SLOW_FRAME_LIMIT_US)
+            {
+                ++g_all_frames;
+
+                if (took >= SLOW_FRAME_US)
+                {
+                    ++g_slow_frames;
+
+                    if (took > g_slowest_us)
+                        g_slowest_us = took;
+                }
+            }
+
+            g_all_frames += (uint32_t)(count - seen - 1);
+            previous_us = took;
+            seen = count;
+            started = now;
+        }
+        else if (count && previous_us < SLOW_FRAME_US * 2 && now - started >= SLOW_FRAME_US && now - started < SLOW_FRAME_LIMIT_US && now - last_sample >= PROFILE_GAP_US &&
+                 (g_thread_kill || g_id_kill))
+        {
+            last_sample = now;
+            profile_take();
+        }
+
+        if (now - report_at >= PROFILE_REPORT_US)
+        {
+            profile_report(now - report_at);
+            report_at = now;
+        }
+    }
+
+    return nullptr;
+}
+
+static void sample_thread(uint64_t stalled_us, ScePthread thread, const char* name)
+{
+    spin_lock(&g_sample_lock);
+    sample_thread_locked(stalled_us, thread, name);
+    spin_unlock(&g_sample_lock);
 }
 
 static void watch_frames()
@@ -884,7 +1116,7 @@ static void watch_frames()
     if (count != g_frames.seen)
     {
         if (g_frames.stalled)
-            printf("[crash] the main thread finished a frame again after %llu s\n", (unsigned long long)((now - g_frames.since) / MICROSECONDS));
+            log_info("crash", "the main thread finished a frame again after %llu s", (unsigned long long)((now - g_frames.since) / MICROSECONDS));
 
         g_frames.seen = count;
         g_frames.since = now;
@@ -907,14 +1139,17 @@ static void watch_frames()
             if (thread)
                 sample_thread(now - g_frames.since, thread, g_extra_name[i]);
             else
-                printf("[crash] no frame for %llu s, no thread is the %s right now\n", (unsigned long long)((now - g_frames.since) / MICROSECONDS), g_extra_name[i]);
+                log_info("crash", "no frame for %llu s, no thread is the %s right now", (unsigned long long)((now - g_frames.since) / MICROSECONDS), g_extra_name[i]);
         }
+
+        for (int i = 0; i < g_worker_count; ++i)
+            sample_thread(now - g_frames.since, g_workers[i].thread, g_workers[i].name);
     }
 
     if (!g_frames.stalled && now - g_frames.since >= STALL_US)
     {
         g_frames.stalled = true;
-        printf("[crash] the main thread has not finished a frame for %llu s (a long load or a freeze)\n", (unsigned long long)((now - g_frames.since) / MICROSECONDS));
+        log_warning("crash", "the main thread has not finished a frame for %llu s (a long load or a freeze)", (unsigned long long)((now - g_frames.since) / MICROSECONDS));
     }
 }
 
@@ -959,6 +1194,14 @@ bool crash_frames_started()
     return g_frames.count != 0;
 }
 
+uint64_t crash_frame_age()
+{
+    const uint64_t since = g_frames.since;
+    const uint64_t now = sceKernelGetProcessTime();
+
+    return g_frames.count && since && g_frames.count == g_frames.seen && now > since ? now - since : 0;
+}
+
 void crash_set_filter(crash_filter_t filter)
 {
     g_crash.filter = filter;
@@ -993,7 +1236,7 @@ void crash_check()
         char where[128];
 
         g_crash.previous[sig] = current;
-        printf("[crash] something replaced the %s handler (%s), reports are back on and it still runs after each one\n", crash_signal_name(sig), previous_text((uintptr_t)current.sa_handler, where, sizeof(where)));
+        log_info("crash", "something replaced the %s handler (%s), reports are back on and it still runs after each one", crash_signal_name(sig), previous_text((uintptr_t)current.sa_handler, where, sizeof(where)));
     }
 }
 
@@ -1018,7 +1261,7 @@ bool crash_install()
             g_crash.alt_stack = (alt_stack_t)any_symbol(name);
 
     if (g_crash.alt_stack && !g_alt_pool && !alt_pool_create())
-        printf("[crash] emergency stacks are off: %zu MB of direct memory for them could not be mapped\n", ALT_POOL_SIZE >> 20);
+        log_warning("crash", "emergency stacks are off: %zu MB of direct memory for them could not be mapped", ALT_POOL_SIZE >> 20);
 
     g_crash.thread_self = (thread_self_t)resolve_import((const void*)&scePthreadSelf, "scePthreadSelf");
     g_crash.thread_name = (thread_name_t)resolve_import((const void*)&scePthreadGetname, "scePthreadGetname");
@@ -1028,7 +1271,7 @@ bool crash_install()
 
     if (!g_crash.set_action)
     {
-        printf("[crash] sigaction is not available, so crashes are not logged\n");
+        log_warning("crash", "sigaction is not available, so crashes are not logged");
         return false;
     }
 
@@ -1053,7 +1296,7 @@ bool crash_install()
         if (g_crash.previous[sig].sa_handler == SIG_IGN)
         {
             g_crash.set_action(sig, &g_crash.previous[sig], nullptr);
-            printf("[crash] %s is ignored by this process, so it is left alone\n", crash_signal_name(sig));
+            log_warning("crash", "%s is ignored by this process, so it is left alone", crash_signal_name(sig));
             continue;
         }
 
@@ -1062,13 +1305,13 @@ bool crash_install()
 
     if (!caught)
     {
-        printf("[crash] the signal handlers could not be installed\n");
+        log_warning("crash", "the signal handlers could not be installed");
         return false;
     }
 
     g_crash.installed = true;
 
-    printf("[crash] crash reports are on for %d signals\n", caught);
+    log_info("crash", "crash reports are on for %d signals", caught);
 
     hook_libc_fatals();
     crash_hook_threads();
@@ -1115,13 +1358,16 @@ bool crash_install()
     }
 
     if (!g_thread_kill && !g_id_kill)
-        printf("[crash] long main thread stalls are not sampled: %s\n", g_kill_name[0] ? "no free signal took the sample handler" : "no thread signal call was found in any loaded module");
+        log_warning("crash", "long main thread stalls are not sampled: %s", g_kill_name[0] ? "no free signal took the sample handler" : "no thread signal call was found in any loaded module");
 
     g_crash.keeper_stop = 0;
     g_crash.keeper_running = thread_start(&g_crash.keeper, keeper, "CoD-x Crash", 0, false);
 
+    if (g_thread_kill || g_id_kill)
+        g_profiler_running = thread_start(&g_profiler, profiler, "CoD-x Frames", 0, false);
+
     if (!g_crash.keeper_running)
-        printf("[crash] could not start the thread that keeps the handlers installed\n");
+        log_warning("crash", "could not start the thread that keeps the handlers installed");
 
     return true;
 }
@@ -1139,6 +1385,12 @@ void crash_uninstall()
         g_crash.keeper_running = false;
     }
 
+    if (g_profiler_running)
+    {
+        scePthreadJoin(g_profiler, nullptr);
+        g_profiler_running = false;
+    }
+
     for (const int sig : SIGNAL_LIST)
     {
         struct sigaction current;
@@ -1149,7 +1401,7 @@ void crash_uninstall()
         if (current.sa_sigaction == handler)
             g_crash.set_action(sig, &g_crash.previous[sig], nullptr);
         else
-            printf("[crash] the %s handler was replaced after ours, it can't be taken out of the chain\n", crash_signal_name(sig));
+            log_warning("crash", "the %s handler was replaced after ours, it can't be taken out of the chain", crash_signal_name(sig));
     }
 
     g_crash.installed = false;

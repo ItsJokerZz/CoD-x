@@ -1,5 +1,5 @@
 do
-	local pco = {}
+	local pco = codx_options
 
 	pco.frontend_modules = {
 		"LUI.GroupedOptionsBase",
@@ -32,7 +32,61 @@ do
 		{ ui = "ui_fx_marks", real = "fx_marks", on = "true", off = "false" },
 		{ ui = "ui_r_dlightForceLimit", real = "r_dlightLimit" },
 		{ ui = "ui_cg_drawFPS", real = "cg_drawFPS", on = "On", off = "Off", keep = true },
-		{ ui = "ui_codx_weaponfov", real = "codx_weaponfov", default = "0" }
+		{ ui = "ui_codx_weaponfov", real = "codx_weaponfov", default = "0" },
+		{ ui = "ui_codx_texture", real = "r_texFilterMipBias", choices = pco.texture_choices() },
+		{ ui = "ui_codx_normal_map", real = "r_normalMap" },
+		{ ui = "ui_codx_specular_map", real = "r_specularMap" },
+		{ ui = "ui_codx_shadow_quality", real = "sm_qualitySpotShadow" },
+		{ ui = "ui_codx_shadow_lights", real = "sm_maxLightsWithShadows" },
+		{ ui = "ui_codx_sss", real = "r_sssPreset" },
+		{ ui = "ui_codx_volumetric", real = "r_volumeLightScatterUseTweaks" },
+		{ ui = "ui_codx_distortion", real = "r_distortion" },
+		{ ui = "ui_codx_tonemap", real = "r_tonemap" },
+		{ ui = "ui_codx_fxaa", real = "r_fxaaSubpixel", choices = pco.fxaa_choices() },
+		{ ui = "ui_codx_model", real = "r_forceLod" },
+		{ ui = "ui_codx_tessellation", real = "r_tessellation" },
+		{ ui = "ui_codx_render", real = "codx_render_scale", default = "100" }
+	}
+
+	pco.replaced = {
+		ui_r_imageQuality = { dvar = "ui_codx_render", desc = "@CODX_RENDER_SCALE_DESC", choices = pco.render_choices() },
+		ui_r_picmip = { dvar = "ui_codx_texture", choices = pco.texture_choices() },
+		ui_r_picmip_bump = { dvar = "ui_codx_normal_map", choices = pco.off_on( "Flat", "Unchanged" ) },
+		ui_r_picmip_spec = { dvar = "ui_codx_specular_map", choices = pco.off_on( "Black", "Unchanged" ) },
+		ui_sm_tileResolution = { dvar = "ui_codx_shadow_quality", choices = pco.shadow_choices() },
+		ui_r_sssLimit = { dvar = "ui_codx_sss", choices = {
+			{ text = "@MENU_LOW", value = "Low" },
+			{ text = "@MENU_NORMAL", value = "Med" },
+			{ text = "@MENU_HIGH", value = "High" }
+		} }
+	}
+
+	pco.followers = {
+		ui_r_vsync = {
+			{ title = "@CODX_MAX_FPS", dvar = "ui_com_maxfps", choices = pco.maxfps_choices() }
+		},
+		ui_cg_fov = {
+			{ title = "@CODX_WEAPON_FOV", dvar = "ui_codx_weaponfov", choices = pco.weaponfov_choices() }
+		},
+		ui_sm_tileResolution = {
+			{ title = "@CODX_SHADOWED_LIGHTS", desc = "@CODX_SHADOWED_LIGHTS_DESC", dvar = "ui_codx_shadow_lights", choices = pco.number_choices( 0, 4 ) }
+		},
+		ui_r_depthPrepass = {
+			{ title = "@CODX_VOLUMETRIC", desc = "@CODX_VOLUMETRIC_DESC", dvar = "ui_codx_volumetric", choices = pco.off_on( "1", "0" ) },
+			{ title = "@CODX_DISTORTION", desc = "@CODX_DISTORTION_DESC", dvar = "ui_codx_distortion", choices = pco.off_on( "0", "1" ) },
+			{ title = "@CODX_TONEMAP", desc = "@CODX_TONEMAP_DESC", dvar = "ui_codx_tonemap", real = "r_tonemap" }
+		},
+		ui_r_postAA = {
+			{ title = "@CODX_FXAA_SHARPNESS", desc = "@CODX_FXAA_SHARPNESS_DESC", dvar = "ui_codx_fxaa", choices = pco.fxaa_choices() }
+		},
+		ui_r_dlightForceLimit = {
+			{ title = "@CODX_MODEL_DETAIL", desc = "@CODX_MODEL_DETAIL_DESC", dvar = "ui_codx_model", choices = pco.model_choices() },
+			{ title = "@CODX_TESSELLATION", desc = "@CODX_TESSELLATION_DESC", dvar = "ui_codx_tessellation", choices = {
+				{ text = "@MENU_OFF", value = "Off" },
+				{ text = "@MENU_NORMAL", value = "Near" },
+				{ text = "@MENU_EXTRA", value = "All" }
+			} }
+		}
 	}
 
 	pco.hidden = {
@@ -42,14 +96,8 @@ do
 		ui_r_refreshRate = true,
 		ui_r_aspectRatio = true,
 		ui_r_mode = true,
-		ui_r_imageQuality = true,
-		ui_r_picmip = true,
-		ui_r_picmip_bump = true,
-		ui_r_picmip_spec = true,
 		ui_r_fill_texture_memory = true,
-		ui_sm_tileResolution = true,
 		ui_r_mbLimit = true,
-		ui_r_sssLimit = true,
 		ui_r_ssaaSamples = true,
 		ui_r_preloadShaders = true,
 		ui_r_preloadShadersAfterCinematic = true,
@@ -60,242 +108,10 @@ do
 		ui_r_ssaoLimit = { ["0"] = true, ["1"] = true }
 	}
 
-	pco.swallowed = { "vid_sync", "vid_reconfig", "vid_restart", "r_applyPicmip" }
 	pco.hidden_categories = { ["@LUA_MENU_VOICE_OPTIONS"] = true }
-	pco.wrapped = {}
-	pco.exec = Engine.Exec
-	pco.exec_now = Engine.ExecNow or Engine.Exec
-	pco.FOV_MIN = 65
-	pco.FOV_MAX = 120
-
-	function pco.run_now( text )
-		local ok = pcall( pco.exec_now, text )
-		if not ok then
-			pcall( pco.exec, text )
-		end
-	end
-
-	function pco.kind( name )
-		local ok, kind = pcall( Engine.GetDvarType, name )
-		if not ok then
-			return nil
-		end
-		return kind
-	end
-
-	function pco.text( name )
-		local types = DvarTypeTable
-		local kind = pco.kind( name )
-		if kind == nil or type( types ) ~= "table" then
-			return nil
-		end
-		local ok, value = false, nil
-		if kind == types.DvarString or kind == types.DvarEnum then
-			ok, value = pcall( Engine.GetDvarString, name )
-		elseif kind == types.DvarBool then
-			ok, value = pcall( Engine.GetDvarBool, name )
-			value = ok and ( value and "1" or "0" ) or nil
-		elseif kind == types.DvarInt then
-			ok, value = pcall( Engine.GetDvarInt, name )
-		elseif kind == types.DvarFloat then
-			ok, value = pcall( Engine.GetDvarFloat, name )
-		end
-		if not ok or value == nil then
-			return nil
-		end
-		return tostring( value )
-	end
-
-	function pco.is_enum( name )
-		local types = DvarTypeTable
-		return type( types ) == "table" and pco.kind( name ) == types.DvarEnum
-	end
-
-	function pco.enum_from_number( name, value )
-		if not pco.is_enum( name ) or not string.find( value, "^%d+$" ) then
-			return value
-		end
-		local ok, list = pcall( Engine.GetDvarEnumList, name )
-		if ok and type( list ) == "table" then
-			for index = 1, #list, 1 do
-				local entry = tostring( list[index] )
-				if entry == value or string.sub( entry, 1, #value + 1 ) == value .. "_" then
-					return entry
-				end
-			end
-		end
-		return value
-	end
-
-	function pco.is_bool( name )
-		local types = DvarTypeTable
-		return type( types ) == "table" and pco.kind( name ) == types.DvarBool
-	end
-
-	function pco.mark_saved( names )
-		if #names == 0 then
-			return
-		end
-		local pending = pco.text( "codx_graphics_save" ) or ""
-		for index = 1, #names, 1 do
-			if not string.find( " " .. pending .. " ", " " .. names[index] .. " ", 1, true ) then
-				pending = pending == "" and names[index] or pending .. " " .. names[index]
-			end
-		end
-		pcall( pco.exec, "set codx_graphics_save \"" .. pending .. "\"" )
-	end
-
-	function pco.save_first()
-		if pco.text( "codx_graphics_new" ) ~= "1" then
-			return
-		end
-		pcall( pco.exec, "set codx_graphics_new 0" )
-		local saved = {}
-		for index = 1, #( pco.direct or {} ), 1 do
-			if pco.kind( pco.direct[index] ) ~= nil then
-				saved[#saved + 1] = pco.direct[index]
-			end
-		end
-		for index = 1, #pco.pairs, 1 do
-			if pco.kind( pco.pairs[index].real ) ~= nil then
-				saved[#saved + 1] = pco.pairs[index].real
-			end
-		end
-		pco.mark_saved( saved )
-	end
-
-	function pco.ui_value( pair )
-		local value = pco.text( pair.real )
-		if value == nil then
-			return nil
-		end
-		if pair.on and pco.is_bool( pair.real ) then
-			value = value == "1" and pair.on or pair.off
-		end
-		if pco.is_enum( pair.real ) then
-			local number = string.match( value, "^(%d+)_" )
-			if number then
-				value = number
-			end
-		end
-		if pair.step and tonumber( value ) then
-			value = tostring( math.floor( tonumber( value ) / pair.step + 0.5 ) * pair.step )
-		end
-		return value
-	end
-
-	function pco.to_ui()
-		for index = 1, #pco.pairs, 1 do
-			local pair = pco.pairs[index]
-			local value = pco.ui_value( pair )
-			if value then
-				pco.run_now( "set " .. pair.ui .. " \"" .. value .. "\"" )
-			end
-		end
-	end
-
-	function pco.to_game()
-		local saved = {}
-		if pco.text( "ui_r_vsync" ) == "0" and pco.text( "r_vsync" ) == "1" then
-			pco.run_now( "set ui_com_maxfps \"0\"" )
-		end
-		for index = 1, #pco.pairs, 1 do
-			local pair = pco.pairs[index]
-			local value = pco.text( pair.ui )
-			if value and value ~= "" and pco.kind( pair.real ) ~= nil then
-				if pair.on and pco.is_bool( pair.real ) then
-					value = ( value == pair.on or value == "true" or value == "1" ) and "1" or "0"
-				end
-				value = pco.enum_from_number( pair.real, value )
-				if value ~= pco.text( pair.real ) then
-					pco.run_now( "set " .. pair.real .. " \"" .. value .. "\"" )
-				end
-				saved[#saved + 1] = pair.real
-			end
-		end
-		pco.mark_saved( saved )
-	end
-
-	function pco.restore_defaults()
-		local saved = {}
-		for index = 1, #pco.pairs, 1 do
-			local pair = pco.pairs[index]
-			if not pair.keep and pco.kind( pair.real ) ~= nil then
-				if pair.default then
-					pco.run_now( "set " .. pair.real .. " \"" .. pair.default .. "\"" )
-				else
-					pco.run_now( "reset " .. pair.real )
-				end
-				saved[#saved + 1] = pair.real
-			end
-		end
-		pco.mark_saved( saved )
-		pco.to_ui()
-	end
-
-	function pco.swallow( text )
-		if type( text ) ~= "string" then
-			return false
-		end
-		for index = 1, #pco.swallowed, 1 do
-			if string.find( text, pco.swallowed[index], 1, true ) then
-				return true
-			end
-		end
-		return false
-	end
-
-	function pco.wrap_engine()
-		if pco.wrapped.engine then
-			return
-		end
-		pco.wrapped.engine = true
-		Engine.Exec = function ( text, ... )
-			if pco.swallow( text ) then
-				return
-			end
-			return pco.exec( text, ... )
-		end
-		if Engine.ExecNow then
-			Engine.ExecNow = function ( text, ... )
-				if pco.swallow( text ) then
-					return
-				end
-				return pco.exec_now( text, ... )
-			end
-		end
-		Engine.SetRecommended = function ( ... )
-			pco.restore_defaults()
-		end
-	end
 
 	function pco.marker( dvar )
 		return { type = "UIElement", id = "option_" .. tostring( dvar ), codxHidden = true }
-	end
-
-	function pco.filter_choices( dvar, choices )
-		local allowed = pco.allowed[dvar]
-		if dvar == "ui_r_postAA" and type( choices ) == "table" then
-			local ok, list = pcall( Engine.GetDvarEnumList, "r_postAA" )
-			allowed = {}
-			if ok and type( list ) == "table" and #list > 0 then
-				for index = 1, #list, 1 do
-					allowed[tostring( list[index] )] = true
-				end
-			else
-				allowed = { None = true, FXAA = true }
-			end
-		end
-		if not allowed or type( choices ) ~= "table" then
-			return choices
-		end
-		local kept = {}
-		for index = 1, #choices, 1 do
-			if type( choices[index] ) == "table" and allowed[tostring( choices[index].value )] then
-				kept[#kept + 1] = choices[index]
-			end
-		end
-		return kept
 	end
 
 	function pco.clean_list( list )
@@ -330,15 +146,7 @@ do
 		return cleaned
 	end
 
-	function pco.never_disabled()
-		return false
-	end
-
-	function pco.kbm_disabled()
-		return pco.text( "codx_kbm_active" ) ~= "1"
-	end
-
-	function pco.set( module, name, value )
+	function pco.patch( module, name, value )
 		pcall( rawset, module, name, value )
 	end
 
@@ -350,7 +158,7 @@ do
 	end
 
 	function pco.current_fov()
-		local value = tonumber( pco.text( "ui_cg_fov" ) ) or tonumber( pco.text( "cg_fov" ) ) or pco.FOV_MIN
+		local value = tonumber( codx_dvar( "ui_cg_fov" ) ) or tonumber( codx_dvar( "cg_fov" ) ) or pco.FOV_MIN
 		value = math.floor( value + 0.5 )
 		if value < pco.FOV_MIN then
 			value = pco.FOV_MIN
@@ -360,16 +168,13 @@ do
 		return tostring( value )
 	end
 
-	function pco.weaponfov_row( factory )
+	function pco.cycle_row( factory, title, dvar, choices, desc )
 		local ok, row = pcall( factory, {
-			title = "@CODX_WEAPON_FOV",
-			dvar = "ui_codx_weaponfov",
+			title = title,
+			desc = desc,
+			dvar = dvar,
 			style = "cycle",
-			optionList = {
-				{ text = "@CODX_WEAPON_NARROW", value = "1" },
-				{ text = "@CODX_WEAPON_DEFAULT", value = "0" },
-				{ text = "@CODX_WEAPON_WIDE", value = "2" }
-			},
+			optionList = choices,
 			updateValueFunc = function () end
 		} )
 		if ok then
@@ -378,15 +183,36 @@ do
 		return nil
 	end
 
+	function pco.follow_rows( factory, dvar )
+		local rows = {}
+		local followers = pco.followers[dvar] or {}
+		for index = 1, #followers, 1 do
+			local entry = followers[index]
+			local choices = entry.choices or pco.enum_choices( entry.real )
+			if #choices > 1 then
+				local row = pco.cycle_row( factory, entry.title, entry.dvar, choices, entry.desc )
+				if type( row ) == "table" then
+					rows[#rows + 1] = row
+				end
+			end
+		end
+		return rows
+	end
+
+	function pco.replaced_row( factory, options )
+		local entry = pco.replaced[options.dvar]
+		return pco.cycle_row( factory, options.title, entry.dvar, entry.choices, entry.desc or options.desc )
+	end
+
 	function pco.wrap_gamepad( module )
 		if type( module ) ~= "table" or pco.wrapped.gamepad then
 			return
 		end
 		pco.wrapped.gamepad = true
-		pco.set( module, "GamepadDisabledFunc", pco.never_disabled )
+		pco.patch( module, "GamepadDisabledFunc", pco.never_disabled )
 		local option = rawget( module, "OptionFactoryProfileData" )
 		if type( option ) == "function" then
-			pco.set( module, "OptionFactoryProfileData", function ( name, ... )
+			pco.patch( module, "OptionFactoryProfileData", function ( name, ... )
 				if name == "gpadEnabled" then
 					return pco.marker( name )
 				end
@@ -395,7 +221,7 @@ do
 		end
 		local feeder = rawget( module, "OptionsFeeder" )
 		if type( feeder ) == "function" then
-			pco.set( module, "OptionsFeeder", function ( ... )
+			pco.patch( module, "OptionsFeeder", function ( ... )
 				return pco.clean_list( feeder( ... ) )
 			end )
 		end
@@ -406,12 +232,12 @@ do
 			return
 		end
 		pco.wrapped.pcoptions = true
-		pco.set( module, "TransferSettingsToUI", pco.to_ui )
-		pco.set( module, "TransferSettingsToGame", pco.to_game )
-		pco.set( module, "GamepadDisabledFunc", pco.kbm_disabled )
+		pco.patch( module, "TransferSettingsToUI", pco.to_ui )
+		pco.patch( module, "TransferSettingsToGame", pco.to_game )
+		pco.patch( module, "GamepadDisabledFunc", pco.kbm_disabled )
 		local option = rawget( module, "OptionFactory" )
 		if type( option ) == "function" then
-			pco.set( module, "OptionFactory", function ( dvar, label, desc, choices, ... )
+			pco.patch( module, "OptionFactory", function ( dvar, label, desc, choices, ... )
 				if pco.hidden[dvar] then
 					return pco.marker( dvar )
 				end
@@ -420,7 +246,7 @@ do
 		end
 		local video = rawget( module, "VideoOptionsFeeder" )
 		if type( video ) == "function" then
-			pco.set( module, "VideoOptionsFeeder", function ( ... )
+			pco.patch( module, "VideoOptionsFeeder", function ( ... )
 				local list = pco.clean_list( video( ... ) )
 				local ok, row = pcall( pco.fps_row, module )
 				if ok and type( row ) == "table" then
@@ -431,7 +257,7 @@ do
 		end
 		local audio = rawget( module, "AudioOptionsFeeder" )
 		if type( audio ) == "function" then
-			pco.set( module, "AudioOptionsFeeder", function ( ... )
+			pco.patch( module, "AudioOptionsFeeder", function ( ... )
 				return pco.clean_list( audio( ... ) )
 			end )
 		end
@@ -454,7 +280,7 @@ do
 		pco.wrapped.advanced = true
 		local divider_build = rawget( module, "GetDivider" )
 		if type( divider_build ) == "function" then
-			pco.set( module, "GetDivider", function ( title, ... )
+			pco.patch( module, "GetDivider", function ( title, ... )
 				if title == "@PLATFORM_UI_SHADER_PRELOAD" then
 					return pco.marker( "divider_shader_preload" )
 				end
@@ -467,7 +293,7 @@ do
 		end
 		local space_build = rawget( module, "CreateExtraSpace" )
 		if type( space_build ) == "function" then
-			pco.set( module, "CreateExtraSpace", function ( ... )
+			pco.patch( module, "CreateExtraSpace", function ( ... )
 				local item = space_build( ... )
 				if type( item ) == "table" then
 					item.codxSpace = true
@@ -475,105 +301,51 @@ do
 				return item
 			end )
 		end
-		pco.set( module, "GetVideoAdapterInfoElement", function ()
+		pco.patch( module, "GetVideoAdapterInfoElement", function ()
 			return { type = "UIElement", id = "videoAdapterInfoContainer" }
 		end )
 		pco.stub_engine()
 		local factory = rawget( module, "VideoOptionFactory" )
 		if type( factory ) == "function" then
-			pco.set( module, "VideoOptionFactory", function ( options, ... )
+			pco.patch( module, "VideoOptionFactory", function ( options, ... )
 				if type( options ) == "table" then
 					if pco.hidden[options.dvar] then
 						return pco.marker( options.dvar )
 					end
-					if options.dvar == "ui_r_vsync" then
-						local vsync = factory( options, ... )
-						if type( vsync ) == "table" then
-							vsync.codxFollow = pco.maxfps_row( factory )
-						end
-						return vsync
+					local dvar = options.dvar
+					local row = nil
+					if pco.replaced[dvar] then
+						row = pco.replaced_row( factory, options ) or pco.marker( dvar )
 					end
-					if options.optionList then
+					if row == nil and options.optionList then
 						options.optionList = pco.filter_choices( options.dvar, options.optionList )
 					end
 					if options.dvar == "ui_cg_fov" then
 						options.getCurrentValueFunc = pco.current_fov
-						local fov = factory( options, ... )
-						if type( fov ) == "table" then
-							fov.codxFollow = pco.weaponfov_row( factory )
-						end
-						return fov
 					end
+					row = row or factory( options, ... )
+					if type( row ) == "table" then
+						row.codxFollow = pco.follow_rows( factory, dvar )
+					end
+					return row
 				end
 				return factory( options, ... )
 			end )
 		end
 		local feeder = rawget( module, "AdvancedVideoOptionsFeeder" )
 		if type( feeder ) == "function" then
-			pco.set( module, "AdvancedVideoOptionsFeeder", function ( ... )
+			pco.patch( module, "AdvancedVideoOptionsFeeder", function ( ... )
 				local list = pco.clean_list( feeder( ... ) )
 				local grown = {}
 				for index = 1, #list, 1 do
 					grown[#grown + 1] = list[index]
 					if type( list[index].codxFollow ) == "table" then
-						grown[#grown + 1] = list[index].codxFollow
+						for extra = 1, #list[index].codxFollow, 1 do
+							grown[#grown + 1] = list[index].codxFollow[extra]
+						end
 					end
 				end
 				return grown
-			end )
-		end
-	end
-
-	function pco.stub_engine()
-		local stubs = {
-			GetAdapterList = function () return {} end,
-			GetMonitorList = function () return {} end,
-			GetRefreshRateList = function () return {} end,
-			GetModeList = function () return {} end,
-			GetUIImageQualityOptions = function () return {} end,
-			CanVidRestart = function () return false end,
-			HasNoDedicatedVRAM = function () return false end,
-			ShouldWarnLowVRAM = function () return false end,
-			GetAvailableTextureMemMB = function () return 0 end,
-			GetEstimatedVRAMUsageFromUISettingsMB = function () return 0 end,
-			GetDisplayWidth = function () return 1920 end,
-			GetDisplayHeight = function () return 1080 end
-		}
-		for name, stub in pairs( stubs ) do
-			if rawget( Engine, name ) == nil then
-				pco.set( Engine, name, stub )
-			end
-		end
-	end
-
-	function pco.maxfps_row( factory )
-		local values = { 30, 45, 60, 75, 90, 100, 120, 144, 165, 200, 240, 0 }
-		local choices = {}
-		for index = 1, #values, 1 do
-			choices[index] = {
-				text = values[index] == 0 and "@CODX_UNLIMITED" or Engine.MarkLocalized( tostring( values[index] ) ),
-				value = tostring( values[index] )
-			}
-		end
-		local ok, row = pcall( factory, {
-			title = "@CODX_MAX_FPS",
-			dvar = "ui_com_maxfps",
-			style = "cycle",
-			optionList = choices,
-			updateValueFunc = function () end
-		} )
-		if ok then
-			return row
-		end
-		return nil
-	end
-
-	function pco.widen_fov()
-		local bounds = SliderBounds
-		if type( bounds ) == "table" and type( bounds.FOV ) == "table" then
-			pcall( function ()
-				bounds.FOV.Min = pco.FOV_MIN
-				bounds.FOV.Max = pco.FOV_MAX
 			end )
 		end
 	end
@@ -606,24 +378,8 @@ do
 		return type( LUI.PCOptionsMenu ) == "table" and type( LUI.PCOptionsMenu.new ) == "function"
 	end
 
-	function pco.wrap_flow()
-		local flow = LUI.FlowManager
-		if pco.wrapped.flow or type( flow ) ~= "table" or type( flow.RequestAddMenu ) ~= "function" then
-			return
-		end
-		pco.wrapped.flow = true
-		local request_add = flow.RequestAddMenu
-		flow.RequestAddMenu = function ( element, menu, ... )
-			local target = pco.redirects[menu]
-			if target and pco.ready() then
-				menu = target
-			end
-			return request_add( element, menu, ... )
-		end
-	end
-
-	pco.wrap_engine()
-	pco.wrap_flow()
+	pco.wrap_exec( pco.swallow )
+	pco.wrap_flow( pco.redirects )
 
 	pco.load_modules()
 	pcall( pco.save_first )

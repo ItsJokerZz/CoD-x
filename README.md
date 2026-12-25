@@ -1,7 +1,9 @@
-<h1 align="center">CoD-x</h1>
+<p align="center">
+  <img src="logo.png" width="420" alt="CoD-x logo"/>
+</p>
 
-<p align="center"  <b>Call of Duty on PS4 and PS5, connected to the PC community clients.</b><br/>
-  Their servers, their mods, keyboard and mouse, and a lot more.
+<p align="center"><b>Call of Duty on PS4 and PS5, connected to the PC community clients.</b><br/>
+  Their servers, settings, mods, keyboard and mouse support, and a lot more.
 </p>
 
 <p align="center">
@@ -22,6 +24,9 @@
   <a href="#credits">Credits</a>
 </p>
 
+> [!IMPORTANT]
+> **CoD-x works best with [nexHEN](https://github.com/ItsJokerZz/nexHEN), with autoload enabled for the plugin. For Black Ops III, nexHEN is required.**
+
 ---
 
 ## Features
@@ -39,18 +44,22 @@
 <p align="center"><a href="docs/games.md">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/status-dark.gif"/>
-    <img src="docs/status.gif" width="960" alt="CoD-x support status: Ghosts (IW6) Released, Advanced Warfare (S1) Released, Modern Warfare Remastered (H1) Released, Black Ops III (T7) Nearly done, Modern Warfare 2 Campaign Remastered (H2) Planned, Infinite Warfare (IW7) Planned, WWII (S2) Planned, Black Ops 4 (T8) Planned, Black Ops (T5) Planned, Black Ops II (T6) Planned"/>
+    <img src="docs/status.gif" width="960" alt="CoD-x support status: Ghosts (IW6) Released, Advanced Warfare (S1) Released, Modern Warfare Remastered (H1) Released, Black Ops III (T7) Released, Modern Warfare 2 Campaign Remastered (H2) Next up, Infinite Warfare (IW7) Planned, WWII (S2) Planned, Black Ops 4 (T8) Planned, Black Ops (T5) Planned, Black Ops II (T6) Planned"/>
   </picture>
 </a></p>
 
 ## Install
 
-You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and your own copy of a supported game, on the version its page lists (press Options on the game's tile and pick Information to check it).
+You need a PS4 or PS5, [nexHEN](https://github.com/ItsJokerZz/nexHEN) (recommended for every game, required for Black Ops III) and your own copy of a supported game, on the version its page lists (press Options on the game's tile and pick Information to check it).
 
 1. Download `CoD-x.sprx` from the [latest release](https://github.com/ItsJokerZz/CoD-x/releases/latest).
 2. Put it in `/data/nexHEN/plugins` on the console.
 3. In the nexHEN toolbox, set CoD-x to autoload for the game. To use mods or files from a USB or external drive, also turn on **Mount USB and External Drives**.
 4. Start the game. The CoD-x version shows in the top-left corner.
+
+PC custom maps in Black Ops III also need files from your own PC copy of the game, see [Zone files](docs/T7.md#zone-files).
+
+After that CoD-x [updates itself](docs/client.md#updates).
 
 ## Docs
 
@@ -73,7 +82,8 @@ You need a PS4 or PS5 running [nexHEN](https://github.com/ItsJokerZz/nexHEN) and
   <tr>
     <td align="center" width="160"><a href="https://github.com/ItsJokerZz"><img src="https://github.com/ItsJokerZz.png?size=160" width="80" height="80" alt="ItsJokerZz"/><br/><b>ItsJokerZz</b></a><br/><sub>Creator</sub></td>
     <td align="center" width="160"><a href="https://github.com/TsudaKageyu/minhook"><img src="https://github.com/TsudaKageyu.png?size=160" width="80" height="80" alt="MinHook"/><br/><b>MinHook</b></a><br/><sub>HDE64 decoder</sub></td>
-    <td align="center" width="160"><a href="https://github.com/ip7z/7zip"><img src="https://github.com/ip7z.png?size=160" width="80" height="80" alt="7-Zip"/><br/><b>7-Zip</b></a><br/><sub>LZMA decoder</sub></td>
+    <td align="center" width="160"><a href="https://github.com/ip7z/7zip"><img src="https://github.com/ip7z.png?size=160" width="80" height="80" alt="7-Zip"/><br/><b>7-Zip</b></a><br/><sub>LZMA and Zstandard decoders</sub></td>
+    <td align="center" width="160"><a href="https://github.com/tukaani-project/xz"><img src="https://github.com/tukaani-project.png?size=160" width="80" height="80" alt="XZ Utils"/><br/><b>XZ Utils</b></a><br/><sub>Fast LZMA decoder</sub></td>
   </tr>
 </table>
 </div>

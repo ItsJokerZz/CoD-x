@@ -86,7 +86,7 @@ bool crash_hook_threads()
     g_hooked = create || g_create_posix || leave || stack;
 
     if (!create || !posix || !leave || !stack)
-        printf("[crash] thread hooks failed:%s%s%s%s\n", create ? "" : " scePthreadCreate", posix ? "" : " pthread_create_name_np", leave ? "" : " scePthreadExit", stack ? "" : " __stack_chk_fail");
+        log_warning("crash", "thread hooks failed:%s%s%s%s", create ? "" : " scePthreadCreate", posix ? "" : " pthread_create_name_np", leave ? "" : " scePthreadExit", stack ? "" : " __stack_chk_fail");
 
     return create;
 }
@@ -102,5 +102,5 @@ void crash_threads_frame()
         return;
 
     if (!crash_stack_install_current())
-        printf("[crash] the main thread could not get an emergency stack\n");
+        log_warning("crash", "the main thread could not get an emergency stack");
 }

@@ -83,9 +83,9 @@ static void run_handler(const web_request_t& request, web_reply_t* reply)
     web_reply_append(reply, "ok", 2);
 }
 
-static void add_command(const char* name, void* user)
+static void add_name(const char* name, bool command, void* user)
 {
-    web_reply_printf(((names_context_t*)user)->reply, "%c\t%s\n", console_command_has_value(name) ? 'v' : 'c', name);
+    web_reply_printf(((names_context_t*)user)->reply, "%c\t%s\n", command ? 'c' : 'v', name);
 }
 
 static bool g_names_large_noted = false;
@@ -96,7 +96,7 @@ static void send_snapshot(const char* text, size_t size, void* user)
         return;
 
     g_names_large_noted = true;
-    printf("[web] the name list is %u KB, too big for one reply, so the console page gets no names\n", (unsigned)(size / 1024));
+    log_warning("web", "the name list is %u KB, too big for one reply, so the console page gets no names", (unsigned)(size / 1024));
 }
 
 static void names_handler(const web_request_t&, web_reply_t* reply)
@@ -106,30 +106,7 @@ static void names_handler(const web_request_t&, web_reply_t* reply)
 
     names_context_t context = { reply };
 
-    console_names(add_command, &context);
-
-    const char* dictionary = console_dictionary();
-
-    while (dictionary && *dictionary)
-    {
-        const char* end = strchr(dictionary, '\n');
-        const size_t length = end ? (size_t)(end - dictionary) : strlen(dictionary);
-
-        if (length > 2 && dictionary[1] == ' ' && (dictionary[0] == 'c' || dictionary[0] == 'v'))
-        {
-            size_t used = length;
-
-            if (dictionary[used - 1] == '\r')
-                --used;
-
-            web_reply_printf(reply, "%c\t%.*s\n", dictionary[0], (int)(used - 2), dictionary + 2);
-        }
-
-        if (!end)
-            break;
-
-        dictionary = end + 1;
-    }
+    console_enumerate_dictionary(add_name, &context);
 }
 
 static void values_handler(const web_request_t& request, web_reply_t* reply)

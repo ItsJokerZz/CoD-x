@@ -1,7 +1,7 @@
 #include "includes.hpp"
 
 static constexpr int NET_POLL_BURST = 64;
-static constexpr int NET_POOL_SIZE = 16 * 1024;
+static constexpr int NET_POOL_SIZE = 64 * 1024;
 static constexpr int NET_RECEIVE_BUFFER = 0x10000;
 
 struct net_binding_t
@@ -112,7 +112,7 @@ static int acquire_pool()
     spin_unlock(&g_net.lock);
 
     if (pool < 0)
-        printf("[net] sceNetPoolCreate failed: 0x%08X\n", (unsigned)created);
+        log_warning("net", "sceNetPoolCreate failed: 0x%08X", (unsigned)created);
 
     return pool;
 }
@@ -128,7 +128,7 @@ static bool resolve_host(const char* host, SceNetInAddr* out)
 
     if (resolver < 0)
     {
-        printf("[net] sceNetResolverCreate failed: 0x%08X\n", (unsigned)resolver);
+        log_warning("net", "sceNetResolverCreate failed: 0x%08X", (unsigned)resolver);
         return false;
     }
 
@@ -141,7 +141,7 @@ static bool resolve_host(const char* host, SceNetInAddr* out)
 
     if (result < 0)
     {
-        printf("[net] could not resolve %s: 0x%08X\n", host, (unsigned)result);
+        log_warning("net", "could not resolve %s: 0x%08X", host, (unsigned)result);
         return false;
     }
 
@@ -157,7 +157,7 @@ static SceNetId open_socket(uint16_t bind_port, uint16_t* bound_port)
 
     if (s < 0)
     {
-        printf("[net] sceNetSocket failed: 0x%08X\n", (unsigned)s);
+        log_warning("net", "sceNetSocket failed: 0x%08X", (unsigned)s);
         return -1;
     }
 
@@ -167,16 +167,16 @@ static SceNetId open_socket(uint16_t bind_port, uint16_t* bound_port)
 
     if (sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_NBIO, &non_blocking, sizeof(non_blocking)) < 0)
     {
-        printf("[net] can't make the socket non-blocking\n");
+        log_warning("net", "can't make the socket non-blocking");
         sceNetSocketClose(s);
         return -1;
     }
 
     if (sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_RCVBUF, &receive_buffer, sizeof(receive_buffer)) < 0)
-        printf("[net] can't enlarge the receive buffer\n");
+        log_warning("net", "can't enlarge the receive buffer");
 
     if (sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_BROADCAST, &broadcast, sizeof(broadcast)) < 0)
-        printf("[net] can't enable broadcast\n");
+        log_warning("net", "can't enable broadcast");
 
     SceNetSockaddrIn local;
     memset(&local, 0, sizeof(local));
@@ -189,7 +189,7 @@ static SceNetId open_socket(uint16_t bind_port, uint16_t* bound_port)
 
     if (bound < 0)
     {
-        printf("[net] sceNetBind(%u) failed: 0x%08X\n", (unsigned)bind_port, (unsigned)bound);
+        log_warning("net", "sceNetBind(%u) failed: 0x%08X", (unsigned)bind_port, (unsigned)bound);
         sceNetSocketClose(s);
         return -1;
     }
@@ -326,11 +326,6 @@ bool net_ready()
     return g_net.socket >= 0;
 }
 
-uint16_t net_port()
-{
-    return g_net.port;
-}
-
 bool net_adr_parse(const char* text, net_adr_t* out, uint16_t default_port)
 {
     if (!text || !out)
@@ -455,7 +450,7 @@ bool net_on(const char* command, net_handler_t handler)
     spin_unlock(&g_net.lock);
 
     if (!ok)
-        printf("[net] handler table full, dropped %s\n", command);
+        log_warning("net", "handler table full, dropped %s", command);
 
     return ok;
 }
@@ -479,7 +474,7 @@ bool net_send(const net_adr_t& to, const void* data, size_t size)
         if (failures_shown < SEND_FAILURES_SHOWN)
         {
             ++failures_shown;
-            printf("[net] sendto %s failed: 0x%08X%s\n", net_adr_text(to).text, (unsigned)sent, failures_shown == SEND_FAILURES_SHOWN ? " (more send failures are not shown)" : "");
+            log_warning("net", "sendto %s failed: 0x%08X%s", net_adr_text(to).text, (unsigned)sent, failures_shown == SEND_FAILURES_SHOWN ? " (more send failures are not shown)" : "");
         }
 
         return false;
@@ -495,7 +490,7 @@ bool net_send_oob(const net_adr_t& to, const char* command, const char* text, ch
 
     if (!size)
     {
-        printf("[net] can't build a %s packet\n", command ? command : "(null)");
+        log_warning("net", "can't build a %s packet", command ? command : "(null)");
         return false;
     }
 
@@ -528,7 +523,7 @@ int net_poll()
 
         if ((size_t)received >= NET_MAX_PACKET)
         {
-            printf("[net] dropped a packet that may not fit in %u bytes\n", (unsigned)NET_MAX_PACKET);
+            log_warning("net", "dropped a packet that may not fit in %u bytes", (unsigned)NET_MAX_PACKET);
             continue;
         }
 

@@ -16,7 +16,7 @@ CoD-x builds on Windows with Visual Studio and the SCE ORBIS SDK 12.00.
 
 ## 2. Build CoD-x
 
-Clone with the 7-Zip submodule:
+Clone with the submodules (7-Zip, MinHook and XZ Utils):
 
 ```powershell
 git clone --recursive https://github.com/ItsJokerZz/CoD-x.git
@@ -46,30 +46,38 @@ MSBuild.exe CoD-x.vcxproj -p:Configuration=Release -p:Platform=ORBIS -p:PostBuil
 
 | Step | Tool | What it does |
 | --- | --- | --- |
+| Before compiling | `tools/stamp_build.py` | Raises the build number in `source/headers/SHARED/core/build.hpp` when the source changed |
+| Before compiling | `tools/embed_layout.py` | Lays out the memory for the built-in files so each game's files share one area with the other games' files, since only one game runs at a time, and marks the code of changed built-in files to be compiled again |
 | Before compiling | `tools/pack_data.py` | Packs everything in `source/data/` into one LZMA blob that is built into the plugin |
+| Before linking | `tools/link_script.py` | Writes a linker script from the SDK's own one that places every game's static memory at the same address, and stops the build if code outside a game uses that game's static memory or a built-in file is out of date in the compiled code |
 | After linking | `tools/downgrade_elf.py` | Lowers the module's SDK version so it loads on older firmware |
 | After linking | `tools/make_fself.py` | Wraps the module as a fake-signed `CoD-x.sprx` |
 | After linking | `tools/deploy.py` | Copies the plugin to the console |
 
 `tools/status_gif.py` is not part of the build. It reads the table in `docs/games.md`, so edit that when a game's status changes or a game is added, then run `python tools/status_gif.py` to redraw `docs/status.gif` and `docs/status-dark.gif`, the chart in the README. It also rewrites the chart's alt text in the README to match.
 
-When you change a file in `source/data/` and the build does not pick it up, touch the game's `source/TITLES/<game>/ui/lua.cpp` (Lua) or `source/TITLES/<game>/ui/localize.cpp` (strings) and build again.
+`tools/core_extract.py`, `tools/script_zone.py` and the `tools/xpak_*.py` scripts are not part of the build either. They cut the Black Ops III [zone files](T7.md#zone-files) down from your own PC copy of the game. The zone files are not in this repository.
+
+Every source file uses a precompiled `source/headers/includes.hpp`, so a change to a header that it includes recompiles everything, while a change to one `.cpp` file only recompiles that file. Third-party code and files with their own optimization level are built without it.
+
+When a file in `source/data/` changes, the build recompiles the code that has it built in. It stops with an error if a built-in file and the compiled code do not match.
 
 ## Project layout
 
 | Folder | What is in it |
 | --- | --- |
 | `source/main.cpp` | Module entry points and the start-up thread |
-| `source/SHARED`, `source/headers/SHARED` | Code every game shares: console, crash handler, crypto, networking, HTTPS, JSON, storage, input, keyboard and mouse, overlay, chat, the server browser, strings, mods, the memory pool and the GSC compiler |
+| `source/SHARED`, `source/headers/SHARED` | Code every game shares: console, crash handler, crypto, networking, HTTPS, JSON, storage, input, keyboard and mouse, overlay, chat, the server browser, strings, mods, downloads, the Steam Workshop, the updater, the memory pool and the GSC compiler |
 | `source/SHARED/console/commands` | Console commands every game has, grouped by area |
 | `source/TITLES/<game>`, `source/headers/TITLES/<game>` | Everything specific to one game. `core/addresses.hpp` holds the game's addresses and nothing else, `core/engine.cpp` hands the shared code the game's addresses and layouts, and `console/commands` registers the game's own commands |
 | `source/data/<game>/lua` | Lua that runs in the game's UI: menus, the server browser, the mods menu |
 | `source/data/<game>/localize` | Strings in each of the game's languages |
+| `source/data/SHARED/lua` | Lua that Ghosts, Advanced Warfare and Modern Warfare Remastered share: the server browser, PC options, keyboard and mouse, stats and mods menus |
 | `source/data/SHARED/localize` | Strings that are the same in every game |
 | `source/data/web` | The web console |
-| `source/third_party` | HDE64 from MinHook, plus the 7-Zip submodule (LZMA decoder) |
-| `source/stubs` | Library stubs for weak imports |
-| `tools` | Build and deploy scripts |
+| `source/third_party` | Git submodules: MinHook (HDE64 decoder), 7-Zip (LZMA and Zstandard decoders) and XZ Utils (the LZMA decoder for Workshop downloads) |
+| `source/stubs` | Library stubs for weak imports, and the type names MinHook expects from `windows.h` |
+| `tools` | Build and deploy scripts, and tools that work on files from the PC game |
 | `output` | Build output, not committed |
 
 `<game>` is the game's folder name, the code in brackets in the README's games list.

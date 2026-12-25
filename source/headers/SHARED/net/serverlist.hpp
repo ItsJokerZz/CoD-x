@@ -26,7 +26,7 @@ struct server_profile_t
 struct server_entry_t
 {
     net_adr_t address;
-    char      host_name[64];
+    char      host_name[128];
     char      map_name[64];
     char      game_type[32];
     int       clients;
@@ -36,7 +36,7 @@ struct server_entry_t
     bool      answered;
     int       ping_ms;
     bool      hardcore;
-    char      description[96];
+    char      description[160];
     char      mod_name[32];
     char      motd[192];
     int       game_mode;
@@ -58,6 +58,7 @@ void serverlist_tick(server_list_t* list);
 bool serverlist_probe(server_list_t* list, const char* address);
 bool serverlist_broadcast(server_list_t* list, uint16_t port);
 bool serverlist_query(server_list_t* list, const char* address, server_entry_t* out, unsigned timeout_ms);
+size_t serverlist_query_info(server_list_t* list, char* out, size_t size);
 bool serverlist_searching(server_list_t* list);
 
 uint32_t serverlist_revision(server_list_t* list);

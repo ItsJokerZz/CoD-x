@@ -17,9 +17,6 @@ static float screen_scale()
 
 void* h1_register_material(const char* name)
 {
-    if (h1_cursor_name(name))
-        return h1_cursor_material();
-
     return ((find_asset_t)((uintptr_t)get_base_address() + h1_addr::drawing::DB_FindXAssetHeader))(ASSET_MATERIAL, name, 1);
 }
 

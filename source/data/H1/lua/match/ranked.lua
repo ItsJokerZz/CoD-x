@@ -1,8 +1,8 @@
 do
 	local reported = ""
 	local function report( label, failure )
-		reported = string.sub( reported .. " | " .. tostring( label ) .. ": " .. tostring( failure ), 1, 400 )
-		pcall( Engine.Exec, "set codx_lua_error \"match" .. string.gsub( reported, "[\";]", "'" ) .. "\"" )
+		reported = string.sub( ( reported == "" and "" or reported .. " | " ) .. tostring( label ) .. ": " .. tostring( failure ), 1, 400 )
+		pcall( codx_report, "match", reported )
 	end
 
 	local function guarded( fn, label )
@@ -32,7 +32,7 @@ do
 			return name
 		end
 	else
-		report( "GetGameModeName", "not found when the match Lua loaded" )
+		report( "GetGameModeName", "not found" )
 	end
 
 	if type( AddTeam ) == "function" and not CodxAddTeamWrapped then

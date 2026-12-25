@@ -15,7 +15,16 @@ static constexpr int KERNEL_LOG_TEXT = 7;
 static constexpr uintptr_t KERNEL_SPAN = 32u * 1024 * 1024;
 
 static constexpr int RING_LINES = 700;
+static constexpr int RINGS = 2;
 static constexpr size_t RING_TEXT = 220;
+
+struct ring_lines_t
+{
+    uint32_t count;
+    uint32_t seq[RING_LINES];
+    uint8_t  kind[RING_LINES];
+    char     text[RING_LINES][RING_TEXT];
+};
 
 struct log_ring_t
 {
@@ -23,8 +32,7 @@ struct log_ring_t
     uint32_t     last;
     uint32_t     floor;
     uint32_t     clears;
-    uint8_t      kind[RING_LINES];
-    char         text[RING_LINES][RING_TEXT];
+    ring_lines_t rings[RINGS];
 };
 
 static debug_out_text_t g_debug_out_text = nullptr;
@@ -37,16 +45,17 @@ void log_ring_add(int kind, const char* text)
 
     spin_lock(&g_ring.lock);
 
-    const uint32_t seq = ++g_ring.last;
-    const int slot = (int)(seq % RING_LINES);
+    ring_lines_t& ring = g_ring.rings[kind == LOG_KIND_CONSOLE];
+    const uint32_t slot = ring.count++ % RING_LINES;
     size_t used = 0;
 
-    g_ring.kind[slot] = (uint8_t)kind;
+    ring.seq[slot] = ++g_ring.last;
+    ring.kind[slot] = (uint8_t)kind;
 
     for (; text[used] && used + 1 < RING_TEXT; ++used)
-        g_ring.text[slot][used] = (uint8_t)text[used] < 0x20 ? ' ' : text[used];
+        ring.text[slot][used] = (uint8_t)text[used] < 0x20 ? ' ' : text[used];
 
-    g_ring.text[slot][used] = 0;
+    ring.text[slot][used] = 0;
 
     spin_unlock(&g_ring.lock);
 }
@@ -59,6 +68,24 @@ void log_ring_clear()
     spin_unlock(&g_ring.lock);
 }
 
+static uint32_t ring_first(const ring_lines_t& ring, uint32_t from)
+{
+    uint32_t low = ring.count > RING_LINES ? ring.count - RING_LINES : 0;
+    uint32_t high = ring.count;
+
+    while (low < high)
+    {
+        const uint32_t middle = low + (high - low) / 2;
+
+        if (ring.seq[middle % RING_LINES] < from)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+
+    return low;
+}
+
 size_t log_ring_read(uint32_t since, char* out, size_t capacity)
 {
     if (!out || capacity < 16)
@@ -67,20 +94,29 @@ size_t log_ring_read(uint32_t since, char* out, size_t capacity)
     spin_lock(&g_ring.lock);
 
     const uint32_t last = g_ring.last;
-    uint32_t oldest = last > RING_LINES ? last - RING_LINES + 1 : 1;
-
-    if (oldest <= g_ring.floor)
-        oldest = g_ring.floor + 1;
-
-    const uint32_t from = since + 1 > oldest ? since + 1 : oldest;
+    const uint32_t from = (since > g_ring.floor ? since : g_ring.floor) + 1;
+    uint32_t at[RINGS];
     int written = snprintf(out, capacity, "#%u %u\n", last, g_ring.clears);
     size_t used = written > 0 ? (size_t)written : 0;
 
-    for (uint32_t seq = from; seq <= last && seq >= from; ++seq)
-    {
-        const int slot = (int)(seq % RING_LINES);
+    for (int i = 0; i < RINGS; ++i)
+        at[i] = ring_first(g_ring.rings[i], from);
 
-        written = snprintf(out + used, capacity - used, "%u\t%d\t%s\n", seq, (int)g_ring.kind[slot], g_ring.text[slot]);
+    for (;;)
+    {
+        int next = -1;
+
+        for (int i = 0; i < RINGS; ++i)
+            if (at[i] < g_ring.rings[i].count && (next < 0 || g_ring.rings[i].seq[at[i] % RING_LINES] < g_ring.rings[next].seq[at[next] % RING_LINES]))
+                next = i;
+
+        if (next < 0)
+            break;
+
+        const ring_lines_t& ring = g_ring.rings[next];
+        const uint32_t slot = at[next]++ % RING_LINES;
+
+        written = snprintf(out + used, capacity - used, "%u\t%d\t%s\n", ring.seq[slot], (int)ring.kind[slot], ring.text[slot]);
 
         if (written <= 0 || used + (size_t)written >= capacity)
             break;
@@ -93,7 +129,7 @@ size_t log_ring_read(uint32_t since, char* out, size_t capacity)
     return used;
 }
 
-static void ring_lines(const char* text)
+static void ring_lines(int kind, const char* text)
 {
     char line[RING_TEXT];
     const uint64_t now_ms = sceKernelGetProcessTime() / 1000;
@@ -113,7 +149,7 @@ static void ring_lines(const char* text)
         line[start + length] = 0;
 
         if (length)
-            log_ring_add(LOG_KIND_PRINT, line);
+            log_ring_add(kind, line);
 
         at += length;
 
@@ -308,6 +344,14 @@ static bool flusher_running()
     return g_flusher_state == 2;
 }
 
+void log_hold_thread(bool hold)
+{
+    if (hold)
+        __sync_bool_compare_and_swap(&g_flusher_state, 0, 3);
+    else
+        __sync_bool_compare_and_swap(&g_flusher_state, 3, 0);
+}
+
 static void enqueue(const char* line, size_t length)
 {
     for (;;)
@@ -327,9 +371,9 @@ static void enqueue(const char* line, size_t length)
     }
 }
 
-static void write_text(const char* text)
+static void write_text(int kind, const char* text)
 {
-    ring_lines(text);
+    ring_lines(kind, text);
 
     const bool queued = flusher_running();
 
@@ -394,19 +438,87 @@ void log_block(const char* text, size_t size)
     }
 }
 
-extern "C" int __wrap_printf(const char* format, ...)
+static volatile bool g_strict = false;
+
+void log_set_strict(bool enabled)
+{
+    g_strict = enabled;
+}
+
+bool log_strict_enabled()
+{
+    return g_strict;
+}
+
+static const char* level_color(int kind)
+{
+    return kind == LOG_KIND_ERROR ? CONSOLE_ERROR_COLOR : kind == LOG_KIND_WARNING ? CONSOLE_WARNING_COLOR : "";
+}
+
+static void write_level(int kind, const char* tag, const char* format, va_list args)
 {
     char body[BODY_MAX];
+    char text[BODY_MAX + 64];
+
+    vsnprintf(body, sizeof(body), format, args);
+    snprintf(text, sizeof(text), "[%s] %s", tag, body);
+    write_text(kind, text);
+
+    if (kind == LOG_KIND_PRINT || (kind != LOG_KIND_ERROR && !console_replying()))
+        return;
+
+    snprintf(text, sizeof(text), "%s%s", level_color(kind), body);
+    overlay_add_line_channel(text, kind == LOG_KIND_ERROR ? OVERLAY_CHANNEL_ERROR : OVERLAY_CHANNEL_DONTFILTER);
+}
+
+void log_error(const char* tag, const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    write_level(LOG_KIND_ERROR, tag, format, args);
+    va_end(args);
+}
+
+void log_warning(const char* tag, const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    write_level(LOG_KIND_WARNING, tag, format, args);
+    va_end(args);
+}
+
+void log_info(const char* tag, const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    write_level(LOG_KIND_INFO, tag, format, args);
+    va_end(args);
+}
+
+void log_strict(const char* tag, const char* format, ...)
+{
+    if (!g_strict)
+        return;
 
     va_list args;
     va_start(args, format);
-    const int length = vsnprintf(body, sizeof(body), format, args);
+    write_level(LOG_KIND_PRINT, tag, format, args);
     va_end(args);
+}
 
-    if (length >= 0)
-        write_text(body);
+void log_command(const char* command)
+{
+    char text[BODY_MAX];
 
-    return length;
+    snprintf(text, sizeof(text), "[console] %s", command);
+    write_text(LOG_KIND_PRINT, text);
+    snprintf(text, sizeof(text), "]%s", command);
+    overlay_add_line(text);
+}
+
+void log_console(const char* text)
+{
+    overlay_add_line(text);
 }
 
 static constexpr size_t ENGINE_TEXT_MAX = 1024;
@@ -486,6 +598,14 @@ static bool engine_format_allowed(const char* format)
     return true;
 }
 
+static void write_engine(int channel, int level, const char* text)
+{
+    char line[ENGINE_TEXT_MAX + 32];
+
+    snprintf(line, sizeof(line), "[engine] %d/%d %.400s", channel, level, text);
+    write_text(LOG_KIND_PRINT, line);
+}
+
 void log_engine_print(const char* format, int level, int channel, void* args)
 {
     if (!format || !args || g_engine.busy || g_engine.lines >= ENGINE_LINES_MAX)
@@ -511,7 +631,7 @@ void log_engine_print(const char* format, int level, int channel, void* args)
     if (length && engine_wanted(text) && engine_first_time(engine_hash(text, sizeof(text))) && engine_format_allowed(format))
     {
         ++g_engine.lines;
-        printf("[engine] %d/%d %.400s\n", channel, level, text);
+        write_engine(channel, level, text);
     }
 
     g_engine.busy = false;

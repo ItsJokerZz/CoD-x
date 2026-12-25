@@ -7,9 +7,10 @@
 #include "TITLES/S1/core/title.hpp"
 #include "TITLES/S1/core/frame.hpp"
 #include "TITLES/S1/core/storage.hpp"
-#include "TITLES/S1/core/errors.hpp"
 #include "TITLES/S1/core/mode.hpp"
 #include "TITLES/S1/core/name.hpp"
+#include "TITLES/S1/core/server.hpp"
+#include "TITLES/S1/core/gsc.hpp"
 
 #include "TITLES/S1/online/psn.hpp"
 #include "TITLES/S1/online/demonware.hpp"
@@ -17,16 +18,8 @@
 #include "TITLES/S1/online/party.hpp"
 #include "TITLES/S1/online/emblems.hpp"
 #include "TITLES/S1/online/unlock.hpp"
-#include "TITLES/S1/online/stats.hpp"
 #include "TITLES/S1/online/loot.hpp"
 
-#include "TITLES/S1/console/console.hpp"
-#include "TITLES/S1/console/server.hpp"
-#include "TITLES/S1/console/commands/network.hpp"
-#include "TITLES/S1/console/commands/stats.hpp"
-#include "TITLES/S1/console/commands/ui.hpp"
-#include "TITLES/S1/console/commands/profile.hpp"
-#include "TITLES/S1/console/commands/commands.hpp"
 #include "TITLES/S1/ui/kbm.hpp"
 
 #include "TITLES/S1/ui/lua.hpp"
@@ -37,6 +30,7 @@
 #include "TITLES/S1/net/omnvars.hpp"
 #include "TITLES/S1/net/netconst.hpp"
 #include "TITLES/S1/net/events.hpp"
+#include "TITLES/S1/net/glass.hpp"
 #include "TITLES/S1/net/usercmd.hpp"
 #include "TITLES/S1/net/streaks.hpp"
 #include "TITLES/S1/net/wire.hpp"
@@ -45,8 +39,7 @@
 #include "TITLES/S1/net/content.hpp"
 #include "TITLES/S1/net/cards.hpp"
 
-#include "TITLES/S1/ui/browser.hpp"
 #include "TITLES/S1/ui/fps.hpp"
 #include "TITLES/S1/ui/graphics.hpp"
-#include "TITLES/S1/ui/chat.hpp"
-#include "TITLES/S1/gsc/gsc.hpp"
+
+#pragma clang section bss=".bss.codx_title_S1"

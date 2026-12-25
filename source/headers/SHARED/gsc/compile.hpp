@@ -15,7 +15,6 @@ struct gsc_output_t
 using gsc_read_text_t = bool (*)(const char* path, char** text, size_t* size);
 using gsc_read_binary_t = bool (*)(const char* name, gsc_output_t* out);
 
-bool gsc_ready();
 void gsc_set_readers(gsc_read_text_t text, gsc_read_binary_t binary);
 bool gsc_unpack(const uint8_t* data, size_t size, gsc_output_t* out);
 bool gsc_zlib_pack(const uint8_t* data, size_t size, uint8_t** out, size_t* out_size);

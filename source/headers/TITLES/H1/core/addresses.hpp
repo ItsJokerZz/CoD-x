@@ -7,6 +7,12 @@ namespace h1_addr
         inline constexpr uintptr_t Cbuf_AddText = 0x11A4F0;
         inline constexpr uintptr_t Com_Error = 0x11A1B0;
         inline constexpr uintptr_t Sys_Error = 0x11B820;
+        inline constexpr uintptr_t DB_LoadXFile_zoneName = 0x5BF108;
+        inline constexpr uintptr_t DB_LoadXFile = 0x569F30;
+        inline constexpr uintptr_t DB_UnloadXZone = 0x5BE470;
+        inline constexpr uintptr_t DB_CreateDefaultEntry = 0x5BCE50;
+        inline constexpr uintptr_t g_assetTypeNames = 0xC5B3C0;
+        inline constexpr uintptr_t Cmd_Exec_f = 0x276AB0;
         inline constexpr uintptr_t Com_Frame_Try_Block_Function = 0x236DF0;
         inline constexpr uintptr_t cmd_textArray = 0x29BF390;
         inline constexpr uintptr_t cmd_functions = 0x29C45E0;
@@ -38,8 +44,8 @@ namespace h1_addr
         inline constexpr uintptr_t keyNames = 0xC4CFF0;
         inline constexpr uintptr_t bindCommands = 0xC4EAA0;
         inline constexpr uintptr_t playerKeys = 0x1DBE9A0;
+        inline constexpr uintptr_t gamepadTable = 0xE86BBF0;
         inline constexpr uintptr_t Sys_ShowKeyboard = 0x1A8D30;
-        inline constexpr uintptr_t scePadSetVibration = 0xB16CC0;
         inline constexpr uintptr_t IsGamepadEnabled_slot = 0xC507D8;
         inline constexpr uintptr_t Com_SetLocalizedErrorMessage = 0x1796A0;
         inline constexpr uintptr_t LUI_OpenPopup = 0x3DD7C0;
@@ -52,7 +58,6 @@ namespace h1_addr
         inline constexpr uintptr_t luiEventMainThread = 0x5F56228;
         inline constexpr uintptr_t luiEventRenderThread = 0x5F56229;
         inline constexpr uintptr_t luiEventMutex = 0xE701908;
-        inline constexpr uintptr_t scePthreadMutexUnlock = 0xB16340;
         inline constexpr uintptr_t luaVM = 0x5E1E770;
         inline constexpr uintptr_t luiClients = 0x5F7F0C0;
         inline constexpr uintptr_t UIRootFull = 0x5F7F090;
@@ -91,6 +96,30 @@ namespace h1_addr
         inline constexpr uintptr_t R_SetRenderSize = 0x9A0655;
         inline constexpr uintptr_t renderModeSize = 0x11DB9B68;
         inline constexpr uintptr_t renderSize = 0x11D6A5F0;
+        inline constexpr uintptr_t clientRenderSize = 0x1CC7910;
+        inline constexpr uintptr_t R_Init_sceneTargets = 0x9A1850;
+        inline constexpr uintptr_t R_Init_sceneTargetsEnd = 0x9A4460;
+        inline constexpr uintptr_t R_Init_tileOcclusion = 0x9A7C9D;
+        inline constexpr uintptr_t R_Init_tileOcclusionEnd = 0x9A7DC8;
+        inline constexpr uintptr_t R_Init_hemiAO = 0x9A7E62;
+        inline constexpr uintptr_t R_Init_hemiAOEnd = 0x9A82AF;
+        inline constexpr uintptr_t imageProgs = 0x11C58BC0;
+        inline constexpr uintptr_t frameBufferImage = 0x11C591D8;
+        inline constexpr uintptr_t sharedDepthTarget = 0x11DB5F00;
+        inline constexpr uintptr_t luminancePasses = 0x16C6380;
+        inline constexpr uintptr_t renderThread = 0xEC99888;
+        inline constexpr uintptr_t startedRenderThread = 0x11DB9A81;
+        inline constexpr uintptr_t haveThreadOwnership = 0x11DB9A80;
+        inline constexpr uintptr_t remoteScreenUpdateNesting = 0x11DB9A98;
+        inline constexpr uintptr_t renderCompletedEvent = 0xEC99CE8;
+        inline constexpr uintptr_t renderCompletedEventManual = 0xEC99CE0;
+        inline constexpr uintptr_t rendererRunningEvent = 0xEC99CD8;
+        inline constexpr uintptr_t wakeRendererEvent = 0xEC99D08;
+        inline constexpr uintptr_t renderPausedEvent = 0xEC99CC8;
+        inline constexpr uintptr_t renderPausedEventManual = 0xEC99CC0;
+        inline constexpr uintptr_t rendererMutex = 0xE701900;
+        inline constexpr uintptr_t rendererOwner = 0xEC99D98;
+        inline constexpr uintptr_t rendererWaiters = 0x143C5098;
         inline constexpr uintptr_t RB_CopyCompressedScene_pickShader = 0x9E4B31;
         inline constexpr uintptr_t CG_RegisterDvars_fovReset = 0x48C407;
         inline constexpr uintptr_t RB_CopyCompressedScene_fallback = 0x9E4869;
@@ -104,6 +133,7 @@ namespace h1_addr
         inline constexpr uintptr_t luaL_traceback = 0x3B6440;
         inline constexpr uintptr_t Engine_GetDvarBool = 0x30F190;
         inline constexpr uintptr_t LUI_RequireModule = 0x3D9DD0;
+        inline constexpr uintptr_t LUI_Restart = 0x5299B0;
         inline constexpr uintptr_t LuaFile_Reader = 0x3D7AD0;
         inline constexpr uintptr_t luiState = 0x5E1E770;
         inline constexpr uintptr_t luiFrontEnd = 0xC74864;
@@ -138,6 +168,8 @@ namespace h1_addr
         inline constexpr uintptr_t LocalProfile_sessionCompare = 0x53C863;
         inline constexpr uintptr_t Live_PlusRequired_stateJump = 0x2EBDB8;
         inline constexpr uintptr_t Live_LoggedOffCheck_stateJump = 0x87832E;
+        inline constexpr uintptr_t CL_ToggleSplitscreenPlayer_signInJump = 0x25A573;
+        inline constexpr uintptr_t CL_CheckSplitscreenOnlineStats_signInJump = 0x148C45;
         inline constexpr uintptr_t LiveTask_failureCheck = 0x87AE4D;
         inline constexpr uintptr_t LUI_DispatchEvent = 0x3DD1E0;
         inline constexpr uintptr_t npPlusState = 0x1CBE110;
@@ -183,6 +215,10 @@ namespace h1_addr
         inline constexpr uintptr_t Lua_GetItemLockStateByItemRef_unloaded = 0x325511;
         inline constexpr uintptr_t Lua_Inventory_GetItemQuantity_source = 0x326750;
         inline constexpr uintptr_t lockStateLocked = 0xB933D5;
+        inline constexpr uintptr_t mapTable = 0xC660D0;
+        inline constexpr uintptr_t Content_IsInstallComplete = 0x2600F0;
+        inline constexpr uintptr_t contentDlcCount = 0x106EAAD4;
+        inline constexpr uintptr_t contentDlcTable = 0x106EAB60;
     }
 
     namespace party
@@ -257,7 +293,6 @@ namespace h1_addr
         inline constexpr uintptr_t Com_Restart_freeServerHunkUser = 0x5B778A;
         inline constexpr uintptr_t CL_AllocateConnections = 0x1AAAB0;
         inline constexpr uintptr_t SV_KillLocalServer = 0x177F40;
-        inline constexpr uintptr_t clientLockHeld = 0x11DB9A80;
         inline constexpr uintptr_t CL_ParseServerMessage_checksumJz = 0x522F40;
         inline constexpr uintptr_t CL_ParseServerMessage_constantTextJa = 0x5232B5;
         inline constexpr uintptr_t Netchan_fragmentSizes[] = { 0x7BE410, 0x7BE43C, 0x7BE44E, 0x7BE5D0, 0x7BE683, 0x7BEA12 };
@@ -320,5 +355,35 @@ namespace h1_addr
         inline constexpr uintptr_t MSG_WriteDeltaClient_fieldCount = 0x7C0A01;
         inline constexpr uintptr_t MSG_WriteDeltaEntity_tables = 0x7BFCAD;
         inline constexpr uintptr_t MSG_HuffmanDecompress = 0x7B8410;
+    }
+
+    namespace cheats
+    {
+        inline constexpr uintptr_t SV_RunFrame = 0x2336E0;
+        inline constexpr uintptr_t scrVmPub_top = 0xF7C6E28;
+        inline constexpr uintptr_t Scr_AddString = 0x7E41E0;
+        inline constexpr uintptr_t RemoveRefToValue = 0x7DFEF0;
+        inline constexpr uintptr_t scrMemTreeBuffer = 0xECA1D58;
+        inline constexpr uintptr_t g_entities = 0xAD87AA0;
+        inline constexpr uintptr_t BG_GetWeaponName = 0x4B4D70;
+        inline constexpr uintptr_t BG_GetWeaponField = 0x4B64A0;
+        inline constexpr uintptr_t PlayerCmd_giveWeapon = 0x63FAA0;
+        inline constexpr uintptr_t PlayerCmd_takeWeapon = 0x63FF90;
+        inline constexpr uintptr_t PlayerCmd_takeAllWeapons = 0x640220;
+        inline constexpr uintptr_t PlayerCmd_getCurrentWeapon = 0x640380;
+        inline constexpr uintptr_t PlayerCmd_hasWeapon = 0x6406D0;
+        inline constexpr uintptr_t PlayerCmd_switchToWeapon = 0x640A80;
+        inline constexpr uintptr_t PlayerCmd_setWeaponAmmoClip = 0x6481F0;
+        inline constexpr uintptr_t PlayerCmd_setWeaponAmmoStock = 0x6485D0;
+        inline constexpr uintptr_t PlayerCmd_getWeaponAmmoStock = 0x648D80;
+        inline constexpr uintptr_t PlayerCmd_dropItem = 0x641340;
+        inline constexpr uintptr_t PlayerCmd_Suicide = 0x655480;
+        inline constexpr uintptr_t PM_WeaponUseAmmo_subtract = 0x4B137A;
+    }
+
+    namespace assets
+    {
+        inline constexpr uintptr_t DB_EnumXAssets = 0x5BD280;
+        inline constexpr uintptr_t DB_XAssetGetNameHandler = 0xC5B820;
     }
 }

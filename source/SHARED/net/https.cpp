@@ -107,7 +107,7 @@ static bool library_bound(const void* stub, const char* module, const char* func
     if (!strcmp(found, module))
         return true;
 
-    printf("[https] %s is not bound to %s (it resolves to %s), so HTTPS is unavailable\n", function, module, found[0] ? found : "nothing");
+    log_warning("https", "%s is not bound to %s (it resolves to %s), so HTTPS is unavailable", function, module, found[0] ? found : "nothing");
     return false;
 }
 
@@ -149,7 +149,7 @@ static bool bind_ssl()
 
         if (!word || !word[0])
         {
-            printf("[https] the sandbox folder name is unknown, so %s cannot be loaded and HTTPS is unavailable\n", SSL_MODULE);
+            log_warning("https", "the sandbox folder name is unknown, so %s cannot be loaded and HTTPS is unavailable", SSL_MODULE);
             return false;
         }
 
@@ -159,7 +159,7 @@ static bool bind_ssl()
 
         if (handle < 0)
         {
-            printf("[https] loading %s failed: 0x%08X, so HTTPS is unavailable\n", path, (unsigned)handle);
+            log_warning("https", "loading %s failed: 0x%08X, so HTTPS is unavailable", path, (unsigned)handle);
             return false;
         }
     }
@@ -172,13 +172,12 @@ static bool bind_ssl()
 
     if (init_found != SCE_OK || term_found != SCE_OK || !init || !term)
     {
-        printf("[https] sceSslInit could not be found in %s (handle 0x%X, results 0x%08X 0x%08X), so HTTPS is unavailable\n", SSL_MODULE, (unsigned)handle, (unsigned)init_found, (unsigned)term_found);
+        log_warning("https", "sceSslInit could not be found in %s (handle 0x%X, results 0x%08X 0x%08X), so HTTPS is unavailable", SSL_MODULE, (unsigned)handle, (unsigned)init_found, (unsigned)term_found);
         return false;
     }
 
     g_ssl_init = (ssl_init_t)init;
     g_ssl_term = (ssl_term_t)term;
-    printf("[https] the game uses %s, CoD-x loaded %s for HTTPS\n", found[0] ? found : "no SSL library", SSL_MODULE);
     return true;
 }
 
@@ -194,7 +193,7 @@ static bool initialize_locked()
 
     if (pool < 0)
     {
-        printf("[https] sceNetPoolCreate failed: 0x%08X\n", (unsigned)pool);
+        log_warning("https", "sceNetPoolCreate failed: 0x%08X", (unsigned)pool);
         return false;
     }
 
@@ -202,7 +201,7 @@ static bool initialize_locked()
 
     if (ssl < 0)
     {
-        printf("[https] sceSslInit failed: 0x%08X\n", (unsigned)ssl);
+        log_warning("https", "sceSslInit failed: 0x%08X", (unsigned)ssl);
         sceNetPoolDestroy(pool);
         return false;
     }
@@ -211,7 +210,7 @@ static bool initialize_locked()
 
     if (http < 0)
     {
-        printf("[https] sceHttpInit failed: 0x%08X\n", (unsigned)http);
+        log_warning("https", "sceHttpInit failed: 0x%08X", (unsigned)http);
         g_ssl_term(ssl);
         sceNetPoolDestroy(pool);
         return false;
@@ -232,7 +231,7 @@ static bool initialize_locked()
 
         if (!length)
         {
-            printf("[https] root certificate %u does not fit the PEM buffer, skipped\n", (unsigned)i);
+            log_warning("https", "root certificate %u does not fit the PEM buffer, skipped", (unsigned)i);
             continue;
         }
 
@@ -247,7 +246,7 @@ static bool initialize_locked()
     const int loaded = sceHttpsLoadCert(http, (int)count, list, nullptr, nullptr);
 
     if (loaded < 0)
-        printf("[https] loading the %u root certificates failed: 0x%08X\n", (unsigned)count, (unsigned)loaded);
+        log_warning("https", "loading the %u root certificates failed: 0x%08X", (unsigned)count, (unsigned)loaded);
 
     g_https.pool = pool;
     g_https.ssl = ssl;
@@ -259,16 +258,13 @@ static bool initialize_locked()
 
 static void report_failure(const char* step, int request, int result)
 {
-    printf("[https] %s failed: 0x%08X\n", step, (unsigned)result);
-
-    if (request < 0)
-        return;
-
     int error = 0;
     uint32_t detail = 0;
 
-    if (sceHttpsGetSslError(request, &error, &detail) == SCE_OK && error)
-        printf("[https] the TLS layer said 0x%08X (detail 0x%08X)\n", (unsigned)error, (unsigned)detail);
+    if (request >= 0 && sceHttpsGetSslError(request, &error, &detail) == SCE_OK && error)
+        log_warning("https", "%s failed: 0x%08X, TLS error 0x%08X (0x%08X)", step, (unsigned)result, (unsigned)error, (unsigned)detail);
+    else
+        log_warning("https", "%s failed: 0x%08X", step, (unsigned)result);
 }
 
 static void release(request_t* r)
@@ -296,7 +292,7 @@ static bool read_body(int request, uint8_t* out, size_t capacity, size_t* size)
 
             if (more > 0)
             {
-                printf("[https] the response is larger than the %u bytes allowed\n", (unsigned)capacity);
+                log_warning("https", "the response is larger than the %u bytes allowed", (unsigned)capacity);
                 return false;
             }
 
@@ -382,7 +378,7 @@ static bool fetch(request_t* r, int http, const char* url, uint8_t* out, size_t 
 
     if (status != STATUS_OK)
     {
-        printf("[https] the server answered HTTP %d\n", status);
+        log_warning("https", "the server answered HTTP %d", status);
         return false;
     }
 
@@ -418,24 +414,4 @@ bool https_get(const char* url, void* out, size_t capacity, size_t* size)
         *size = received;
 
     return ok;
-}
-
-void https_shutdown()
-{
-    spin_lock(&g_https.lock);
-
-    if (g_https.ready)
-    {
-        sceHttpsUnloadCert(g_https.http);
-        sceHttpTerm(g_https.http);
-        g_ssl_term(g_https.ssl);
-        sceNetPoolDestroy(g_https.pool);
-
-        g_https.ready = false;
-        g_https.pool = -1;
-        g_https.ssl = -1;
-        g_https.http = -1;
-    }
-
-    spin_unlock(&g_https.lock);
 }

@@ -4,7 +4,8 @@ static bool install()
 {
     g_iw = iw6_engine();
 
-    iw6_errors_install();
+    iw_errors_install();
+    iw_fastfiles_install();
     iw6_psn_install();
     iw6_party_install();
     iw6_join_install();
@@ -12,6 +13,7 @@ static bool install()
     iw6_storage_install();
     iw6_playerdata_install();
     iw6_name_install();
+    iw6_graphics_install();
     iw_server_install();
     iw6_localize_install();
     iw6_lua_install();
@@ -23,7 +25,7 @@ static bool install()
     iw6_gsc_install();
     iw_mods_install();
     iw6_frame_install();
-    iw6_commands_register();
+    iw_commands_register();
 
     return iw_console_install();
 }

@@ -4,6 +4,11 @@
 static constexpr size_t PATH_BUFFER = 300;
 static constexpr size_t FILE_TEXT = (size_t)ADDRESS_LIST_MAX * (ADDRESS_TEXT_MAX + ADDRESS_TAG_MAX + 3);
 
+static bool list_path(const address_list_t* list, char* out, size_t size)
+{
+    return list->path ? list->path(list->file, out, size) : data_path(out, size, list->file);
+}
+
 static int list_limit(const address_list_t* list)
 {
     return list->max > 0 && list->max < ADDRESS_LIST_MAX ? list->max : ADDRESS_LIST_MAX;
@@ -18,7 +23,7 @@ int address_list_load(address_list_t* list)
 
     list->count = 0;
 
-    if (!data_path(path, sizeof(path), list->file) || !file_read(path, text, sizeof(text) - 1, &got))
+    if (!list_path(list, path, sizeof(path)) || !file_read(path, text, sizeof(text) - 1, &got))
         return 0;
 
     text[got] = 0;
@@ -76,7 +81,7 @@ bool address_list_save(const address_list_t* list)
     char text[FILE_TEXT];
     size_t used = 0;
 
-    if (!data_path(path, sizeof(path), list->file))
+    if (!list_path(list, path, sizeof(path)))
         return false;
 
     for (int i = 0; i < list->count && used + ADDRESS_TEXT_MAX + ADDRESS_TAG_MAX + 3 < sizeof(text); ++i)
@@ -148,13 +153,6 @@ void address_list_promote(address_list_t* list, const char* address, const char*
 
     str_copy(list->items[0], ADDRESS_TEXT_MAX, address);
     str_copy(list->tags[0], ADDRESS_TAG_MAX, tag && tag[0] ? tag : kept);
-}
-
-const char* address_list_tag(const address_list_t* list, const char* address)
-{
-    const int at = address_list_find(list, address);
-
-    return at >= 0 ? list->tags[at] : "";
 }
 
 bool address_list_set_tag(address_list_t* list, const char* address, const char* tag)

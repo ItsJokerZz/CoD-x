@@ -3,17 +3,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-inline constexpr uint16_t GCN_SGPR_COUNT = 104;
 inline constexpr uint16_t GCN_VCC_LO = 106;
 inline constexpr uint16_t GCN_VCC_HI = 107;
-inline constexpr uint16_t GCN_TBA_LO = 108;
-inline constexpr uint16_t GCN_TBA_HI = 109;
-inline constexpr uint16_t GCN_TMA_LO = 110;
-inline constexpr uint16_t GCN_TMA_HI = 111;
-inline constexpr uint16_t GCN_TTMP0 = 112;
 inline constexpr uint16_t GCN_M0 = 124;
 inline constexpr uint16_t GCN_EXEC_LO = 126;
-inline constexpr uint16_t GCN_EXEC_HI = 127;
 inline constexpr uint16_t GCN_ZERO = 128;
 inline constexpr uint16_t GCN_FLOAT_HALF = 240;
 inline constexpr uint16_t GCN_FLOAT_NEG_HALF = 241;
@@ -23,20 +16,15 @@ inline constexpr uint16_t GCN_FLOAT_TWO = 244;
 inline constexpr uint16_t GCN_FLOAT_NEG_TWO = 245;
 inline constexpr uint16_t GCN_FLOAT_FOUR = 246;
 inline constexpr uint16_t GCN_FLOAT_NEG_FOUR = 247;
-inline constexpr uint16_t GCN_VCCZ = 251;
-inline constexpr uint16_t GCN_EXECZ = 252;
-inline constexpr uint16_t GCN_SCC = 253;
 inline constexpr uint16_t GCN_LDS_DIRECT = 254;
 inline constexpr uint16_t GCN_LITERAL = 255;
 inline constexpr uint16_t GCN_VGPR_BASE = 256;
 inline constexpr uint16_t GCN_VGPR_COUNT = 256;
 
-inline constexpr uint8_t GCN_EXP_MRTZ = 8;
 inline constexpr uint8_t GCN_EXP_NULL = 9;
 inline constexpr uint8_t GCN_EXP_POS0 = 12;
 inline constexpr uint8_t GCN_EXP_PARAM0 = 32;
 
-inline constexpr uint16_t GCN_VOP3_FROM_VOPC = 0;
 inline constexpr uint16_t GCN_VOP3_FROM_VOP2 = 256;
 inline constexpr uint16_t GCN_VOP3_FROM_VOP1 = 384;
 
@@ -78,27 +66,6 @@ constexpr uint16_t gcn_waitcnt(uint32_t vmcnt, uint32_t expcnt, uint32_t lgkmcnt
 inline constexpr uint32_t GCN_WAIT_NONE_VM = 0xF;
 inline constexpr uint32_t GCN_WAIT_NONE_EXP = 7;
 inline constexpr uint32_t GCN_WAIT_NONE_LGKM = 0xF;
-
-enum gcn_format_t : uint8_t
-{
-    GCN_FORMAT_SOP1,
-    GCN_FORMAT_SOP2,
-    GCN_FORMAT_SOPC,
-    GCN_FORMAT_SOPK,
-    GCN_FORMAT_SOPP,
-    GCN_FORMAT_SMRD,
-    GCN_FORMAT_VOP1,
-    GCN_FORMAT_VOP2,
-    GCN_FORMAT_VOPC,
-    GCN_FORMAT_VOP3,
-    GCN_FORMAT_VINTRP,
-    GCN_FORMAT_DS,
-    GCN_FORMAT_MUBUF,
-    GCN_FORMAT_MTBUF,
-    GCN_FORMAT_MIMG,
-    GCN_FORMAT_EXP,
-    GCN_FORMAT_COUNT
-};
 
 enum gcn_sop1_t : uint8_t
 {
@@ -198,51 +165,6 @@ enum gcn_sop2_t : uint8_t
     GCN_S_BFE_I64 = 42,
     GCN_S_CBRANCH_G_FORK = 43,
     GCN_S_ABSDIFF_I32 = 44
-};
-
-enum gcn_sopc_t : uint8_t
-{
-    GCN_S_CMP_EQ_I32 = 0,
-    GCN_S_CMP_LG_I32 = 1,
-    GCN_S_CMP_GT_I32 = 2,
-    GCN_S_CMP_GE_I32 = 3,
-    GCN_S_CMP_LT_I32 = 4,
-    GCN_S_CMP_LE_I32 = 5,
-    GCN_S_CMP_EQ_U32 = 6,
-    GCN_S_CMP_LG_U32 = 7,
-    GCN_S_CMP_GT_U32 = 8,
-    GCN_S_CMP_GE_U32 = 9,
-    GCN_S_CMP_LT_U32 = 10,
-    GCN_S_CMP_LE_U32 = 11,
-    GCN_S_BITCMP0_B32 = 12,
-    GCN_S_BITCMP1_B32 = 13,
-    GCN_S_BITCMP0_B64 = 14,
-    GCN_S_BITCMP1_B64 = 15,
-    GCN_S_SETVSKIP = 16
-};
-
-enum gcn_sopk_t : uint8_t
-{
-    GCN_S_MOVK_I32 = 0,
-    GCN_S_CMOVK_I32 = 2,
-    GCN_S_CMPK_EQ_I32 = 3,
-    GCN_S_CMPK_LG_I32 = 4,
-    GCN_S_CMPK_GT_I32 = 5,
-    GCN_S_CMPK_GE_I32 = 6,
-    GCN_S_CMPK_LT_I32 = 7,
-    GCN_S_CMPK_LE_I32 = 8,
-    GCN_S_CMPK_EQ_U32 = 9,
-    GCN_S_CMPK_LG_U32 = 10,
-    GCN_S_CMPK_GT_U32 = 11,
-    GCN_S_CMPK_GE_U32 = 12,
-    GCN_S_CMPK_LT_U32 = 13,
-    GCN_S_CMPK_LE_U32 = 14,
-    GCN_S_ADDK_I32 = 15,
-    GCN_S_MULK_I32 = 16,
-    GCN_S_CBRANCH_I_FORK = 17,
-    GCN_S_GETREG_B32 = 18,
-    GCN_S_SETREG_B32 = 19,
-    GCN_S_SETREG_IMM32_B32 = 21
 };
 
 enum gcn_sopp_t : uint8_t
@@ -466,11 +388,6 @@ enum gcn_int_condition_t : uint8_t
     GCN_ICMP_GE = 6,
     GCN_ICMP_T = 7
 };
-
-inline constexpr uint8_t GCN_V_CMP_CLASS_F32 = 0x88;
-inline constexpr uint8_t GCN_V_CMPX_CLASS_F32 = 0x98;
-inline constexpr uint8_t GCN_V_CMP_CLASS_F64 = 0xA8;
-inline constexpr uint8_t GCN_V_CMPX_CLASS_F64 = 0xB8;
 
 constexpr uint8_t gcn_vopc(gcn_vopc_type_t type, uint32_t condition)
 {
@@ -748,18 +665,6 @@ enum gcn_mubuf_t : uint8_t
     GCN_BUFFER_WBINVL1 = 113
 };
 
-enum gcn_mtbuf_t : uint8_t
-{
-    GCN_TBUFFER_LOAD_FORMAT_X = 0,
-    GCN_TBUFFER_LOAD_FORMAT_XY = 1,
-    GCN_TBUFFER_LOAD_FORMAT_XYZ = 2,
-    GCN_TBUFFER_LOAD_FORMAT_XYZW = 3,
-    GCN_TBUFFER_STORE_FORMAT_X = 4,
-    GCN_TBUFFER_STORE_FORMAT_XY = 5,
-    GCN_TBUFFER_STORE_FORMAT_XYZ = 6,
-    GCN_TBUFFER_STORE_FORMAT_XYZW = 7
-};
-
 enum gcn_mimg_t : uint8_t
 {
     GCN_IMAGE_LOAD = 0,
@@ -929,19 +834,14 @@ void gcn_emit_word(gcn_code_t* code, uint32_t word);
 
 uint16_t gcn_constant(uint32_t bits);
 bool gcn_is_vgpr(uint16_t operand);
-bool gcn_needs_literal(uint16_t operand);
 
 void gcn_sop1(gcn_code_t* code, gcn_sop1_t op, uint8_t sdst, uint16_t ssrc0, uint32_t literal = 0);
 void gcn_sop2(gcn_code_t* code, gcn_sop2_t op, uint8_t sdst, uint16_t ssrc0, uint16_t ssrc1, uint32_t literal = 0);
-void gcn_sopc(gcn_code_t* code, gcn_sopc_t op, uint16_t ssrc0, uint16_t ssrc1, uint32_t literal = 0);
-void gcn_sopk(gcn_code_t* code, gcn_sopk_t op, uint8_t sdst, uint16_t simm16);
-void gcn_sopk_imm32(gcn_code_t* code, gcn_sopk_t op, uint16_t simm16, uint32_t imm32);
 void gcn_sopp(gcn_code_t* code, gcn_sopp_t op, uint16_t simm16);
 uint32_t gcn_branch(gcn_code_t* code, gcn_sopp_t op);
 bool gcn_patch_branch(gcn_code_t* code, uint32_t branch, uint32_t target);
 
 void gcn_smrd(gcn_code_t* code, gcn_smrd_t op, uint8_t sdst, uint8_t sbase, uint8_t offset_dwords);
-void gcn_smrd_sgpr(gcn_code_t* code, gcn_smrd_t op, uint8_t sdst, uint8_t sbase, uint8_t offset_sgpr);
 void gcn_smrd_literal(gcn_code_t* code, gcn_smrd_t op, uint8_t sdst, uint8_t sbase, uint32_t offset_dwords);
 
 void gcn_vop1(gcn_code_t* code, gcn_vop1_t op, uint8_t vdst, uint16_t src0, uint32_t literal = 0);
@@ -950,14 +850,10 @@ void gcn_vop2_constant(gcn_code_t* code, gcn_vop2_t op, uint8_t vdst, uint16_t s
 void gcn_vopc_e32(gcn_code_t* code, uint8_t op, uint16_t src0, uint8_t vsrc1, uint32_t literal = 0);
 void gcn_vop3(gcn_code_t* code, const gcn_vop3_args_t* args);
 void gcn_vop3a(gcn_code_t* code, uint16_t op, uint8_t vdst, uint16_t src0, uint16_t src1, uint16_t src2);
-void gcn_vop3b(gcn_code_t* code, uint16_t op, uint8_t vdst, uint8_t sdst, uint16_t src0, uint16_t src1, uint16_t src2);
 bool gcn_vop3_has_sdst(uint16_t op);
 
 void gcn_vintrp(gcn_code_t* code, gcn_vintrp_t op, uint8_t vdst, uint8_t vsrc, uint8_t attribute, uint8_t channel);
 void gcn_ds(gcn_code_t* code, gcn_ds_t op, uint8_t vdst, uint8_t addr, uint8_t data0, uint8_t data1, uint8_t offset0, uint8_t offset1, bool gds);
 void gcn_mubuf(gcn_code_t* code, gcn_mubuf_t op, const gcn_buffer_t* args);
-void gcn_mtbuf(gcn_code_t* code, gcn_mtbuf_t op, const gcn_buffer_t* args);
 void gcn_mimg(gcn_code_t* code, gcn_mimg_t op, const gcn_image_t* args);
 void gcn_exp(gcn_code_t* code, const gcn_export_t* args);
-
-size_t gcn_opcode_name(gcn_format_t format, uint32_t op, char* out, size_t size);

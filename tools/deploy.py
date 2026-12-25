@@ -2,6 +2,7 @@ import ftplib
 import io
 import os
 import socket
+import struct
 import sys
 import time
 
@@ -158,6 +159,23 @@ def remove(ftp, name):
         return False
 
 
+def unpacked_size(data):
+    start = data.find(b"\x7fELF", 0, 4096)
+
+    if start < 0:
+        return len(data)
+
+    table = start + struct.unpack_from("<Q", data, start + 32)[0]
+    entry_size, count = struct.unpack_from("<HH", data, start + 54)
+    size = 0
+
+    for i in range(count):
+        entry = struct.unpack_from("<IIQQQQQQ", data, table + i * entry_size)
+        size = max(size, entry[2] + entry[5])
+
+    return size
+
+
 def send(ftp, name, data):
     temp = name + ".upload"
 
@@ -167,7 +185,7 @@ def send(ftp, name, data):
 
     stored = remote_size(ftp, temp)
 
-    if stored is not None and stored < len(data):
+    if stored is not None and stored not in (len(data), unpacked_size(data)):
         remove(ftp, temp)
         raise ftplib.Error("the copy on the console is only %d of %d bytes" % (stored, len(data)))
 

@@ -220,7 +220,7 @@ static void* geoip_thread(void*)
         spin_unlock(&g_lock);
 
         if (!ok)
-            printf("[geoip] %s did not answer, trying again in a minute\n", GEOIP_HOST);
+            log_warning("geoip", "%s did not answer, trying again in a minute", GEOIP_HOST);
 
         sceKernelUsleep(ok ? GEOIP_SPACING_US : GEOIP_BACKOFF_US);
     }
@@ -260,7 +260,7 @@ bool geoip_find(const uint8_t ip[4], float* latitude, float* longitude)
     spin_unlock(&g_lock);
 
     if (start && !thread_start(&g_thread, geoip_thread, "CoD-x GeoIP", GEOIP_STACK, true))
-        printf("[geoip] the lookup thread could not start, the server map stays empty\n");
+        log_warning("geoip", "the lookup thread could not start, the server map stays empty");
 
     return found;
 }

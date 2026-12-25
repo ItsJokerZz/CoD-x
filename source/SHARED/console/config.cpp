@@ -61,40 +61,22 @@ static void scan_lines(const char* text, size_t size, config_line_t each, void* 
         while (last > first && is_line_blank(text[last - 1]))
             --last;
 
-        const size_t length = last - first;
-
-        if (!length)
+        if (first == last)
             continue;
 
-        char line[CONSOLE_LINE_MAX];
+        const std::string line(text + first, last - first);
 
-        if (length >= sizeof(line))
-        {
-            ++*dropped;
-            continue;
-        }
-
-        memcpy(line, text + first, length);
-        line[length] = 0;
-
-        if (strlen(line) != length || is_comment(line))
+        if (strlen(line.c_str()) != line.size() || is_comment(line.c_str()))
             continue;
 
-        if (!each(line, user))
+        if (!each(line.c_str(), user))
             ++*dropped;
     }
 }
 
-static bool queue_line(const char* line, void* user)
+static bool queue_line(const char* line, void*)
 {
-    int* const count = (int*)user;
-
-    if (*count >= CONSOLE_CONFIG_LINES || !console_push_quiet(line))
-        return false;
-
-    ++*count;
-
-    return true;
+    return console_push_quiet(line);
 }
 
 static std::string console_config_quoted(const std::string& line);
@@ -129,41 +111,36 @@ static void quote_file(const char* path, const uint8_t* data, size_t size)
         at = end + 1;
     }
 
-    if (changed && file_write_atomic(path, result.data(), result.size()))
-        printf("[config] %s now keeps every value in quotes\n", path);
+    if (changed)
+        file_write_atomic(path, result.data(), result.size());
 }
 
-bool console_config_load(const char* path, int* queued)
+bool console_config_load(const char* path)
 {
-    if (queued)
-        *queued = 0;
-
     if (!path || !path[0] || !file_exists(path))
         return false;
 
+    const char* const slash = strrchr(path, '/');
+    const char* const file = slash ? slash + 1 : path;
     size_t size = 0;
-    uint8_t* data = file_read_all(path, CONSOLE_CONFIG_BYTES, &size);
+    uint8_t* data = file_read_all(path, SIZE_MAX, &size);
 
     if (!data)
     {
-        printf("[config] could not read %s\n", path);
+        output_exec_failed(file);
         return false;
     }
 
-    int count = 0;
     int dropped = 0;
 
-    scan_lines((const char*)data, size, queue_line, &count, &dropped);
+    scan_lines((const char*)data, size, queue_line, nullptr, &dropped);
     quote_file(path, data, size);
     codx_free(data);
 
-    if (dropped)
-        printf("[config] config queued %d command(s), dropped %d\n", count, dropped);
-    else
-        printf("[config] config queued %d command(s)\n", count);
+    output_exec(file);
 
-    if (queued)
-        *queued = count;
+    if (dropped)
+        log_warning("config", "%d command(s) in %s are not used, there is no memory left for them", dropped, file);
 
     return true;
 }
@@ -191,32 +168,28 @@ bool console_config_each(const char* path, console_config_each_t each, void* use
         return false;
 
     size_t size = 0;
-    uint8_t* const data = file_read_all(path, CONSOLE_CONFIG_BYTES, &size);
+    uint8_t* const data = file_read_all(path, SIZE_MAX, &size);
 
     if (!data)
         return false;
 
-    console_args_t* const args = new console_args_t;
-    config_each_state_t state = { each, user, args };
+    console_args_t args;
+    config_each_state_t state = { each, user, &args };
     int dropped = 0;
 
     scan_lines((const char*)data, size, tokenize_line, &state, &dropped);
     quote_file(path, data, size);
 
-    delete args;
     codx_free(data);
 
     return true;
 }
 
-bool console_config_run(int* queued)
+bool console_config_run()
 {
     char path[PATH_BUFFER];
 
-    if (queued)
-        *queued = 0;
-
-    return console_config_path(path, sizeof(path)) && console_config_load(path, queued);
+    return console_config_path(path, sizeof(path)) && console_config_load(path);
 }
 
 static bool line_has_key(const std::string& line, const char* key)
@@ -314,7 +287,7 @@ bool console_config_set_many_in(const char* path, const char* const* keys, const
     if (file_exists(path))
     {
         size_t size = 0;
-        uint8_t* const data = file_read_all(path, CONSOLE_CONFIG_BYTES, &size);
+        uint8_t* const data = file_read_all(path, SIZE_MAX, &size);
 
         if (!data)
             return false;

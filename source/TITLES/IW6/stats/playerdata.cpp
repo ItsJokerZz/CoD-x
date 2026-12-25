@@ -57,7 +57,6 @@ static constexpr int32_t PURCHASE_LAST_ROW = 152;
 static constexpr int32_t PURCHASE_ROW_STEP = 4;
 static constexpr int32_t CHALLENGE_TIERS = 8;
 static constexpr int32_t CHALLENGE_TIER_COLUMN = 9;
-static constexpr uint32_t PLAYER = 0;
 static constexpr int32_t CLAN_CHALLENGE_STATE = 2;
 static constexpr int32_t CLAN_CHALLENGE_PROGRESS = 30000;
 static constexpr uint32_t CLAN_FRAMES = 256;
@@ -206,8 +205,6 @@ static uintptr_t g_base = 0;
 static volatile bool g_requested = false;
 static volatile bool g_max_mp = false;
 static volatile bool g_max_alien = false;
-static uint32_t g_written = 0;
-static uint32_t g_refused = 0;
 static uint32_t g_clan_frames = 0;
 static uint32_t g_stats_frames = 0;
 static int32_t g_prestige_shown = -1;
@@ -217,6 +214,7 @@ static uint8_t g_force_kind[DEF_SIZE] = {};
 static int32_t g_force_value[DEF_SIZE] = {};
 static uint8_t g_force_bits[DEF_SIZE] = {};
 static const uint8_t* volatile g_force_body = nullptr;
+static const uint8_t* volatile g_force_second = nullptr;
 static bool g_force_built = false;
 static uint32_t g_force_frames = 0;
 static constexpr int32_t FORCE_TABLES = 5;
@@ -268,7 +266,6 @@ struct tree_patch_t
 static earned_t g_earned = {};
 static bool g_earned_loaded = false;
 static int32_t g_earned_shown = -1;
-static uint8_t g_earned_sealed[sizeof(earned_t) + SEAL_OVERHEAD] = {};
 static int32_t g_alien_prestige_shown = -1;
 static int32_t g_alien_level_shown = -1;
 static int32_t g_teeth_shown = -1;
@@ -292,16 +289,33 @@ static T game(uintptr_t address)
     return (T)(g_base + address);
 }
 
-static uint8_t* active_body()
+static uint32_t main_player()
 {
-    uint8_t* const block = iw6_profile_body(PLAYER);
+    return (uint32_t)iw_player_controller(0);
+}
+
+static uint8_t* active_body_of(uint32_t client)
+{
+    uint8_t* const block = iw6_profile_body(client);
 
     if (!block)
         return nullptr;
 
-    const uint32_t slot = game<uint32_t (*)(uint32_t)>(iw6_addr::profile::LiveStorage_GetActiveSlot)(PLAYER);
+    const uint32_t slot = game<uint32_t (*)(uint32_t)>(iw6_addr::profile::LiveStorage_GetActiveSlot)(client);
 
     return slot < 3 && block[IW6_PROFILE_SLOT_STRIDE * slot + IW6_PROFILE_BODY] ? block + IW6_PROFILE_SLOT_STRIDE * slot + sizeof(uint32_t) : nullptr;
+}
+
+static uint8_t* active_body()
+{
+    return active_body_of(main_player());
+}
+
+static uint8_t* second_body()
+{
+    const int second = iw_player_controller(1);
+
+    return second < 0 ? nullptr : active_body_of((uint32_t)second);
 }
 
 static void* playerdata_def()
@@ -358,10 +372,7 @@ static bool set_path(uint8_t* body, const uint32_t* path, int32_t count, int32_t
     for (int32_t i = 0; i < count; ++i)
     {
         if (!path[i])
-        {
-            ++g_refused;
             return false;
-        }
     }
 
     void* const def = playerdata_def();
@@ -375,10 +386,7 @@ static bool set_path(uint8_t* body, const uint32_t* path, int32_t count, int32_t
     game<init_state_t>(iw6_addr::profile::LiveStorage_InitPlayerDataState)(def, state, group);
 
     if (!game<move_to_path_t>(iw6_addr::profile::DDL_MoveToPath)(state, path, count, &resolved) || resolved != count)
-    {
-        ++g_refused;
         return false;
-    }
 
     ddl_buffer_t buffer = { body, (int32_t)DEF_SIZE, 0 };
     const int32_t type = *(const int32_t*)(((void* const*)state)[1]);
@@ -396,12 +404,8 @@ static bool set_path(uint8_t* body, const uint32_t* path, int32_t count, int32_t
         result = game<set_uint_t>(iw6_addr::profile::DDL_SetWide)(state, &buffer, 0, (uint32_t)value);
 
     if (result >= 2)
-    {
-        ++g_refused;
         return false;
-    }
 
-    ++g_written;
     return true;
 }
 
@@ -471,10 +475,8 @@ static int32_t reserved_group(const char* name)
     return -1;
 }
 
-static int set_reserved(uint8_t* body)
+static void set_reserved(uint8_t* body)
 {
-    int set = 0;
-
     for (const field_value_t& field : RESERVED_FIELDS)
     {
         const int32_t group = reserved_group(field.field);
@@ -483,12 +485,7 @@ static int set_reserved(uint8_t* body)
             continue;
 
         game<set_reserved_t>(iw6_addr::profile::LiveStorage_SetReservedByName)(body, field.field, (uint32_t)field.value, 0, group, 0);
-
-        if (game<get_reserved_t>(iw6_addr::profile::LiveStorage_GetReservedByName)(body, field.field, (uint32_t)group) == field.value)
-            ++set;
     }
-
-    return set;
 }
 
 static void* string_table(const char* const* names, size_t count)
@@ -643,15 +640,13 @@ static void unlock_all()
 
     if (!body)
     {
-        console_error("unlockstats", "no profile is loaded yet, try again at the main menu");
+        log_error("unlock", "your stats are not loaded yet, try again at the main menu");
         return;
     }
 
     iw6_profile_backup();
-    g_written = 0;
-    g_refused = 0;
 
-    const int reserved = set_reserved(body);
+    set_reserved(body);
 
     unlock_squad(body, string_table(SQUAD_TABLES, sizeof(SQUAD_TABLES) / sizeof(SQUAD_TABLES[0])));
     unlock_purchases(body, string_table(UNLOCK_TABLES, sizeof(UNLOCK_TABLES) / sizeof(UNLOCK_TABLES[0])));
@@ -662,8 +657,8 @@ static void unlock_all()
 
     set_path(body, points, 1, UNLOCK_POINTS, GROUP_RANKED);
 
-    console_reply("unlockstats", "%d reserved field(s) and %u player data value(s) written, %u refused; squad members, loadouts, challenges, Extinction and past titles are unlocked", reserved, g_written, g_refused);
-    iw6_profile_save(PLAYER);
+    log_info("unlock", "Squad members, loadouts, challenges, Extinction and past titles are unlocked");
+    iw6_profile_save(main_player());
 }
 
 void iw6_playerdata_request_max()
@@ -675,7 +670,6 @@ void iw6_playerdata_request_max()
 void iw6_playerdata_unlock_stats()
 {
     g_requested = true;
-    console_reply("unlockstats", "unlocking everything on the next game frame");
 }
 
 void iw6_playerdata_install()
@@ -688,10 +682,10 @@ void iw6_playerdata_install()
     const bool reserved_hooked = HOOK(LiveStorage_GetReservedByName, g_base + iw6_addr::profile::LiveStorage_GetReservedByName);
 
     if (!int_hooked || !bool_hooked || !short_hooked)
-        printf("[playerdata] the player data readers could not be hooked, unlock toggles do not show items as bought\n");
+        log_warning("unlock", "unlocked items may not show as bought");
 
     if (!reserved_hooked)
-        printf("[playerdata] the reserved field reader could not be hooked, Unlock Upgrades does not show Extinction upgrades as bought\n");
+        log_warning("unlock", "Extinction upgrades may not show as bought");
 }
 
 static void past_titles(uint8_t* body)
@@ -858,9 +852,7 @@ static void sync_squad(uint8_t* body, void* ranks, int32_t group)
         return;
 
     open_prestiged(body, ranks, prestige, false);
-    iw6_profile_save(PLAYER);
-    printf("[playerdata] prestige %d on the profile: squad members 1-%d prestiged at max xp, %d squad member(s) open\n", prestige, prestiged_count(prestige),
-           playing_member(prestige) + 1);
+    iw6_profile_save(main_player());
 }
 
 static void apply_prestige(uint8_t* body, void* ranks, int32_t prestige, int32_t group)
@@ -884,7 +876,7 @@ static void apply_prestige(uint8_t* body, void* ranks, int32_t prestige, int32_t
     const uint32_t active[1] = { field_id("activeSquadMember") };
 
     set_path(body, active, 1, playing, GROUP_RANKED);
-    printf("[playerdata] prestige set to %d from the STATS menu: squad members 1-%d prestiged at max xp, member %d is active\n", prestige, count, playing + 1);
+    log_info("stats", "Prestige set to %d", prestige);
 }
 
 static int32_t take_request(const char* name)
@@ -937,61 +929,31 @@ static bool earned_marked()
     return earned_mp_marked() || g_earned.alien.marked;
 }
 
-static bool earned_path(char* out, size_t size)
-{
-    return iw6_user_file(EARNED_FILE, out, size);
-}
-
 static bool earned_load()
 {
     if (g_earned_loaded)
         return true;
 
-    if (!iw6_user_ready())
+    if (!iw_user_ready())
         return false;
 
     g_earned_loaded = true;
     memset(&g_earned, 0, sizeof(g_earned));
 
-    char path[SANDBOX_PATH_SIZE];
-    size_t sealed_size = 0;
-    size_t size = 0;
-    earned_t loaded = {};
-
-    if (!earned_path(path, sizeof(path)) || !file_exists(path) || !file_read(path, g_earned_sealed, sizeof(g_earned_sealed), &sealed_size) || !sealed_size)
-        return true;
-
-    if (!seal_open(EARNED_LABEL, iw6_user_id(), g_earned_sealed, sealed_size, (uint8_t*)&loaded, sizeof(loaded), &size) || size != sizeof(loaded) ||
-        loaded.version != EARNED_VERSION)
-    {
-        printf("[playerdata] %s is not a valid sealed file, the earned stats are not restored from it\n", path);
-        return true;
-    }
-
-    g_earned = loaded;
+    iw_sealed_load("stats", EARNED_FILE, EARNED_LABEL, EARNED_VERSION, &g_earned, sizeof(g_earned));
     return true;
 }
 
 static void earned_save()
 {
-    char path[SANDBOX_PATH_SIZE];
-
-    if (!earned_path(path, sizeof(path)))
-        return;
-
     if (!earned_marked())
     {
-        if (file_exists(path))
-            file_remove(path);
+        iw_sealed_remove(EARNED_FILE);
         return;
     }
 
     g_earned.version = EARNED_VERSION;
-
-    const size_t sealed = seal_pack(EARNED_LABEL, iw6_user_id(), &g_earned, sizeof(g_earned), g_earned_sealed, sizeof(g_earned_sealed));
-
-    if (!sealed || !file_write_atomic(path, g_earned_sealed, sealed))
-        printf("[playerdata] could not save the earned stats to %s\n", path);
+    iw_sealed_save("stats", EARNED_FILE, EARNED_LABEL, &g_earned, sizeof(g_earned));
 }
 
 static void earned_mark_squad(uint8_t* body, int32_t group)
@@ -1034,7 +996,7 @@ static void earned_reset(uint8_t* body, void* ranks, int32_t group)
 {
     if (!earned_mp_marked())
     {
-        printf("[playerdata] reset to earned stats: nothing was changed from the STATS menu\n");
+        log_info("stats", "Nothing to reset, your stats are the earned ones");
         return;
     }
 
@@ -1058,7 +1020,7 @@ static void earned_reset(uint8_t* body, void* ranks, int32_t group)
         const uint32_t active[1] = { field_id("activeSquadMember") };
 
         set_path(body, active, 1, g_earned.active, GROUP_RANKED);
-        printf("[playerdata] reset to earned stats: prestige %d, squad member %d active, xp gained since kept\n", g_earned.prestige, g_earned.active + 1);
+        log_info("stats", "Stats reset to the earned ones: prestige %d", g_earned.prestige);
     }
 
     if (g_earned.points)
@@ -1072,7 +1034,6 @@ static void earned_reset(uint8_t* body, void* ranks, int32_t group)
             const int32_t points = clamp_value((int64_t)g_earned.points_earned + now - g_earned.points_set, POINTS_MAX);
 
             set_path(body, path, 1, points, points_group);
-            printf("[playerdata] reset to earned stats: %d squad points\n", points);
         }
     }
 
@@ -1081,7 +1042,7 @@ static void earned_reset(uint8_t* body, void* ranks, int32_t group)
     memset(&g_earned, 0, sizeof(g_earned));
     g_earned.alien = alien;
     earned_save();
-    iw6_profile_save(PLAYER);
+    iw6_profile_save(main_player());
 }
 
 static int32_t reserved_real(uint8_t* body, const char* name, int32_t group)
@@ -1189,7 +1150,7 @@ static void alien_reset(uint8_t* body, void* ranks, int32_t rank_max, int32_t to
 
     if (!alien.marked)
     {
-        printf("[playerdata] Extinction reset to earned stats: nothing was changed from the STATS menu\n");
+        log_info("stats", "Nothing to reset, your Extinction stats are the earned ones");
         return;
     }
 
@@ -1203,7 +1164,7 @@ static void alien_reset(uint8_t* body, void* ranks, int32_t rank_max, int32_t to
         set_alien_stat(body, "rank", alien_rank_for_xp(ranks, rank_max, xp));
 
     set_reserved_value(body, TOKENS_FIELD, tokens, token_group);
-    printf("[playerdata] Extinction reset to earned stats: prestige %d, %d xp, %d teeth, gains since kept\n", alien.prestige, xp, tokens);
+    log_info("stats", "Extinction stats reset to the earned ones: prestige %d, %d teeth", alien.prestige, tokens);
     memset(&alien, 0, sizeof(alien));
 }
 
@@ -1230,7 +1191,6 @@ static void upgrades_frame(uint8_t* body, bool* changed)
 
     set_reserved_value(body, ENABLED_FLAGS_FIELD, enabled & purchased, enabled_group);
     *changed = true;
-    printf("[playerdata] Unlock Upgrades is off: upgrades that were never bought are no longer equipped\n");
 }
 
 static int32_t zero_cell(void* table, const char** text)
@@ -1398,10 +1358,7 @@ static void prestige_frame()
     const int32_t game_max = max_text ? atoi(max_text) : 0;
 
     if (game_max <= 0)
-    {
-        printf("[playerdata] the Extinction rank icon table has no maxprestige row\n");
         return;
-    }
 
     char last_key[NUMBER_TEXT];
 
@@ -1415,10 +1372,7 @@ static void prestige_frame()
     uint8_t* const copy = (uint8_t*)codx_malloc(CELL_STRIDE * (size_t)columns * (size_t)grown);
 
     if (!copy)
-    {
-        printf("[playerdata] no memory for the Extinction prestige %d row\n", game_max + ALIEN_PRESTIGE_EXTRA);
         return;
-    }
 
     memcpy(copy, cells, CELL_STRIDE * (size_t)columns * (size_t)total);
 
@@ -1473,20 +1427,20 @@ static void alien_frame(uint8_t* body, bool* changed)
         if (set_prestige)
         {
             set_alien_stat(body, "prestige", prestige);
-            printf("[playerdata] Extinction prestige set to %d from the STATS menu\n", prestige);
+            log_info("stats", "Extinction prestige set to %d", prestige);
         }
 
         if (xp >= 0)
         {
             set_alien_stat(body, "experience", xp);
             set_alien_stat(body, "rank", level - 1);
-            printf("[playerdata] Extinction rank set to %d (%d xp) from the STATS menu\n", level, xp);
+            log_info("stats", "Extinction level set to %d", level);
         }
 
         if (set_teeth)
         {
             set_reserved_value(body, TOKENS_FIELD, teeth, token_group);
-            printf("[playerdata] Extinction teeth set to %d from the STATS menu\n", teeth);
+            log_info("stats", "Extinction teeth set to %d", teeth);
         }
 
         if (set_prestige || xp >= 0 || set_teeth)
@@ -1803,6 +1757,11 @@ static void build_forced(void* const* tables)
     memcpy(g_force_tables, tables, sizeof(g_force_tables));
 }
 
+static bool forced_body(const uint8_t* data)
+{
+    return data && (data == g_force_body || data == g_force_second);
+}
+
 static uint64_t DDL_GetInt_d(const uint8_t* state, const uint8_t* const* buffer)
 {
     const uint32_t offset = *(const uint32_t*)(state + 16);
@@ -1812,7 +1771,7 @@ static uint64_t DDL_GetInt_d(const uint8_t* state, const uint8_t* const* buffer)
     if (**(const int32_t* const*)(state + 8) == TYPE_INT32)
         value |= ((uint32_t)data[offset + 1] << 8) | ((uint32_t)data[offset + 2] << 16) | ((uint32_t)data[offset + 3] << 24);
 
-    if (data != g_force_body || offset >= DEF_SIZE || !g_force_kind[offset])
+    if (!forced_body(data) || offset >= DEF_SIZE || !g_force_kind[offset])
         return value;
 
     const int32_t forced = g_force_value[offset];
@@ -1829,7 +1788,7 @@ static int32_t DDL_GetShort_d(const uint8_t* state, const uint8_t* const* buffer
     const uint8_t* const data = *buffer;
     int32_t value = (int16_t)(data[offset] | ((uint32_t)data[offset + 1] << 8));
 
-    if (data != g_force_body || offset >= DEF_SIZE || !g_force_kind[offset])
+    if (!forced_body(data) || offset >= DEF_SIZE || !g_force_kind[offset])
         return value;
 
     const int32_t forced = g_force_value[offset];
@@ -1850,12 +1809,12 @@ static uint8_t DDL_GetBool_d(const uint8_t* state, const uint8_t* const* buffer)
     if (data[index] & mask)
         return 1;
 
-    return data == g_force_body && index < DEF_SIZE && (g_force_bits[index] & mask) && iw6_unlock_on(IW6_UNLOCK_CLASS_SLOTS_MP) ? 1 : 0;
+    return forced_body(data) && index < DEF_SIZE && (g_force_bits[index] & mask) && iw6_unlock_on(IW6_UNLOCK_CLASS_SLOTS_MP) ? 1 : 0;
 }
 
 static void forced_frame()
 {
-    uint8_t* const body = iw6_profile_loaded(PLAYER) ? active_body() : nullptr;
+    uint8_t* const body = iw6_profile_loaded(main_player()) ? active_body() : nullptr;
 
     if (body && ++g_force_frames >= STATS_FRAMES)
     {
@@ -1872,6 +1831,7 @@ static void forced_frame()
     }
 
     g_force_body = g_force_built ? body : nullptr;
+    g_force_second = g_force_built ? second_body() : nullptr;
 }
 
 static bool field_group(const char* name, uint32_t* group)
@@ -1914,7 +1874,7 @@ static void currency_frame(uint8_t* body, bool* changed)
         {
             g_earned.points_set = requested;
             *changed = true;
-            printf("[playerdata] %s set to %d from the STATS menu\n", currency.field, requested);
+            log_info("stats", "Squad points set to %d", requested);
         }
 
         int32_t value = 0;
@@ -1931,7 +1891,7 @@ static void stats_frame()
 
     g_stats_frames = 0;
 
-    if (!iw6_profile_loaded(PLAYER) || !earned_load())
+    if (!iw6_profile_loaded(main_player()) || !earned_load())
         return;
 
     uint8_t* const body = active_body();
@@ -1961,7 +1921,7 @@ static void stats_frame()
         if (changed)
         {
             earned_save();
-            iw6_profile_save(PLAYER);
+            iw6_profile_save(main_player());
         }
 
         show_value(EARNED_NOW, earned_mp_marked() ? 1 : 0, &g_earned_shown);
@@ -1986,7 +1946,7 @@ static void stats_frame()
 
         set_member(body, member, "squadMemXP", xp);
         changed = true;
-        printf("[playerdata] rank level set to %d (%d xp) on squad member %d from the STATS menu\n", level, xp, member + 1);
+        log_info("stats", "Level set to %d on squad member %d", level, member + 1);
     }
 
     if (squad_change && g_earned.squad)
@@ -1998,7 +1958,7 @@ static void stats_frame()
         earned_save();
 
     if (changed)
-        iw6_profile_save(PLAYER);
+        iw6_profile_save(main_player());
 
     show_value(EARNED_NOW, earned_mp_marked() ? 1 : 0, &g_earned_shown);
 
@@ -2009,18 +1969,8 @@ static void stats_frame()
         show_value(LEVEL_NOW, rank_for_xp(ranks, member_xp(body, active_member(body))), &g_level_shown);
 }
 
-static void clan_frame()
+static void clan_rewards(uint8_t* body)
 {
-    if (++g_clan_frames < CLAN_FRAMES)
-        return;
-
-    g_clan_frames = 0;
-
-    if (!iw6_profile_loaded(PLAYER))
-        return;
-
-    uint8_t* const body = active_body();
-
     if (!body)
         return;
 
@@ -2039,6 +1989,16 @@ static void clan_frame()
     past_titles(body);
 }
 
+static void clan_frame()
+{
+    if (++g_clan_frames < CLAN_FRAMES)
+        return;
+
+    g_clan_frames = 0;
+    clan_rewards(active_body());
+    clan_rewards(second_body());
+}
+
 void iw6_playerdata_frame()
 {
     forced_frame();
@@ -2050,5 +2010,8 @@ void iw6_playerdata_frame()
         return;
 
     g_requested = false;
+
+    const console_reply_t reply;
+
     unlock_all();
 }

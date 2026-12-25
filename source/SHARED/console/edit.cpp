@@ -845,8 +845,7 @@ static void print_match(const char* name, bool command, void* user)
     char line[LINES_LEN];
 
     snprintf(line, sizeof(line), "    %s", name);
-    printf("[con] %s\n", line);
-    overlay_add_line(line);
+    log_console(line);
 }
 
 static void complete(bool backwards)
@@ -896,11 +895,7 @@ static void complete(bool backwards)
 
     if (g_pass.count >= OVERLAY_MATCHES_MAX)
     {
-        char echo[LINES_LEN];
-
-        snprintf(echo, sizeof(echo), "]%s", g_line.text);
-        printf("[con] %s\n", echo);
-        overlay_add_line(echo);
+        log_command(g_line.text);
         console_enumerate(print_match, &g_pass);
 
         return;
@@ -1265,19 +1260,6 @@ void edit_text_open(const char* prompt, const char* initial, int limit, int play
     g_text_field = true;
     g_chat = true;
     g_text_dirty = true;
-}
-
-int edit_text_take(char* out, size_t size)
-{
-    const int result = g_text_result;
-
-    if (result == EDIT_TEXT_NONE)
-        return EDIT_TEXT_NONE;
-
-    __sync_synchronize();
-    str_copy(out, size, g_text_out);
-    g_text_result = EDIT_TEXT_NONE;
-    return result;
 }
 
 bool edit_text_active()

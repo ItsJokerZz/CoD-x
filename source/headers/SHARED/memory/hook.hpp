@@ -1,7 +1,6 @@
 #pragma once
 
 #define HOOK(name, target) hook_function(#name, target, (void*)name##_d, (void**)&name##_s)
-#define HOOK_CHECKED(name, target, expect) hook_function_checked(#name, target, expect, (void*)name##_d, (void**)&name##_s)
 #define HOOK_POINTER(name, slot) hook_pointer(#name, slot, (void*)name##_d, (void**)&name##_s)
 #define HOOK_IMPORT(name) hook_import(#name, (const void*)import_target((uintptr_t)&name), (void*)name##_d, (void**)&name##_s)
 
@@ -30,11 +29,13 @@ struct hook_context_t
     uint64_t flags;
 };
 
+inline constexpr uintptr_t HOOK_CONTEXT_STACK = 0x108;
+
 using hook_mid_t = uintptr_t (*)(hook_context_t* context);
 
+uintptr_t hook_near_jump(uintptr_t from, uintptr_t to);
 bool hook_mid(const char* name, uint64_t target, hook_mid_t handler);
 bool hook_function(const char* name, uint64_t target, void* detour, void** stub_slot);
-bool hook_function_checked(const char* name, uint64_t target, const char* expect, void* detour, void** stub_slot);
 bool hook_pointer(const char* name, uint64_t slot, void* detour, void** original_slot);
 bool hook_import(const char* name, const void* function, void* detour, void** original_slot);
 bool hook_kernel_import(const char* name, void* detour, void** original_slot);

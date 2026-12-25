@@ -1,7 +1,6 @@
 local codx_loot = {}
 
 do
-
 	local loot_origin_regular = 2
 	local loot_origin_advanced = 4
 	local loot_spid_regular = 1000
@@ -10,7 +9,6 @@ do
 	local loot_regular_guid = "0x100019d"
 	local loot_items_per_drop = 3
 	local loot_stats_file = "mp/StatsTable.csv"
-	local loot_daily_slot = "ch_marksman_iw5_dlcgun12"
 	local loot_regular_weights = {
 		55,
 		30,
@@ -32,14 +30,6 @@ do
 		20,
 		5
 	}
-
-	local function loot_dvar( name )
-		local ok, value = pcall( Engine.GetDvarString, name )
-		if ok and type( value ) == "string" then
-			return value
-		end
-		return ""
-	end
 
 	local function loot_key( guid )
 		if guid == nil then
@@ -63,7 +53,7 @@ do
 		local set = {}
 		local chunk = 0
 		while true do
-			local text = loot_dvar( "codx_loot_owned_" .. chunk )
+			local text = codx_dvar( "codx_loot_owned_" .. chunk ) or ""
 			if text == "" then
 				break
 			end
@@ -88,23 +78,20 @@ do
 		local chunk = 0
 		local owned = loot_owned_set()
 		while true do
-			local text = loot_dvar( "codx_loot_owned_" .. chunk )
+			local text = codx_dvar( "codx_loot_owned_" .. chunk ) or ""
 			if text == "" then
 				break
 			end
 			for hex in string.gmatch( text, "%x+" ) do
 				local guid = "0x" .. hex
 				if owned[guid] then
-				local item = {
-					guid = guid,
-					quantity = 1,
-					expirationType = 0
-				}
-				local ok, item_type = pcall( Engine.Inventory_GetItemTypeByGuid, guid )
-				if ok then
-					item.type = item_type
-				end
-				items[#items + 1] = item
+					local ok, item_type = pcall( Engine.Inventory_GetItemTypeByGuid, guid )
+					items[#items + 1] = {
+						guid = guid,
+						quantity = 1,
+						expirationType = 0,
+						type = ok and item_type or nil
+					}
 				end
 			end
 			chunk = chunk + 1
@@ -147,7 +134,7 @@ do
 	end
 
 	local function loot_dvar_counts()
-		local regular, advanced = string.match( loot_dvar( "codx_loot_counts" ), "^(%d+) (%d+)$" )
+		local regular, advanced = string.match( codx_dvar( "codx_loot_counts" ) or "", "^(%d+) (%d+)$" )
 		return {
 			tonumber( regular ) or 0,
 			tonumber( advanced ) or 0
@@ -179,7 +166,7 @@ do
 			return
 		end
 		codx_loot.seeded = true
-		local seed = tonumber( loot_dvar( "codx_loot_next" ) ) or 0
+		local seed = tonumber( codx_dvar( "codx_loot_next" ) or "" ) or 0
 		if type( Engine.GetMilliseconds ) == "function" then
 			local ok, now = pcall( Engine.GetMilliseconds )
 			if ok and tonumber( now ) then
@@ -242,7 +229,7 @@ do
 
 	local function loot_redeem_value( rarity )
 		local values = {}
-		for number in string.gmatch( loot_dvar( "lootConfig_redeem_xp" ), "%d+" ) do
+		for number in string.gmatch( codx_dvar( "lootConfig_redeem_xp" ) or "", "%d+" ) do
 			values[#values + 1] = tonumber( number )
 		end
 		return values[( tonumber( rarity ) or 0 ) + 1] or 0
@@ -457,11 +444,10 @@ do
 			if key and loot_owned_set()[key] then
 				local ok, err = pcall( loot_redeem_xp, controller, key )
 				if not ok then
-					Engine.Exec( "set codx_stats_log \"redeem for XP failed: " .. string.gsub( tostring( err ), "\"", "'" ) .. "\"" )
+					codx_report( "redeem for XP", err )
 				end
 				return ok
 			end
-			Engine.Exec( "set codx_stats_log \"redeem for XP: " .. tostring( guid ) .. " is not a CoD-x supply drop item\"" )
 			if stock_convert then
 				return stock_convert( controller, guid, quantity, ... )
 			end
@@ -480,265 +466,5 @@ do
 		loot_hook_list()
 	end
 
-	local function daily_ref( id )
-		return string.format( "ch_daily_%02d", id )
-	end
-
-	local function daily_total()
-		if codx_loot.daily_total then
-			return codx_loot.daily_total
-		end
-		local total = 0
-		if type( GetChallengeName ) == "function" then
-			for id = 1, 99, 1 do
-				local ok, name = pcall( GetChallengeName, daily_ref( id ) )
-				if not ok or type( name ) ~= "string" or name == "" then
-					break
-				end
-				total = id
-			end
-		end
-		codx_loot.daily_total = total
-		return total
-	end
-
-	local function daily_reward_guid( ref )
-		if type( GetChallengeReward ) ~= "function" then
-			return nil
-		end
-		local ok, guid = pcall( GetChallengeReward, ref, 1 )
-		if ok and type( guid ) == "string" and guid ~= "" then
-			return guid
-		end
-		return nil
-	end
-
-	local function daily_switch_on()
-		for index, name in ipairs( {
-			"dailychallenge_killswitch",
-			"dailychallenge_killswitch2"
-		} ) do
-			if Engine.GetDvarInt( name ) == 0 then
-				pcall( Engine.SetDvarInt, name, 1 )
-				Engine.Exec( "set " .. name .. " 1" )
-			end
-		end
-	end
-
-	function codx_loot.daily( controller )
-		local day = tonumber( loot_dvar( "codx_loot_day" ) )
-		local total = daily_total()
-		if not day or total == 0 then
-			return nil
-		end
-		daily_switch_on()
-		local ranked = CoD.StatsGroup.Ranked
-		local want = day % total + 1
-		local ref = daily_ref( want )
-		local current = tonumber( Engine.GetPlayerDataEx( controller, ranked, "dailyChallengeId", 0 ) ) or 0
-		if current ~= want then
-			Engine.SetPlayerDataEx( controller, ranked, "dailyChallengeId", 0, want )
-			Engine.SetPlayerDataEx( controller, ranked, "challengeState", loot_daily_slot, 1 )
-			Engine.SetPlayerDataEx( controller, ranked, "challengeProgress", loot_daily_slot, 0 )
-		end
-		local tiers = 1
-		if type( GetChallengeTierCount ) == "function" then
-			local ok, value = pcall( GetChallengeTierCount, ref )
-			tiers = ok and tonumber( value ) or 1
-		end
-		local target = 0
-		if type( GetChallengeTarget ) == "function" then
-			local ok, value = pcall( GetChallengeTarget, ref, 1 )
-			target = ok and tonumber( value ) or 0
-		end
-		local state = tonumber( Engine.GetPlayerDataEx( controller, ranked, "challengeState", loot_daily_slot ) ) or 1
-		local progress = tonumber( Engine.GetPlayerDataEx( controller, ranked, "challengeProgress", loot_daily_slot ) ) or 0
-		local complete = state > math.max( 1, tiers )
-		local reward = daily_reward_guid( ref )
-		local advanced = reward ~= nil and string.lower( reward ) == loot_advanced_guid or loot_dvar( "codx_loot_daily_kind" ) == "2"
-		local done = loot_dvar( "codx_loot_daily_done" ) == "1" or codx_loot.daily_claimed == day
-		if complete and not done then
-			codx_loot.daily_claimed = day
-			Engine.Exec( "set codx_loot_daily " .. ( advanced and 2 or 1 ) )
-			done = true
-		end
-		local desc = ""
-		if type( GetFieldForChallenge ) == "function" and AllChallengesTable then
-			local ok, key = pcall( GetFieldForChallenge, ref, AllChallengesTable.Cols.Desc )
-			if ok and type( key ) == "string" and key ~= "" then
-				desc = Engine.Localize( key, target )
-			end
-		end
-		return {
-			ref = ref,
-			desc = desc,
-			target = target,
-			progress = complete and target or math.min( progress, target ),
-			done = done,
-			advanced = advanced
-		}
-	end
-
-	local function daily_state( state )
-		local full = {
-			topAnchor = true,
-			bottomAnchor = false,
-			leftAnchor = true,
-			rightAnchor = false
-		}
-		for key, value in pairs( state ) do
-			full[key] = value
-		end
-		return full
-	end
-
-	local function daily_image( state, material, color, alpha )
-		state.material = RegisterMaterial( material )
-		state.red = color.r
-		state.green = color.g
-		state.blue = color.b
-		state.alpha = alpha
-		local image = LUI.UIImage.new()
-		image:registerAnimationState( "default", daily_state( state ) )
-		image:animateToState( "default" )
-		return image
-	end
-
-	local function daily_text( text, state, font, color, alignment )
-		state.font = font
-		state.alignment = alignment or LUI.Alignment.Left
-		state.red = color.r
-		state.green = color.g
-		state.blue = color.b
-		state.alpha = 1
-		local label = LUI.UIText.new()
-		label:registerAnimationState( "default", daily_state( state ) )
-		label:animateToState( "default" )
-		label:setText( text )
-		return label
-	end
-
-	local function daily_card( menu, controller )
-		if Engine.IsZombiesMode() then
-			return
-		end
-		local info = codx_loot.daily( controller )
-		if not info or not menu.list then
-			return
-		end
-		local height = 92
-		local pad = 8
-		local image_width = 96
-		local text_left = pad + image_width + pad
-		local gold = Colors.mw1_green or Colors.yellow or Colors.white
-		local grey = Colors.grey_c or Colors.white
-		local body = CoD.TextSettings.BodyFont.Font
-		local title = CoD.TextSettings.TitleFontSmall.Font
-		local card = LUI.UIElement.new()
-		card.id = "codx_daily_challenge"
-		card:registerAnimationState( "default", {
-			topAnchor = true,
-			bottomAnchor = false,
-			leftAnchor = true,
-			rightAnchor = true,
-			top = 0,
-			height = height + pad,
-			left = 0,
-			right = 0
-		} )
-		card:animateToState( "default" )
-		card:addElement( daily_image( {
-			top = pad,
-			height = height,
-			left = 0,
-			right = 0,
-			rightAnchor = true
-		}, "white", Colors.black, 0.55 ) )
-		card:addElement( daily_image( {
-			top = pad + ( height - image_width * 9 / 16 ) / 2 - 8,
-			height = image_width * 9 / 16,
-			left = pad,
-			width = image_width
-		}, info.advanced and "s1_supply_drop_mtx" or "s1_supply_drop", Colors.white, 1 ) )
-		card:addElement( daily_text( Engine.Localize( info.advanced and "@LUA_MENU_SUPPLY_DROP_MTX" or "@LUA_MENU_SUPPLY_DROP" ), {
-			top = pad + height - 22,
-			height = 14,
-			left = pad,
-			width = image_width
-		}, body, gold, LUI.Alignment.Center ) )
-		local title_text = Engine.Localize( "@CHALLENGE_DAILY_CHALLENGE" )
-		local desc_top = pad + 28
-		if type( GetTextDimensions ) == "function" and type( CoD.DesignGridHelper ) == "function" then
-			local _, _, title_width = GetTextDimensions( title_text, title, 18 )
-			if ( title_width or 0 ) > CoD.DesignGridHelper( 6, 1 ) - text_left - pad then
-				desc_top = pad + 46
-			end
-		end
-		card:addElement( daily_text( title_text, {
-			top = pad + 6,
-			height = 18,
-			left = text_left,
-			right = -pad,
-			rightAnchor = true
-		}, title, Colors.white ) )
-		card:addElement( daily_text( info.desc, {
-			top = desc_top,
-			height = 14,
-			left = text_left,
-			right = -pad,
-			rightAnchor = true
-		}, body, grey ) )
-		local fraction = info.target > 0 and math.min( 1, info.progress / info.target ) or 0
-		card:addElement( daily_image( {
-			top = pad + height - 16,
-			height = 6,
-			left = text_left,
-			right = -pad - 52,
-			rightAnchor = true
-		}, "white", Colors.white, 0.2 ) )
-		if fraction > 0 then
-			card:addElement( daily_image( {
-				top = pad + height - 16,
-				height = 6,
-				left = text_left,
-				width = math.max( 1, math.floor( 140 * fraction ) )
-			}, "white", gold, 1 ) )
-		end
-		card:addElement( daily_text( info.progress .. " / " .. info.target, {
-			top = pad + height - 20,
-			height = 14,
-			left = -pad - 48,
-			right = -pad,
-			leftAnchor = false,
-			rightAnchor = true
-		}, body, info.done and gold or grey, LUI.Alignment.Right ) )
-		menu.list:addElement( card )
-	end
-
-	local function loot_hook_lobby()
-		if not LUI or not LUI.MenuBuilder or type( LUI.MenuBuilder.m_types_build ) ~= "table" then
-			return false
-		end
-		local types = LUI.MenuBuilder.m_types_build
-		local original = types.menu_xboxlive
-		if type( original ) ~= "function" then
-			return false
-		end
-		types.menu_xboxlive = function ( root, properties, ... )
-			local menu = original( root, properties, ... )
-			local controller = type( properties ) == "table" and ( properties.exclusiveController or properties.controller ) or nil
-			if type( controller ) ~= "number" then
-				controller = Engine.GetFirstActiveController()
-			end
-			local ok, err = pcall( daily_card, menu, controller )
-			if not ok then
-				Engine.Exec( "set codx_stats_log \"daily challenge card failed: " .. string.gsub( tostring( err ), "\"", "'" ) .. "\"" )
-			end
-			return menu
-		end
-		return true
-	end
-
 	pcall( loot_hook_engine )
-	pcall( loot_hook_lobby )
 end

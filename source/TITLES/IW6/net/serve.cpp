@@ -358,8 +358,7 @@ bool iw6_serve_install()
     g_ready = sites && scopes && wire;
 
     if (!g_ready)
-        printf("[serve] PC players in a hosted match may not get the PC wire: server field tables %s, per-player scopes %s, wire hooks %s\n",
-               sites ? "on" : "FAILED", scopes ? "on" : "FAILED", wire ? "on" : "FAILED");
+        log_warning("host", "PC players may not be able to join your matches, some network functions could not be hooked");
 
     return g_ready;
 }

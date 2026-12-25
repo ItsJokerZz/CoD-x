@@ -6,11 +6,13 @@ static constexpr size_t TARGET_MAX = 1024;
 static constexpr size_t PATH_MAX_LENGTH = 48;
 static constexpr size_t STACK_SIZE = 192 * 1024;
 static constexpr unsigned ACCEPT_POLL_US = 20 * 1000;
-static constexpr int TIMEOUT_US = 4 * 1000 * 1000;
+static constexpr int TIMEOUT_US = 1000 * 1000;
+static constexpr uint64_t STALL_US = 3 * 1000 * 1000;
 static constexpr int BACKLOG = 4;
-static constexpr int SEND_RETRIES = 600;
 static constexpr unsigned SEND_RETRY_US = 5 * 1000;
 static constexpr char TEXT_TYPE[] = "text/plain; charset=utf-8";
+static constexpr time_t WAKE_GAP_SECONDS = 10;
+static constexpr unsigned REOPEN_RETRY_US = 1000 * 1000;
 
 struct route_t
 {
@@ -25,6 +27,8 @@ static int g_route_count = 0;
 static volatile int g_route_lock = 0;
 static SceNetId g_listen = -1;
 static uint16_t g_port = 0;
+static uint16_t g_first_port = 0;
+static int g_attempts = 0;
 static ScePthread g_thread;
 static bool g_running = false;
 static volatile int g_stop = 0;
@@ -183,7 +187,7 @@ static bool host_acceptable(const char* host)
 static bool send_all(SceNetId client, const void* data, size_t size)
 {
     const char* bytes = (const char*)data;
-    int retries = 0;
+    uint64_t moved = sceKernelGetProcessTime();
 
     for (size_t done = 0; done < size;)
     {
@@ -192,11 +196,11 @@ static bool send_all(SceNetId client, const void* data, size_t size)
         if (sent > 0)
         {
             done += (size_t)sent;
-            retries = 0;
+            moved = sceKernelGetProcessTime();
             continue;
         }
 
-        if (sent == 0 || ++retries > SEND_RETRIES || g_stop)
+        if (sent == 0 || sceKernelGetProcessTime() - moved > STALL_US || g_stop)
             return false;
 
         sceKernelUsleep(SEND_RETRY_US);
@@ -234,7 +238,9 @@ static void serve(SceNetId client, const uint8_t* ip)
     size_t content_length = 0;
     char value[64];
 
-    while (used < REQUEST_MAX)
+    const uint64_t opened = sceKernelGetProcessTime();
+
+    while (used < REQUEST_MAX && sceKernelGetProcessTime() - opened < STALL_US)
     {
         const int got = sceNetRecv(client, g_request + used, REQUEST_MAX - used, 0);
 
@@ -358,10 +364,92 @@ static void serve(SceNetId client, const uint8_t* ip)
     send_response(client, reply.status, reply.type, reply.data, reply.size);
 }
 
-static void* web_thread(void*)
+static SceNetId open_listener(uint16_t preferred, uint16_t first_port, int attempts, uint16_t* bound)
 {
+    const SceNetId s = sceNetSocket("CoD-x web", SCE_NET_AF_INET, SCE_NET_SOCK_STREAM, 0);
+
+    if (s < 0)
+    {
+        log_warning("web", "sceNetSocket failed: 0x%08X", (unsigned)s);
+        return -1;
+    }
+
+    const int enable = 1;
+
+    sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_REUSEADDR, &enable, sizeof(enable));
+    sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_NBIO, &enable, sizeof(enable));
+
+    *bound = 0;
+
+    for (int i = -1; i < attempts && !*bound; ++i)
+    {
+        const uint16_t port = i < 0 ? preferred : (uint16_t)(first_port + i);
+
+        if (!port)
+            continue;
+
+        SceNetSockaddrIn local;
+        memset(&local, 0, sizeof(local));
+
+        local.sin_len = sizeof(local);
+        local.sin_family = SCE_NET_AF_INET;
+        local.sin_port = sceNetHtons(port);
+
+        if (sceNetBind(s, (const SceNetSockaddr*)&local, sizeof(local)) >= 0)
+            *bound = port;
+    }
+
+    if (!*bound || sceNetListen(s, BACKLOG) < 0)
+    {
+        sceNetSocketClose(s);
+        *bound = 0;
+        return -1;
+    }
+
+    return s;
+}
+
+static void reopen_listener()
+{
+    if (g_listen >= 0)
+        sceNetSocketClose(g_listen);
+
+    g_listen = -1;
+
     while (!g_stop)
     {
+        uint16_t bound = 0;
+        const SceNetId s = open_listener(g_port, g_first_port, g_attempts, &bound);
+
+        if (s >= 0)
+        {
+            g_listen = s;
+            g_port = bound;
+            return;
+        }
+
+        sceKernelUsleep(REOPEN_RETRY_US);
+    }
+}
+
+static void* web_thread(void*)
+{
+    time_t last = time(nullptr);
+
+    while (!g_stop)
+    {
+        const time_t now = time(nullptr);
+        const bool woke = now - last > WAKE_GAP_SECONDS;
+
+        last = now;
+
+        if (woke)
+        {
+            reopen_listener();
+            last = time(nullptr);
+            continue;
+        }
+
         SceNetSockaddrIn peer;
         SceNetSocklen_t peer_size = sizeof(peer);
 
@@ -371,6 +459,13 @@ static void* web_thread(void*)
 
         if (client < 0)
         {
+            if (client != SCE_NET_ERROR_EWOULDBLOCK && client != SCE_NET_ERROR_EINTR)
+            {
+                reopen_listener();
+                last = time(nullptr);
+                continue;
+            }
+
             sceKernelUsleep(ACCEPT_POLL_US);
             continue;
         }
@@ -387,6 +482,7 @@ static void* web_thread(void*)
         serve(client, ip);
 
         sceNetSocketClose(client);
+        last = time(nullptr);
     }
 
     return nullptr;
@@ -428,41 +524,17 @@ bool web_start(uint16_t first_port, int attempts)
     if (g_running)
         return true;
 
-    const SceNetId s = sceNetSocket("CoD-x web", SCE_NET_AF_INET, SCE_NET_SOCK_STREAM, 0);
+    uint16_t bound = 0;
+    const SceNetId s = open_listener(0, first_port, attempts, &bound);
 
     if (s < 0)
     {
-        printf("[web] sceNetSocket failed: 0x%08X\n", (unsigned)s);
+        log_warning("web", "no port from %u was free for the console page", (unsigned)first_port);
         return false;
     }
 
-    const int enable = 1;
-
-    sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_REUSEADDR, &enable, sizeof(enable));
-    sceNetSetsockopt(s, SCE_NET_SOL_SOCKET, SCE_NET_SO_NBIO, &enable, sizeof(enable));
-
-    uint16_t bound = 0;
-
-    for (int i = 0; i < attempts && !bound; ++i)
-    {
-        SceNetSockaddrIn local;
-        memset(&local, 0, sizeof(local));
-
-        local.sin_len = sizeof(local);
-        local.sin_family = SCE_NET_AF_INET;
-        local.sin_port = sceNetHtons((uint16_t)(first_port + i));
-
-        if (sceNetBind(s, (const SceNetSockaddr*)&local, sizeof(local)) >= 0)
-            bound = (uint16_t)(first_port + i);
-    }
-
-    if (!bound || sceNetListen(s, BACKLOG) < 0)
-    {
-        printf("[web] no port from %u was free for the console page\n", (unsigned)first_port);
-        sceNetSocketClose(s);
-        return false;
-    }
-
+    g_first_port = first_port;
+    g_attempts = attempts;
     g_listen = s;
     g_port = bound;
     g_stop = 0;
@@ -470,7 +542,7 @@ bool web_start(uint16_t first_port, int attempts)
 
     if (!g_running)
     {
-        printf("[web] could not start the web thread\n");
+        log_warning("web", "could not start the web thread");
         sceNetSocketClose(s);
         g_listen = -1;
         g_port = 0;
@@ -480,9 +552,9 @@ bool web_start(uint16_t first_port, int attempts)
     char address[16];
 
     if (local_address(address, sizeof(address)))
-        printf("[web] console page is up, open http://%s:%u/ from a computer on the same network\n", address, (unsigned)bound);
+        log_info("web", "Web console: http://%s:%u/", address, (unsigned)bound);
     else
-        printf("[web] console page is up on port %u, open http://<this console's address>:%u/ from a computer on the same network\n", (unsigned)bound, (unsigned)bound);
+        log_info("web", "Web console: port %u", (unsigned)bound);
 
     return true;
 }
@@ -501,11 +573,6 @@ void web_stop()
 
     g_listen = -1;
     g_port = 0;
-}
-
-uint16_t web_port()
-{
-    return g_port;
 }
 
 bool web_reply_append(web_reply_t* reply, const char* data, size_t size)

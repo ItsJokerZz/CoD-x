@@ -12,4 +12,6 @@ void* pool_realloc(void* pointer, size_t size);
 void pool_free(void* pointer);
 bool pool_owns(const void* pointer);
 size_t pool_usable(const void* pointer);
-void pool_stats(size_t* mapped, size_t* used);
+size_t pool_room();
+void* pages_map(size_t size, size_t* mapped);
+void pages_unmap(void* at, size_t mapped);

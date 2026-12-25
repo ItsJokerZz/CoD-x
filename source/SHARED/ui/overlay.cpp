@@ -10,6 +10,11 @@ static constexpr float CONSOLE_GLYPH = 16.0f;
 static constexpr float CONSOLE_LINE = 18.0f;
 static constexpr float BACKDROP = 0.05f;
 static constexpr char IN_GAME_DVAR[] = "cl_ingame";
+static constexpr float CONSOLE_INPUT_BOX[4] = { 0.2f, 0.2f, 0.2f, 0.9f };
+static constexpr float CONSOLE_HINT_BOX[4] = { 0.3f, 0.3f, 0.3f, 1.0f };
+static constexpr float CONSOLE_WINDOW[4] = { 0.25f, 0.25f, 0.25f, 0.85f };
+static constexpr float CONSOLE_BAR[4] = { 0.5f, 0.5f, 0.5f, 0.6f };
+static constexpr float CONSOLE_DVAR_VALUE[4] = { 1.0f, 1.0f, 0.8f, 1.0f };
 
 static void* R_EndFrame_s = nullptr;
 static volatile bool g_active = false;
@@ -130,9 +135,21 @@ void iw_overlay_poll()
     g_in_game = iw_dvar_on(IN_GAME_DVAR, false);
 }
 
+static void use_console_colors()
+{
+    overlay_set_console_color(OVERLAY_COLOR_INPUT, CONSOLE_INPUT_BOX);
+    overlay_set_console_color(OVERLAY_COLOR_HINT, CONSOLE_HINT_BOX);
+    overlay_set_console_color(OVERLAY_COLOR_OUTPUT, CONSOLE_WINDOW);
+    overlay_set_console_color(OVERLAY_COLOR_BAR, CONSOLE_BAR);
+    overlay_set_console_color(OVERLAY_COLOR_SLIDER, g_iw->console_slider);
+    overlay_set_console_color(OVERLAY_COLOR_TITLE, g_iw->console_title);
+    overlay_set_console_color(OVERLAY_COLOR_VALUE, CONSOLE_DVAR_VALUE);
+}
+
 bool iw_overlay_install()
 {
     iw_draw_install();
+    use_console_colors();
     g_active = true;
 
     const uintptr_t end_frame = (uintptr_t)get_base_address() + g_iw->R_EndFrame;
@@ -140,7 +157,7 @@ bool iw_overlay_install()
     if (g_iw->end_frame_inline ? !hook_mid("R_EndFrame", end_frame, end_frame_inline) : !HOOK(R_EndFrame, end_frame))
     {
         g_active = false;
-        printf("[overlay] R_EndFrame could not be hooked, the in-game console is off (the web console still works)\n");
+        log_warning("overlay", "the in-game console is off, only the web console works");
         return false;
     }
 

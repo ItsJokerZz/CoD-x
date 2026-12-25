@@ -3,15 +3,20 @@ import os
 import struct
 import sys
 
-SKIP = (".gsc", ".lzma")
+SKIP = (".gsc", ".lzma", ".zip")
+SKIP_FOLDERS = ("T7/emblems", "T7/zone")
+SKIP_FILES = ("T7/assets/checkerboard.png", "T7/assets/t7_icon_blackmarket_promo_watermelon_small.png")
 
 
 def main():
     root, out = sys.argv[1], sys.argv[2]
     files = []
     for folder, _, names in os.walk(root):
+        relative = os.path.relpath(folder, root).replace(os.sep, "/")
+        if any(relative == skipped or relative.startswith(skipped + "/") for skipped in SKIP_FOLDERS):
+            continue
         for name in sorted(names):
-            if name.endswith(SKIP):
+            if name.endswith(SKIP) or (relative + "/" + name) in SKIP_FILES:
                 continue
             path = os.path.join(folder, name).replace(os.sep, "/")
             files.append(path)

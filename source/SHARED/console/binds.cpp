@@ -6,20 +6,16 @@
 static constexpr size_t PLAYER_BINDS = 300;
 static constexpr size_t BIND_SIZE = 12;
 static constexpr int COMMAND_MAX = 1024;
-static constexpr size_t TEXT_MAX = 8192;
 static constexpr int FRAMES_BETWEEN_POLLS = 60;
 static constexpr int FRAMES_AFTER_LOAD = 300;
 static constexpr char BINDS_HEADER[] = "unbindall\n";
-static constexpr char KBM_LINE[] = "set codx_kbm_binds \"%s\"\n";
 
 static bool g_loaded = false;
 static int g_wait = 0;
 static int g_frames = 0;
-static char g_text[TEXT_MAX];
-static char g_saved[TEXT_MAX];
-static bool g_saved_valid = false;
+static std::string* g_saved = nullptr;
 
-static bool build_text()
+static bool build_text(std::string& out)
 {
     const uintptr_t base = (uintptr_t)get_base_address();
     const uintptr_t players = iw_player_keys(base);
@@ -27,8 +23,12 @@ static bool build_text()
     if (!players || !readable(players + PLAYER_BINDS, (size_t)IW_KEY_COUNT * BIND_SIZE))
         return false;
 
+    if (!iw_keys_ready())
+        return false;
+
     const uintptr_t commands = base + g_iw->bindCommands;
-    size_t used = snprintf(g_text, sizeof(g_text), "%s", g_iw->binds_keep_defaults ? "" : BINDS_HEADER);
+
+    out = g_iw->binds_keep_defaults ? "" : BINDS_HEADER;
 
     for (int key = 0; key < IW_KEY_COUNT; ++key)
     {
@@ -46,42 +46,34 @@ static bool build_text()
 
         iw_key_name(key, name, sizeof(name));
 
-        const int written = snprintf(g_text + used, sizeof(g_text) - used, "bind %s \"%s\"\n", name, text);
-
-        if (written < 0 || (size_t)written >= sizeof(g_text) - used)
-            return false;
-
-        used += (size_t)written;
+        out += std::string("bind ") + name + " \"" + text + "\"\n";
     }
 
-    const char* const kbm = iw_keys_text();
+    for (int part = 0; part < iw_keys_parts(); ++part)
+    {
+        char name[32];
 
-    if (!kbm)
-        return false;
+        iw_keys_dvar(part, name, sizeof(name));
+        out += std::string("set ") + name + " \"" + iw_keys_part(part) + "\"\n";
+    }
 
-    const int written = snprintf(g_text + used, sizeof(g_text) - used, KBM_LINE, kbm);
-
-    return written >= 0 && (size_t)written < sizeof(g_text) - used;
+    return true;
 }
 
 void iw_binds_load()
 {
     char path[256];
-    int queued = 0;
 
     g_loaded = true;
     g_wait = 0;
 
-    if (!g_iw->user_file(IW_BINDS_FILE, path, sizeof(path)))
-        return;
-
-    if (console_config_load(path, &queued))
-        printf("[binds] %d bind command(s) queued from %s\n", queued, IW_BINDS_FILE);
+    if (iw_user_file(IW_BINDS_FILE, path, sizeof(path)))
+        console_config_load(path);
 }
 
 void iw_binds_frame()
 {
-    if (!g_loaded)
+    if (!g_loaded || console_pending())
         return;
 
     if (g_wait < FRAMES_AFTER_LOAD)
@@ -95,17 +87,21 @@ void iw_binds_frame()
 
     g_frames = 0;
 
-    if (!build_text() || (g_saved_valid && !strcmp(g_text, g_saved)))
+    std::string text;
+
+    if (!build_text(text) || (g_saved && text == *g_saved))
         return;
 
     char path[256];
 
-    if (!g_iw->user_file(IW_BINDS_FILE, path, sizeof(path)))
+    if (!iw_user_file(IW_BINDS_FILE, path, sizeof(path)))
         return;
 
-    if (file_write(path, g_text, strlen(g_text)))
-    {
-        str_copy(g_saved, sizeof(g_saved), g_text);
-        g_saved_valid = true;
-    }
+    if (!file_write(path, text.data(), text.size()))
+        return;
+
+    if (!g_saved)
+        g_saved = new std::string;
+
+    *g_saved = text;
 }

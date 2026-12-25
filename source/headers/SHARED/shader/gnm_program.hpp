@@ -7,11 +7,9 @@ inline constexpr uint32_t GNM_USAGE_SLOTS_MAX = 64;
 inline constexpr uint32_t GNM_VS_INPUTS_MAX = 32;
 inline constexpr uint32_t GNM_VS_EXPORTS_MAX = 32;
 inline constexpr uint32_t GNM_PS_INPUTS_MAX = 32;
-inline constexpr uint32_t GNM_CHUNK_MASKS_MAX = 8;
 inline constexpr uint32_t GNM_FOOTER_SIZE = 28;
 inline constexpr uint32_t GNM_VS_HEADER_BASE = 40;
 inline constexpr uint32_t GNM_PS_HEADER_BASE = 60;
-inline constexpr uint32_t GNM_FILE_HEADER_SIZE = 16;
 inline constexpr uint32_t GNM_TRAILER_MAGIC = 0x091C6BCCu;
 inline constexpr uint32_t GNM_MARKER_WORD = 0xBEEB03FFu;
 
@@ -124,8 +122,6 @@ struct gnm_footer_t
 uint32_t gnm_crc32(const void* data, size_t size);
 
 uint32_t gnm_rsrc1(uint32_t vgprs, uint32_t sgprs, uint32_t vgpr_comp_cnt);
-uint32_t gnm_vgpr_count(uint32_t rsrc1);
-uint32_t gnm_sgpr_count(uint32_t rsrc1);
 
 size_t gnm_vs_header_size(const gnm_vs_info_t* info);
 size_t gnm_ps_header_size(const gnm_ps_info_t* info);
@@ -140,5 +136,3 @@ size_t gnm_vs_fetch_shader(const uint8_t* vs_header, size_t header_size, uint32_
 
 uint32_t gnm_ps_usage_entry(const uint8_t* vs_exports, uint32_t export_count, uint16_t ps_input);
 uint32_t gnm_ps_usage_table(const uint8_t* vs_header, size_t vs_size, const uint8_t* ps_header, size_t ps_size, uint32_t* out, uint32_t capacity);
-
-size_t gnm_file_header(gnm_stage_t stage, size_t header_size, uint8_t* out, size_t capacity);

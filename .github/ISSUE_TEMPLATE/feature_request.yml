@@ -12,6 +12,7 @@ body:
         - Ghosts (IW6)
         - Advanced Warfare (S1)
         - Modern Warfare Remastered (H1)
+        - Black Ops III (T7)
     validations:
       required: true
 

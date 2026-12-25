@@ -1,4 +1,6 @@
 Clients/
+source/data/T7/zone/
+source/data/T7/zone.zip
 
 output/
 *.sprx

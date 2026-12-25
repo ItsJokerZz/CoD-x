@@ -1,9 +1,5 @@
 #include "TITLES/IW6/includes.hpp"
 
-using have_pack_t = char (*)(int64_t mask, int32_t* out);
-using map_count_t = int64_t (*)();
-using pack_by_name_t = uint8_t (*)(int32_t user, const char* name);
-using entitlement_t = char (*)(int32_t user, int32_t id);
 using clan_value_t = int64_t (*)(void* clan);
 using ucd_registered_t = char (*)(int32_t user, void* out);
 using store_ready_t = char (*)();
@@ -225,7 +221,7 @@ bool iw6_content_install()
     count(HOOK(ClanWars_GetDivision, g_base + iw6_addr::content::ClanWars_GetDivision));
 
     if (hooked != total)
-        printf("[content] only %d of %d content hooks are on, some DLC or unlocks may stay locked\n", hooked, total);
+        log_warning("content", "some DLC or unlocks may stay locked, %d of %d functions were hooked", hooked, total);
 
     return hooked == total;
 }

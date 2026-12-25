@@ -30,7 +30,7 @@ inline bool Emitter::IsBuiltin(const std::string& name, bool method) const
     const NameList&        list   = method ? names.methods : names.functions;
     const std::string_view prefix = method ? "_meth_" : "_func_";
 
-    return name.compare(0, prefix.size(), prefix) == 0 || TableOf(list).ids.count(name) != 0;
+    return name.compare(0, prefix.size(), prefix) == 0 || RowOfName(list, name.c_str()) != nullptr;
 }
 
 struct ParsedInclude {

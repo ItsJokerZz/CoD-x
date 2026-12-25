@@ -415,23 +415,6 @@ bool dxbc_parse_signature(const dxbc_chunk_t* chunk, dxbc_signature_t* out)
     return true;
 }
 
-bool dxbc_parse_stat(const dxbc_chunk_t* chunk, dxbc_stat_t* out)
-{
-    memset(out, 0, sizeof(*out));
-
-    if (!chunk || chunk->size % 4)
-        return false;
-
-    const uint32_t count = chunk->size / 4;
-
-    out->count = count < DXBC_STAT_MAX ? count : DXBC_STAT_MAX;
-
-    for (uint32_t i = 0; i < out->count; ++i)
-        out->values[i] = read_u32(chunk->data + 4 * i);
-
-    return true;
-}
-
 bool dxbc_parse_rdef(const dxbc_chunk_t* chunk, dxbc_rdef_t* out)
 {
     memset(out, 0, sizeof(*out));
@@ -560,22 +543,6 @@ bool dxbc_rdef_type(const dxbc_rdef_t* rdef, uint32_t offset, dxbc_type_t* out)
     }
 
     return !out->members || fits(rdef->size, out->member_offset, (uint64_t)out->members * 12u);
-}
-
-bool dxbc_rdef_member(const dxbc_rdef_t* rdef, const dxbc_type_t* type, uint32_t index, dxbc_member_t* out)
-{
-    memset(out, 0, sizeof(*out));
-
-    if (index >= type->members)
-        return false;
-
-    const uint8_t* const entry = rdef->data + type->member_offset + 12 * index;
-
-    out->name = chunk_string(rdef->data, rdef->size, read_u32(entry));
-    out->type_offset = read_u32(entry + 4);
-    out->offset = read_u32(entry + 8);
-
-    return out->name != nullptr;
 }
 
 struct decoder_t

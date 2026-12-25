@@ -224,6 +224,15 @@ struct tx_context_t
     uint32_t  ret_branches[64];
     uint32_t  ret_branch_count;
 
+    bool     oit_entries;
+    uint8_t  oit_entries_cb;
+    uint32_t oit_entries_dword;
+    bool     oit_pixels;
+    uint8_t  oit_pixels_uav;
+    bool     oit_feather;
+    uint8_t  oit_feather_cb;
+    uint32_t oit_feather_dword;
+
     uint32_t current_instruction;
     bool     failed;
 };

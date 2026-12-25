@@ -14,26 +14,16 @@ bool arena_physical(const void* address, size_t size, off_t* physical);
 void arena_page_physical(const void* address, size_t size, const uint64_t* pages, size_t page);
 void arena_close();
 void arena_report(char* info, size_t info_size);
+size_t arena_direct_free();
 
-struct arena_heap_t
-{
-    size_t spare_used;
-    size_t spare_peak;
-    size_t spare_capacity;
-    bool   known;
-    size_t in_use;
-    size_t in_use_peak;
-    size_t system;
-    size_t system_peak;
-    size_t flexible_free;
-};
-
-void arena_heap(arena_heap_t* out);
 void arena_spare_attach(void* base, size_t size);
-void arena_heap_text(const arena_heap_t* heap, char* info, size_t info_size);
+void* arena_spare_alloc(size_t size);
+bool arena_spare_owns(const void* pointer);
+void arena_spare_free(void* pointer);
+size_t arena_spare_room();
+void* arena_spare_realloc(void* pointer, size_t size);
 void arena_stop();
 bool arena_active();
-size_t arena_peak();
 size_t arena_capacity();
 
 void* codx_malloc(size_t size);

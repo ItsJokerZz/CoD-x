@@ -2,6 +2,7 @@
 #include "SHARED/game/engine.hpp"
 #include "SHARED/console/dvars.hpp"
 #include "SHARED/input/keys.hpp"
+#include <vector>
 
 static constexpr size_t KEY_NAME_SIZE = 16;
 static constexpr size_t KEY_NAME_NUMBER = 8;
@@ -10,9 +11,9 @@ static constexpr int PRINTABLE_FIRST = 33;
 static constexpr int PRINTABLE_LAST = 126;
 static constexpr int KEY_QUOTE = 34;
 static constexpr int KEY_SEMICOLON = 59;
-static constexpr size_t COMMAND_MAX = 32;
-static constexpr size_t TEXT_MAX = 1000;
-static constexpr size_t LINE_MAX_LENGTH = TEXT_MAX + 64;
+static constexpr size_t PART_MAX = 1000;
+static constexpr size_t DVAR_TEXT_MAX = 4096;
+static constexpr size_t DVAR_NAME_MAX = 32;
 static constexpr int FRAMES_BEFORE_LOAD = 120;
 static constexpr int FRAMES_BETWEEN_POLLS = 30;
 static constexpr int FRAMES_AFTER_PUBLISH = 10;
@@ -62,8 +63,12 @@ static const default_bind_t DEFAULT_BINDS[] = {
     { "MWHEELDOWN", "weapnext" }
 };
 
-static char g_commands[IW_KEY_COUNT][COMMAND_MAX] = {};
-static char g_text[TEXT_MAX] = {};
+using parts_t = std::vector<std::string>;
+
+static const char* g_commands[IW_KEY_COUNT] = {};
+static parts_t* g_parts = nullptr;
+static parts_t* g_seen = nullptr;
+static int g_dvars = 0;
 static bool g_ready = false;
 static bool g_changed = false;
 static int g_wait = 0;
@@ -74,6 +79,19 @@ static uintptr_t g_dvar = 0;
 static bool printable(int key)
 {
     return key >= PRINTABLE_FIRST && key <= PRINTABLE_LAST && key != KEY_QUOTE && key != KEY_SEMICOLON;
+}
+
+bool iw_key_is_pad(int key)
+{
+    return (key >= 1 && key <= 6) || (key >= 14 && key <= 25) || (key >= 28 && key <= 31);
+}
+
+void iw_keys_dvar(int part, char* out, size_t size)
+{
+    if (part)
+        snprintf(out, size, "%s%d", BINDS_DVAR, part + 1);
+    else
+        snprintf(out, size, "%s", BINDS_DVAR);
 }
 
 void iw_key_name(int key, char* out, size_t size)
@@ -153,17 +171,11 @@ static void set_command(int key, const char* command, size_t length)
     if (key <= 0 || key >= IW_KEY_COUNT)
         return;
 
-    if (length >= COMMAND_MAX)
-        length = COMMAND_MAX - 1;
-
-    memcpy(g_commands[key], command, length);
-    g_commands[key][length] = 0;
+    g_commands[key] = length ? text_keep(command, length) : nullptr;
 }
 
-static void parse(const char* text)
+static void parse_part(const char* text)
 {
-    memset(g_commands, 0, sizeof(g_commands));
-
     while (text && *text)
     {
         while (*text == ENTRY_END || *text == ' ')
@@ -194,6 +206,14 @@ static void parse(const char* text)
     }
 }
 
+static void parse(const parts_t& parts)
+{
+    memset(g_commands, 0, sizeof(g_commands));
+
+    for (const std::string& part : parts)
+        parse_part(part.c_str());
+}
+
 static void load_defaults()
 {
     memset(g_commands, 0, sizeof(g_commands));
@@ -210,7 +230,7 @@ static bool fill_wheel()
     {
         const int key = iw_key_from_name(name);
 
-        if (key > 0 && key < IW_KEY_COUNT && !g_commands[key][0])
+        if (key > 0 && key < IW_KEY_COUNT && !g_commands[key])
         {
             set_command(key, WHEEL_COMMAND, strlen(WHEEL_COMMAND));
             filled = true;
@@ -220,85 +240,108 @@ static bool fill_wheel()
     return filled;
 }
 
-static void build(char* out, size_t size)
+static void build(parts_t& parts)
 {
-    size_t used = 0;
-
-    out[0] = 0;
+    parts.clear();
 
     for (int key = 1; key < IW_KEY_COUNT; ++key)
     {
-        if (!g_commands[key][0])
+        if (!g_commands[key])
             continue;
 
         char name[32];
 
         iw_key_name(key, name, sizeof(name));
 
-        const int written = snprintf(out + used, size - used, "%s %s%c", name, g_commands[key], ENTRY_END);
+        const std::string entry = std::string(name) + " " + g_commands[key] + ENTRY_END;
 
-        if (written < 0 || (size_t)written >= size - used)
-        {
-            out[used] = 0;
-            printf("[kbm] too many keyboard and mouse binds to save, the last ones were left out\n");
-            return;
-        }
+        if (parts.empty() || parts.back().size() + entry.size() > PART_MAX)
+            parts.emplace_back();
 
-        used += (size_t)written;
+        parts.back() += entry;
     }
 }
 
 static void publish()
 {
-    build(g_text, sizeof(g_text));
+    build(*g_parts);
 
-    char line[LINE_MAX_LENGTH];
+    const int count = (int)g_parts->size();
+    const int last = g_dvars > count ? g_dvars : count + 1;
 
-    snprintf(line, sizeof(line), "set %s \"%s\"\n", BINDS_DVAR, g_text);
-    iw_cbuf_add(line);
+    for (int part = 0; part < last; ++part)
+    {
+        char name[DVAR_NAME_MAX];
 
+        iw_keys_dvar(part, name, sizeof(name));
+        iw_cbuf_add((std::string("set ") + name + " \"" + (part < count ? (*g_parts)[(size_t)part] : std::string()) + "\"\n").c_str());
+    }
+
+    *g_seen = *g_parts;
+    g_dvars = last;
     g_quiet = FRAMES_AFTER_PUBLISH;
     g_changed = true;
 }
 
-static bool read_dvar(char* out, size_t size)
+static bool read_dvars(parts_t& parts)
 {
     if (!g_dvar)
         g_dvar = iw_dvar_find(BINDS_DVAR);
 
-    return g_dvar && iw_dvar_text(g_dvar, IW_DVAR_CURRENT, out, size);
+    if (!g_dvar)
+        return false;
+
+    char text[DVAR_TEXT_MAX];
+    uintptr_t dvar = g_dvar;
+
+    while (dvar && iw_dvar_text(dvar, IW_DVAR_CURRENT, text, sizeof(text)) && text[0])
+    {
+        char name[DVAR_NAME_MAX];
+
+        parts.emplace_back(text);
+        iw_keys_dvar((int)parts.size(), name, sizeof(name));
+        dvar = iw_dvar_find(name);
+    }
+
+    if (g_dvars < (int)parts.size())
+        g_dvars = (int)parts.size();
+
+    return true;
 }
 
 void iw_keys_frame()
 {
-    char text[TEXT_MAX];
+    if (console_pending())
+        return;
+
+    parts_t parts;
 
     if (!g_ready)
     {
         if (++g_wait < FRAMES_BEFORE_LOAD)
             return;
 
+        g_parts = new parts_t;
+        g_seen = new parts_t;
         g_ready = true;
 
-        if (read_dvar(text, sizeof(text)) && text[0])
+        if (read_dvars(parts) && !parts.empty())
         {
-            parse(text);
+            parse(parts);
 
             if (fill_wheel())
             {
                 publish();
-                printf("[kbm] keyboard and mouse binds loaded from %s, the mouse wheel now switches weapons\n", IW_BINDS_FILE);
                 return;
             }
 
-            build(g_text, sizeof(g_text));
-            printf("[kbm] keyboard and mouse binds loaded from %s\n", IW_BINDS_FILE);
+            build(*g_parts);
+            *g_seen = parts;
             return;
         }
 
         load_defaults();
         publish();
-        printf("[kbm] no saved keyboard and mouse binds, the PC defaults are used\n");
         return;
     }
 
@@ -313,19 +356,20 @@ void iw_keys_frame()
 
     g_frames = 0;
 
-    if (!read_dvar(text, sizeof(text)) || !strcmp(text, g_text))
+    if (!read_dvars(parts) || parts == *g_seen)
         return;
 
-    if (!text[0])
+    if (parts.empty())
     {
         load_defaults();
         publish();
-        printf("[kbm] keyboard and mouse binds restored to the PC defaults\n");
+        log_info("kbm", "keyboard and mouse binds restored to the PC defaults");
         return;
     }
 
-    parse(text);
-    build(g_text, sizeof(g_text));
+    parse(parts);
+    build(*g_parts);
+    *g_seen = parts;
     g_changed = true;
 }
 
@@ -334,14 +378,19 @@ bool iw_keys_ready()
     return g_ready;
 }
 
-const char* iw_keys_text()
+int iw_keys_parts()
 {
-    return g_ready ? g_text : nullptr;
+    return g_ready ? (int)g_parts->size() : 0;
+}
+
+const char* iw_keys_part(int part)
+{
+    return (*g_parts)[(size_t)part].c_str();
 }
 
 const char* iw_keys_command(int key)
 {
-    if (!g_ready || key <= 0 || key >= IW_KEY_COUNT || !g_commands[key][0])
+    if (!g_ready || key <= 0 || key >= IW_KEY_COUNT)
         return nullptr;
 
     return g_commands[key];
@@ -355,14 +404,14 @@ void iw_keys_bind(int key, const char* command)
     int bound = 0;
 
     for (int other = 1; other < IW_KEY_COUNT; ++other)
-        bound += other != key && !strcasecmp(g_commands[other], command);
+        bound += other != key && g_commands[other] && !strcasecmp(g_commands[other], command);
 
     if (bound >= BINDS_PER_COMMAND)
     {
         for (int other = 1; other < IW_KEY_COUNT; ++other)
         {
-            if (!strcasecmp(g_commands[other], command))
-                g_commands[other][0] = 0;
+            if (g_commands[other] && !strcasecmp(g_commands[other], command))
+                g_commands[other] = nullptr;
         }
     }
 

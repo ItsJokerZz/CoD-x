@@ -3,3 +3,13 @@
 	url = https://github.com/ip7z/7zip.git
 	shallow = true
 	ignore = dirty
+[submodule "source/third_party/minhook"]
+	path = source/third_party/minhook
+	url = https://github.com/TsudaKageyu/minhook.git
+	shallow = true
+	ignore = dirty
+[submodule "source/third_party/xz"]
+	path = source/third_party/xz
+	url = https://github.com/tukaani-project/xz.git
+	shallow = true
+	ignore = dirty

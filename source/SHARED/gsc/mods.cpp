@@ -120,12 +120,9 @@ static void scan()
 
     if (g_loaded[0] && !loaded_path[0])
     {
-        printf("[mods] %s is gone, unloaded\n", g_loaded);
+        log_warning("mods", "Mod %s was removed and is not loaded anymore", g_loaded);
         g_loaded[0] = 0;
     }
-
-    if (g_count != g_published)
-        printf("[mods] %d mod(s) found in CoD-x/%s/%s\n", g_count, g_iw->tag, MODS_LEAF);
 
     g_published = g_count;
     publish();
@@ -152,7 +149,7 @@ bool iw_mods_load(const char* folder, const char* from)
 {
     if (in_game())
     {
-        console_error(from, "cannot load a mod while in a match");
+        log_info(from, "Cannot load mod while in-game!");
         return false;
     }
 
@@ -161,7 +158,7 @@ bool iw_mods_load(const char* folder, const char* from)
 
     if (strstr(folder, "..") || strstr(folder, "::") || strchr(folder, '/') || strchr(folder, '\\'))
     {
-        console_error(from, "invalid mod name %s", folder);
+        log_info(from, "invalid mod name %s", folder);
         return false;
     }
 
@@ -171,12 +168,12 @@ bool iw_mods_load(const char* folder, const char* from)
             continue;
 
         str_copy(g_loaded, sizeof(g_loaded), g_mods[i].folder);
-        printf("[mods] loaded %s (%s)\n", g_mods[i].folder, g_mods[i].path);
+        output_mod_loading(g_mods[i].path);
         publish();
         return true;
     }
 
-    console_error(from, "mod %s not found", folder);
+    log_info(from, "Mod %s not found!", folder);
     return false;
 }
 
@@ -184,12 +181,12 @@ bool iw_mods_unload(const char* from)
 {
     if (in_game())
     {
-        console_error(from, "cannot unload a mod while in a match");
+        log_info(from, "Cannot unload mod while in-game!");
         return false;
     }
 
     if (g_loaded[0])
-        printf("[mods] unloaded %s\n", g_loaded);
+        output_mod_unloading(g_loaded);
 
     g_loaded[0] = 0;
     publish();
@@ -241,7 +238,7 @@ static bool delete_mod(const char* folder, const char* from)
 {
     if (in_game())
     {
-        console_error(from, "cannot delete a mod while in a match");
+        log_info(from, "Cannot delete mod while in-game!");
         return false;
     }
 
@@ -255,13 +252,13 @@ static bool delete_mod(const char* folder, const char* from)
 
         const bool removed = remove_tree(g_mods[i].path, 0);
 
-        printf("[mods] %s %s (%s)\n", removed ? "deleted" : "could not fully delete", g_mods[i].folder, g_mods[i].path);
+        log_info("mods", removed ? "Deleted mod %s" : "Mod %s could not be fully deleted", g_mods[i].folder);
         g_scan_now = true;
         publish();
         return removed;
     }
 
-    console_error(from, "mod %s not found", folder);
+    log_info(from, "Mod %s not found!", folder);
     return false;
 }
 
@@ -317,7 +314,7 @@ bool iw_mods_install()
 
     if (!g_mods)
     {
-        printf("[mods] no memory for the mod list\n");
+        log_warning("mods", "no memory for the mod list");
         return false;
     }
 

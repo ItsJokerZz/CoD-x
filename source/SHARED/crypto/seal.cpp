@@ -6,6 +6,7 @@ static constexpr size_t KEY_INPUT_MAX = 128;
 static constexpr size_t SCRATCH_MAX = SHA512_SIZE + 1 + SEAL_NONCE_BYTES + SEAL_PLAIN_MAX;
 
 static uint8_t g_scratch[SCRATCH_MAX];
+static volatile int g_lock = 0;
 
 static bool derive_key(const char* label, uint32_t owner, uint8_t key[SHA512_SIZE])
 {
@@ -62,6 +63,7 @@ static bool make_tag(const uint8_t key[SHA512_SIZE], const uint8_t nonce[SEAL_NO
     uint8_t digest[SHA512_SIZE];
     size_t used = 0;
 
+    spin_lock(&g_lock);
     memcpy(g_scratch + used, key, SHA512_SIZE);
     used += SHA512_SIZE;
     g_scratch[used++] = 1;
@@ -73,6 +75,7 @@ static bool make_tag(const uint8_t key[SHA512_SIZE], const uint8_t nonce[SEAL_NO
 
     used += size;
     sha512(g_scratch, used, digest);
+    spin_unlock(&g_lock);
     memcpy(tag, digest, SEAL_TAG_BYTES);
 
     return true;

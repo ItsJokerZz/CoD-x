@@ -54,7 +54,7 @@ bool h1_colors_install()
 
     if (!ok)
     {
-        printf("[colors] text colors FAILED\n");
+        log_warning("colors", "the text colors could not be changed");
         return false;
     }
 

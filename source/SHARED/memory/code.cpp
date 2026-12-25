@@ -1,9 +1,7 @@
 #include "includes.hpp"
 
-static constexpr size_t REL32_SIZE = 5;
 static constexpr size_t DISP32_SIZE = 4;
 static constexpr size_t THUNK_SIZE = 6;
-static constexpr uint8_t OP_CALL = 0xE8;
 static constexpr uint8_t OP_JMP = 0xE9;
 static constexpr uint8_t OP_GROUP5 = 0xFF;
 static constexpr uint8_t MODRM_JMP_RIP = 0x25;
@@ -29,19 +27,6 @@ bool in_module(uintptr_t address, size_t size)
 bool in_exec(uintptr_t address, size_t size)
 {
     return get_base_address() && in_range(address, size, g_execStart, g_execEnd);
-}
-
-uintptr_t rel32_target(uintptr_t insn)
-{
-    if (!readable(insn, REL32_SIZE))
-        return 0;
-
-    const uint8_t* code = (const uint8_t*)insn;
-
-    if (code[0] != OP_CALL && code[0] != OP_JMP)
-        return 0;
-
-    return rip_target(insn, 1, REL32_SIZE);
 }
 
 uintptr_t rip_target(uintptr_t insn, size_t disp_at, size_t length)

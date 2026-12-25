@@ -8,7 +8,7 @@ do
 	}
 
 	function killstreaks.state()
-		local text = pc_dvar_text( "codx_ks_selected" )
+		local text = codx_dvar( "codx_ks_selected" )
 		if type( text ) ~= "string" then
 			return nil
 		end

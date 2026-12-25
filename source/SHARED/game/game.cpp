@@ -154,16 +154,16 @@ static bool start_multiplayer(uintptr_t base)
 
     if (!file_exists(MULTIPLAYER_PATH))
     {
-        printf("%s is on but %s is missing\n", LAUNCH_MP_KEY, MULTIPLAYER_PATH);
+        log_warning("game", "%s is on but %s is missing", LAUNCH_MP_KEY, MULTIPLAYER_PATH);
         return false;
     }
 
-    printf("%s is running and %s is on in the %s config, starting %s, %s\n", SINGLE_PLAYER_EXECUTABLE, LAUNCH_MP_KEY, game_tag(id), MULTIPLAYER_PATH, platform_text());
+    log_info("game", "%s is on, starting %s", LAUNCH_MP_KEY, MULTIPLAYER_PATH);
 
     const int result = sceSystemServiceLoadExec(MULTIPLAYER_PATH, nullptr);
 
     if (result)
-        printf("%s could not be started (0x%08X)\n", MULTIPLAYER_PATH, (unsigned)result);
+        log_warning("game", "%s could not be started (0x%08X)", MULTIPLAYER_PATH, (unsigned)result);
 
     return result == 0;
 }
@@ -213,12 +213,12 @@ static void report_unsupported()
 
     if (!info.label)
     {
-        printf("unsupported game, no supported title was found in the running executable, %s\n", platform_text());
+        log_info("game", "unsupported game, no supported title was found in the running executable, %s", platform_text());
         notify("CoD-x: this game is not supported");
         return;
     }
 
-    printf("%s found but not on version %s, the game needs updating, %s\n", info.label, info.version, platform_text());
+    log_warning("game", "%s found but not on version %s, the game needs updating, %s", info.label, info.version, platform_text());
     notify("CoD-x: %s is out of date\nUpdate the game to version %s", info.label, info.version);
 }
 
@@ -231,7 +231,7 @@ game detect_current_game()
     if (!base)
     {
         g_game_detected = true;
-        printf("executable not found, game not detected, %s\n", platform_text());
+        log_warning("game", "executable not found, game not detected, %s", platform_text());
 
         return g_game;
     }
@@ -245,7 +245,7 @@ game detect_current_game()
         g_game = detected;
         g_game_detected = true;
 
-        printf("%s v%s detected, CoD-x v%s build %s %s, %s\n", info.label, info.version, CODX_VERSION, CODX_STR(CODX_BUILD), CODX_HASH, platform_text());
+        log_info("game", "%s v%s detected, CoD-x v%s build %s, %s", info.label, info.version, CODX_VERSION, CODX_BUILD_NAME, platform_text());
         notify("CoD-x loaded!\n%s detected", info.label);
 
         return g_game;
@@ -258,7 +258,7 @@ game detect_current_game()
         if (start_multiplayer((uintptr_t)base))
             return g_game;
 
-        printf("%s is running (single player or the first load), CoD-x stays off until a supported mode starts, %s\n", SINGLE_PLAYER_EXECUTABLE, platform_text());
+        log_info("game", "%s is running (single player or the first load), CoD-x stays off until a supported mode starts, %s", SINGLE_PLAYER_EXECUTABLE, platform_text());
 
         return g_game;
     }

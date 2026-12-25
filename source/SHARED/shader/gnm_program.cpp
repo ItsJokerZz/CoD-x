@@ -27,16 +27,6 @@ uint32_t gnm_rsrc1(uint32_t vgprs, uint32_t sgprs, uint32_t vgpr_comp_cnt)
     return (v & 0x3F) | ((s & 0xF) << 6) | (0xC0u << 12) | (1u << 21) | ((vgpr_comp_cnt & 3) << 24);
 }
 
-uint32_t gnm_vgpr_count(uint32_t rsrc1)
-{
-    return ((rsrc1 & 0x3F) + 1) * 4;
-}
-
-uint32_t gnm_sgpr_count(uint32_t rsrc1)
-{
-    return (((rsrc1 >> 6) & 0xF) + 1) * 8;
-}
-
 static void put32(uint8_t* out, size_t at, uint32_t value)
 {
     out[at] = (uint8_t)value;
@@ -410,19 +400,4 @@ uint32_t gnm_ps_usage_table(const uint8_t* vs_header, size_t vs_size, const uint
                                     (uint16_t)(ps_header[inputs_at + 2 * i] | (ps_header[inputs_at + 2 * i + 1] << 8)));
 
     return input_count;
-}
-
-size_t gnm_file_header(gnm_stage_t stage, size_t header_size, uint8_t* out, size_t capacity)
-{
-    if (!out || capacity < GNM_FILE_HEADER_SIZE)
-        return 0;
-
-    memset(out, 0, GNM_FILE_HEADER_SIZE);
-    put32(out, 0, 0x72646853u);
-    out[4] = 7;
-    out[6] = 2;
-    out[8] = stage == GNM_STAGE_VS ? 1 : 2;
-    out[9] = (uint8_t)(header_size / 4);
-    out[11] = 1;
-    return GNM_FILE_HEADER_SIZE;
 }

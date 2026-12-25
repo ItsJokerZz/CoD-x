@@ -66,11 +66,8 @@ static bool zone_variant(const char* name, const char* zone)
     return name_length > zone_length && name[name_length - zone_length - 1] == '_' && !strncmp(name + name_length - zone_length, zone, zone_length);
 }
 
-static int32_t mark_old_zones(const char* const* old)
+static void mark_old_zones(const char* const* old)
 {
-    const int32_t flag = ZONE_FRONTEND_UI;
-    int32_t marked = 0;
-
     for (int32_t slot = 0; slot < zone_count(); ++slot)
     {
         const uintptr_t entry = zone_entry(slot);
@@ -81,41 +78,8 @@ static int32_t mark_old_zones(const char* const* old)
             if (!old[index] || !zone_variant(name, old[index]))
                 continue;
 
-            *(int32_t*)(entry + ZONE_ENTRY_FLAGS) = flag;
-            marked = flag;
+            *(int32_t*)(entry + ZONE_ENTRY_FLAGS) = ZONE_FRONTEND_UI;
             break;
-        }
-    }
-
-    return marked;
-}
-
-static constexpr int PMEM_POOLS = 5;
-static constexpr int PMEM_STACKS = 2;
-static constexpr size_t PMEM_STACK_SIZE = 2288;
-static constexpr size_t PMEM_POOL_SIZE = PMEM_STACK_SIZE * PMEM_STACKS;
-static constexpr size_t PMEM_FRAME_COUNT = 8;
-static constexpr size_t PMEM_USED = 24;
-static constexpr size_t PMEM_LIMIT = 40;
-static constexpr uint64_t MEGABYTE = 1024 * 1024;
-
-void s1_mode_log_memory(const char* when)
-{
-    printf("[mode] zone memory %s:\n", when);
-
-    for (int pool = 0; pool < PMEM_POOLS; ++pool)
-    {
-        for (int stack = 0; stack < PMEM_STACKS; ++stack)
-        {
-            const uintptr_t info = base() + s1_addr::mode::g_physicalMemory + pool * PMEM_POOL_SIZE + stack * PMEM_STACK_SIZE;
-            const uint32_t frames = *(const uint32_t*)(info + PMEM_FRAME_COUNT);
-            const uint64_t used = *(const uint64_t*)(info + PMEM_USED);
-            const uint64_t limit = *(const uint64_t*)(info + PMEM_LIMIT);
-
-            if (!limit && !frames)
-                continue;
-
-            printf("[mode]   pool %d stack %d: %llu of %llu MB used\n", pool, stack, (unsigned long long)(used / MEGABYTE), (unsigned long long)(limit / MEGABYTE));
         }
     }
 }
@@ -153,10 +117,9 @@ static void load_mode_zones(int mode)
     for (uint32_t index = 0; index < count; ++index)
     {
         if (zones[index].name && !zone_loaded(zones[index].name))
-            printf("[mode] %s is not loaded yet after the switch\n", zones[index].name);
+            output_zone_failed(zones[index].name);
     }
 }
-
 
 static constexpr uint8_t SKIP_MISSING_DEFAULT_ERROR[2] = { 0xEB, 0x34 };
 
@@ -174,7 +137,7 @@ bool s1_mode_switch(int mode)
 {
     if (mode != MODE_CORE && mode != MODE_ZOMBIES)
     {
-        printf("[mode] mode %d is not Multiplayer (%d) or Exo Zombies (%d), nothing switched\n", mode, MODE_CORE, MODE_ZOMBIES);
+        log_warning("mode", "mode %d does not exist", mode);
         return false;
     }
 
@@ -185,7 +148,7 @@ bool s1_mode_switch(int mode)
 
     const bool vlobby_running = ((const uint8_t*)(base() + s1_addr::vlobby::vlobbyFlags))[VLOBBY_RUNNING] != 0;
 
-    printf("[mode] switching from %s to %s\n", mode_name(from), mode_name(mode));
+    log_info("mode", "Switching from %s to %s", mode_name(from), mode_name(mode));
 
     if (vlobby_running)
         ((game_call_t)(base() + s1_addr::vlobby::VirtualLobby_Kill))();
@@ -199,7 +162,7 @@ bool s1_mode_switch(int mode)
     const bool blanking = patch_code(missing_default, SKIP_MISSING_DEFAULT_ERROR, sizeof(SKIP_MISSING_DEFAULT_ERROR));
 
     if (!blanking)
-        printf("[mode] the missing default asset patch failed, the old zones may error while unloading\n");
+        log_warning("mode", "the switch may stop the game with a missing asset error");
 
     ((stop_music_t)(base() + s1_addr::mode::SND_StopMusic))(0);
     ((game_call_t)(base() + s1_addr::mode::CL_ShutdownMapAssets))();
@@ -217,7 +180,7 @@ bool s1_mode_switch(int mode)
     const bool opened = ((set_active_menu_t)(base() + s1_addr::mode::UI_SetActiveMenu))(0, UIMENU_MAIN);
 
     if (!opened)
-        printf("[mode] %s loaded but the main menu did not open\n", mode_name(mode));
+        log_warning("mode", "the main menu did not open after the switch to %s", mode_name(mode));
 
     return true;
 }
@@ -268,7 +231,7 @@ static void grow_asset_pool(uint32_t type)
 
     if (!block)
     {
-        printf("[mode] %s pool is full (%u) and %u more entries could not be allocated\n", asset_type_name(type), size, extra);
+        log_warning("mode", "the %s pool is full (%u) and could not grow", asset_type_name(type), size);
         return;
     }
 
@@ -311,7 +274,7 @@ bool s1_mode_install()
     const bool grow = HOOK(DB_AllocXAssetEntry, base() + s1_addr::mode::DB_AllocXAssetEntry);
 
     if (!grow)
-        printf("[mode] asset pools cannot grow, a full pool stops the game\n");
+        log_warning("mode", "a full asset pool stops the game, the pools cannot grow");
 
     return grow;
 }

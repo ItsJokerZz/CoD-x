@@ -400,7 +400,7 @@ void s1_netfields_pc(bool on)
     memset(g_ps_to + PLAYERSTATE_SIZE, 0, PLAYERSTATE_SCRATCH);
 
     if (!written)
-        printf("[netfields] the %s netfield tables could not be put in place\n", on ? "PC" : "console");
+        log_warning("connect", "the snapshot format could not be switched to the %s one", on ? "PC" : "console");
 }
 
 void s1_netfields_pc_tables(uint8_t* tables, size_t size)
@@ -534,14 +534,9 @@ bool s1_netfields_install()
     const bool list = HOOK(CL_ReadEntityList, g_base + s1_addr::net::CL_ReadEntityList);
 
     if (!ps || !clients || !agents || !entities || !split || !list)
-        printf("[netfields] PC snapshot reading: playerState scratch %s, clients scratch %s, agent buffers %s, events %s, split guard %s, entity list guard %s\n", ps ? "on" : "FAILED", clients ? "on" : "FAILED", agents ? "on" : "FAILED", entities ? "on" : "FAILED", split ? "on" : "FAILED", list ? "on" : "FAILED");
+        log_warning("connect", "joining PC servers may not work, some snapshot functions could not be hooked");
 
     return ps && clients && agents && entities && split && list;
-}
-
-uint32_t s1_netfields_snapshots()
-{
-    return g_session_snapshots;
 }
 
 bool s1_netfields_pc_active()

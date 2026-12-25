@@ -232,7 +232,6 @@ static void* NCS_AddList_s = nullptr;
 static ncs_asset_t g_trimmed[NCS_LIST_MAX] = {};
 static const ncs_asset_t* g_trimmed_from[NCS_LIST_MAX] = {};
 static uint32_t g_trimmed_count = 0;
-static uint32_t g_trim_logged = 0;
 
 static const ncs_asset_t* trimmed_copy(const ncs_asset_t* list, uint32_t keep)
 {
@@ -274,12 +273,6 @@ static uint64_t NCS_AddList_d(const ncs_asset_t* list)
 
     if (!trimmed)
         return ((add_list_t)NCS_AddList_s)(list);
-
-    if (!((g_trim_logged >> list->type) & 1))
-    {
-        g_trim_logged |= 1u << list->type;
-        printf("[ncs] %s has %u more strings than this console has room for, they are left out\n", list->name ? list->name : "a net constant list", list->count - keep);
-    }
 
     return ((add_list_t)NCS_AddList_s)(trimmed);
 }
@@ -333,12 +326,12 @@ bool iw6_ncs_install()
     const bool lists = HOOK(DB_GetAllXAssetOfType, g_base + iw6_addr::net::DB_GetAllXAssetOfType);
 
     if (!lists)
-        printf("[ncs] the PC net constant lists could not be hooked\n");
+        log_warning("connect", "PC servers may show wrong models, the network string lists could not be hooked");
 
     const bool room = HOOK(NCS_AddList, g_base + iw6_addr::net::NCS_AddList);
 
     if (!room)
-        printf("[ncs] net constant lists that overflow the console's room still end the join\n");
+        log_warning("connect", "servers with long network string lists cannot be joined");
 
     return lists && room;
 }

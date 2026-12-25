@@ -121,13 +121,13 @@ static void add_script(const char* name, const char* path, bool source)
 
     if (known)
     {
-        printf("[gsc] %s skipped, %s is loaded first\n", path, known->path);
+        log_info("gsc", "%s skipped, %s is loaded first", path, known->path);
         return;
     }
 
     if (g_count >= SCRIPTS_MAX)
     {
-        printf("[gsc] %s skipped, only %d scripts can load\n", path, SCRIPTS_MAX);
+        log_warning("gsc", "%s skipped, only %d scripts can load", path, SCRIPTS_MAX);
         return;
     }
 
@@ -332,7 +332,7 @@ static bool build(script_t& script, gsc_output_t* out)
 
     if (!data)
     {
-        printf("[gsc] %s could not be read\n", script.path);
+        output_script_error(script.name, "the file could not be read");
         return false;
     }
 
@@ -344,7 +344,7 @@ static bool build(script_t& script, gsc_output_t* out)
         built = gsc_compile(script.name, (const char*)data, size, out, error, error ? ERROR_SIZE : 0);
 
         if (!built)
-            printf("[gsc] %s did not compile: %s\n", script.path, error ? error : "out of memory");
+            output_script_error(script.name, error ? error : "out of memory");
 
         codx_free(error);
     }
@@ -353,7 +353,7 @@ static bool build(script_t& script, gsc_output_t* out)
         built = gsc_unpack(data, size, out);
 
         if (!built)
-            printf("[gsc] %s is not a compiled %s script\n", script.path, g_iw->name);
+            output_script_error(script.name, "not a compiled script of this game");
     }
 
     codx_free(data);
@@ -366,7 +366,7 @@ static bool link(script_t& script, const gsc_output_t& out)
 
     if (!gsc_zlib_pack(out.stack, out.stack_size, &script.buffer, &packed_size))
     {
-        printf("[gsc] %s: no memory for the script\n", script.path);
+        output_script_error(script.name, "out of memory");
         return false;
     }
 
@@ -375,7 +375,7 @@ static bool link(script_t& script, const gsc_output_t& out)
 
     if (!code)
     {
-        printf("[gsc] %s: the game's script memory is full\n", script.path);
+        output_script_error(script.name, "the game's script memory is full");
         return false;
     }
 
@@ -422,19 +422,26 @@ static void load_all()
         if (!script.ready)
             continue;
 
+        output_script_loading(script.name);
+
         const uint32_t before = *checksum;
         const int32_t loaded = load(script.name);
         *checksum = before;
 
         if (!loaded)
         {
-            printf("[gsc] the game could not load %s\n", script.name);
+            output_script_error(script.name, "the game could not load it");
             continue;
         }
 
         script.main = handle(script.name, g_iw->token_main);
         script.init = handle(script.name, g_iw->token_init);
-        printf("[gsc] loaded %s (%s, %s)\n", script.name, script.source ? "source" : "compiled", script.path);
+
+        if (script.main)
+            output_script_loaded(script.name, "main");
+
+        if (script.init)
+            output_script_loaded(script.name, "init");
     }
 }
 
@@ -451,6 +458,7 @@ static void run(bool main)
         if (!script.ready || !entry)
             continue;
 
+        output_script_running(script.name, main ? "main" : "init");
         release(exec(entry, 0));
     }
 }
@@ -545,7 +553,7 @@ bool iw_gsc_loader_install()
 
     if (!g_scripts)
     {
-        printf("[gsc] no memory for the script list, custom scripts stay off\n");
+        log_warning("gsc", "no memory for the script list, custom scripts stay off");
         return false;
     }
 
@@ -561,7 +569,7 @@ bool iw_gsc_loader_install()
     const bool level = structs && HOOK(Scr_LoadLevel, g_base + g_iw->Scr_LoadLevel);
 
     if (!level)
-        printf("[gsc] the script loader could not be hooked, custom scripts stay off\n");
+        log_warning("gsc", "the script loader could not be hooked, custom scripts stay off");
 
     return level;
 }

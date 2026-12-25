@@ -13,6 +13,7 @@ static constexpr size_t CHAT_ROW = 160;
 static constexpr int WRAP_CHARS = 52;
 static constexpr char DEFAULT_COLOR = '7';
 static constexpr int TEXT_SHADOWED = 3;
+static constexpr size_t SERVER_COMMAND_SIZE = 1024;
 static constexpr float VIRTUAL_HEIGHT = 480.0f;
 static constexpr float ROW_VIRTUAL = 10.0f;
 static constexpr float FADE_MS = 200.0f;
@@ -305,7 +306,9 @@ void iw_chat_receive(const char* text)
     if (!line[0])
         return;
 
-    printf("[chat] %s\n", line);
+    const console_reply_t reply;
+
+    log_info("chat", "%s", line);
     add_rows(line);
 }
 
@@ -368,4 +371,34 @@ static void draw_say(float x, float top, float scale, float row_height)
     const float at = x + label_width + iw_draw_font_width(g_font, before, row_height);
 
     iw_draw_rect(at, top, overwrite ? row_height * 0.5f : CARET_WIDTH, row_height, white);
+}
+
+using server_command_t = uint64_t (*)(uint32_t local_client);
+
+static void* CG_DeployServerCommand_s = nullptr;
+
+static uint64_t CG_DeployServerCommand_d(uint32_t local_client)
+{
+    const uintptr_t args = (uintptr_t)get_base_address() + g_iw->cmd_args;
+    const char* const command = iw_command_arg(args, 0);
+
+    if (iw_chat_wanted(command))
+    {
+        const char* const text = iw_command_arg(args, 1);
+
+        if (text && strnlen(text, SERVER_COMMAND_SIZE) < SERVER_COMMAND_SIZE)
+            iw_chat_receive(text);
+    }
+
+    return ((server_command_t)CG_DeployServerCommand_s)(local_client);
+}
+
+bool iw_chat_install()
+{
+    const bool hooked = HOOK(CG_DeployServerCommand, (uintptr_t)get_base_address() + g_iw->CG_DeployServerCommand);
+
+    if (!hooked)
+        log_warning("chat", "server chat is not shown, the server command could not be hooked");
+
+    return hooked;
 }

@@ -13,6 +13,7 @@ void crash_set_filter(crash_filter_t filter);
 void crash_set_quiet(crash_filter_t quiet);
 void crash_set_watch(crash_watch_t watch);
 bool crash_frames_started();
+uint64_t crash_frame_age();
 
 bool crash_stack_install_current();
 void crash_stack_release_current();

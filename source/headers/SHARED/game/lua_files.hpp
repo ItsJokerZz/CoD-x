@@ -21,14 +21,7 @@ struct lua_file_copy_t
     const unsigned char* begin;
     const unsigned char* end;
     lua_file_t           file;
-    volatile int         logged;
 };
 
 const lua_file_t* lua_file_find(const char* asset);
 const lua_file_t* lua_file_copy_find(lua_file_copy_t* copies, int count, const char* asset);
-bool lua_file_owns(const void* asset);
-const char* lua_file_feed(const void* asset, uint64_t* size);
-int lua_file_count();
-void lua_file_flush();
-
-bool lua_file_use_folder(const char* directory);

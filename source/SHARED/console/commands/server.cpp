@@ -46,5 +46,5 @@ void iw_server_commands_register()
     iw_server_set_runner(run_host_command);
 
     if (!all)
-        printf("[server] some host commands could not be registered\n");
+        log_warning("server", "some host commands could not be registered");
 }

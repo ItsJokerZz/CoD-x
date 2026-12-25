@@ -17,7 +17,6 @@ static constexpr char END_WAIT[] = "lui_waitingfornetworktype 0\nlui_waitingforo
 static void* Live_GetOnlineDataMissing_s = nullptr;
 static void* OnlineData_IsReady_s = nullptr;
 static void* Live_GetControllerUser_s = nullptr;
-static bool g_content_set = false;
 static int32_t g_last_reason = REASON_NONE;
 
 using controller_user_t = bool (*)(int32_t controller, int32_t* user);
@@ -25,7 +24,6 @@ using online_ready_t = bool (*)(uint32_t controller, int32_t* reason);
 using lui_event_t = void* (*)(int32_t controller, const char* name, void* data);
 
 static uint32_t g_frames = 0;
-static uint32_t g_released = 0;
 
 static uintptr_t base()
 {
@@ -36,7 +34,7 @@ static uint64_t Live_GetOnlineDataMissing_d(HOOK_ARGS)
 {
     const uint32_t missing = (uint32_t)((hook_passthrough_t)Live_GetOnlineDataMissing_s)(HOOK_FORWARD);
 
-    if ((uint32_t)a1 != PLAYER)
+    if ((uint32_t)a1 != PLAYER && !iw_controller_ready((int)a1))
         return missing;
 
     return 0;
@@ -49,7 +47,7 @@ static bool OnlineData_IsReady_d(uint32_t controller, int32_t* reason)
     const bool ready = ((online_ready_t)OnlineData_IsReady_s)(controller, reason);
 
     if (!ready && reason && *reason != g_last_reason)
-        printf("[demonware] Play Online is not ready for controller %u (reason %d)\n", controller, *reason);
+        log_strict("demonware", "Play Online is not ready for controller %u (reason %d)", controller, *reason);
 
     g_last_reason = ready || !reason ? REASON_NONE : *reason;
 
@@ -61,10 +59,10 @@ static bool Live_GetControllerUser_d(int32_t controller, int32_t* user)
     if (((controller_user_t)Live_GetControllerUser_s)(controller, user))
         return true;
 
-    if (controller != (int32_t)PLAYER || !user)
+    if (controller != iw_player_controller(0) || !user)
         return false;
 
-    *user = (int32_t)PLAYER;
+    *user = 0;
 
     return true;
 }
@@ -76,26 +74,29 @@ bool h1_demonware_install()
     const bool user = HOOK(Live_GetControllerUser, base() + h1_addr::online::Live_GetControllerUser);
 
     if (!missing)
-        printf("[demonware] the online data check could not be hooked, Play Online waits for Demonware data\n");
+        log_warning("demonware", "Play Online may wait for online data that never comes");
 
     if (!ready)
-        printf("[demonware] the online data ready check could not be hooked, Play Online has no stats\n");
+        log_warning("demonware", "Play Online may have no stats");
 
     if (!user)
-        printf("[demonware] the signed-in user check could not be hooked, Play Online may ask for a split-screen sign-in\n");
+        log_warning("demonware", "Play Online may ask for a second player to sign in");
 
     return missing && ready && user;
 }
 
 static void fill_plus()
 {
-    uint8_t* const plus = (uint8_t*)(base() + h1_addr::online::npPlusState + PLUS_STRIDE * PLAYER);
+    for (int controller = 0; controller < IW_CONTROLLERS; ++controller)
+    {
+        uint8_t* const plus = (uint8_t*)(base() + h1_addr::online::npPlusState + PLUS_STRIDE * (size_t)controller);
 
-    if (!plus[PLUS_OWNED])
-        plus[PLUS_OWNED] = 1;
+        if (!plus[PLUS_OWNED])
+            plus[PLUS_OWNED] = 1;
 
-    if (!plus[PLUS_CHECKED])
-        plus[PLUS_CHECKED] = 1;
+        if (!plus[PLUS_CHECKED])
+            plus[PLUS_CHECKED] = 1;
+    }
 }
 
 static void fill_content()
@@ -106,12 +107,6 @@ static void fill_content()
         return;
 
     *state = CONTENT_READY;
-
-    if (!g_content_set)
-    {
-        g_content_set = true;
-        boot_mark("Demonware content marked as fetched");
-    }
 }
 
 static int32_t dvar_int(const char* name, int32_t fallback)
@@ -127,7 +122,7 @@ static int32_t dvar_int(const char* name, int32_t fallback)
 
 void h1_demonware_frame()
 {
-    if (++g_frames % WAIT_CHECK_FRAMES || !h1_stats_ready())
+    if (++g_frames % WAIT_CHECK_FRAMES || !iw_stats_ready())
         return;
 
     const int32_t controller = dvar_int(WAITING_CONTROLLER, -1);
@@ -140,9 +135,6 @@ void h1_demonware_frame()
         ((lui_event_t)(base() + h1_addr::online::LUI_DispatchEvent))(controller, DATA_FETCHED, nullptr);
 
     iw_cbuf_add(END_WAIT);
-
-    if (++g_released == 1)
-        printf("[demonware] the menu waited for Demonware online data, CoD-x sent it the stats it already has\n");
 }
 
 void h1_demonware_tick()

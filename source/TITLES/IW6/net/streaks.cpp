@@ -204,11 +204,11 @@ void iw6_streaks_frame()
     streak_publish(value);
 }
 
-static int streak_slot_for(const uint8_t* ps, int slot)
+static int streak_slot_for(const uint8_t* ps, int slot, bool pad)
 {
     int extra = -1;
 
-    if (iw_kbm_active())
+    if (!pad)
     {
         if (slot == 0 || slot == 1)
             extra = slot;
@@ -233,6 +233,7 @@ static int64_t CL_ExecBinding_d(int64_t client, int64_t binding, int64_t key, in
 {
     const exec_binding_t original = (exec_binding_t)CL_ExecBinding_s;
     const uintptr_t clients = iw6_protocol_pc_on() ? *(const uintptr_t*)(g_base + iw6_addr::client::cgArray) : 0;
+    const bool pad = iw_key_is_pad((int)key);
     int slot = -1;
     int release = 0;
 
@@ -254,14 +255,14 @@ static int64_t CL_ExecBinding_d(int64_t client, int64_t binding, int64_t key, in
 
     uint8_t* const ps = (uint8_t*)(clients + CG_SIZE * (size_t)client);
 
-    if (!release && (slot == 0 || slot == 1) && !iw_kbm_active())
+    if (!release && (slot == 0 || slot == 1) && pad)
     {
         streak_track(ps);
         streak_cycle(slot == 0 ? 1 : -1);
         return original(client, binding, key, time);
     }
 
-    const int extra = release ? g_slot_held[slot] : streak_slot_for(ps, slot);
+    const int extra = release ? g_slot_held[slot] : streak_slot_for(ps, slot, pad);
 
     g_slot_held[slot] = release ? -1 : extra;
 
@@ -363,7 +364,7 @@ bool iw6_streaks_install()
     const bool binds = g_binds_ready && HOOK(CL_SendBindNotify, g_base + iw6_addr::net::CL_SendBindNotify) && HOOK(SV_BindNotify, g_base + iw6_addr::server::SV_BindNotify) && HOOK(CL_ExecBinding, g_base + iw6_addr::input::CL_ExecBinding);
 
     if (!binds)
-        printf("[streaks] PC bind numbering and the console scorestreak cycle could not be set up\n");
+        log_warning("connect", "scorestreaks may not work on PC servers, the button numbers could not be changed");
 
     return binds;
 }

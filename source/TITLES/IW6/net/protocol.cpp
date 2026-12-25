@@ -81,7 +81,6 @@ struct patch_t
     uint8_t   stock[PATCH_BYTES];
 };
 
-using sync_pending_t = int64_t (*)(int64_t client);
 using ncs_mismatch_t = int64_t (*)(int64_t index, const char* value, const char* who);
 using ps_delta_t = int64_t (*)(int64_t client, int64_t msg, uint32_t time, uint8_t* from, uint8_t* to, int64_t stats);
 using write_bits_t = int64_t (*)(int64_t msg, int value, int bits);
@@ -326,7 +325,7 @@ void iw6_protocol_pc(bool on)
     memset(g_cs_server, 0, sizeof(g_cs_server));
 
     if (written != g_patch_count)
-        printf("[protocol] %s: only %d of %d patches written\n", on ? "PC server wire" : "stock console wire", written, g_patch_count);
+        log_warning("connect", "the network format could not be switched to the %s one", on ? "PC" : "console");
 }
 
 bool iw6_protocol_pc_on()
@@ -506,7 +505,7 @@ static int64_t CL_ParseConfigStrings_d(int64_t client, int64_t msg)
 
         if (*used + size > GAMESTATE_DATA_SIZE)
         {
-            printf("[protocol] the server's configstrings do not fit in the gamestate, the rest are left out\n");
+            log_warning("connect", "the server sends more data than this console has room for, some of it is left out");
             break;
         }
 
@@ -740,54 +739,10 @@ static int64_t MSG_WriteBits_d(int64_t msg, int value, int bits)
     return ((write_bits_t)MSG_WriteBits_s)(msg, value, bits);
 }
 
-static constexpr char MAXPACKETS_DVAR[] = "cl_maxpackets";
-static constexpr int32_t MAXPACKETS = 1000;
-static bool g_maxpackets_set = false;
-
-static constexpr char SNAPSHOT_DVAR[] = "sv_remote_client_snapshot_msec";
-static constexpr int32_t SNAPSHOT_MSEC = 33;
-static bool g_snapshot_set = false;
-
-static void raise_snapshot_rate()
-{
-    if (g_snapshot_set)
-        return;
-
-    const uintptr_t dvar = iw_dvar_find(SNAPSHOT_DVAR);
-
-    if (!dvar || *(const int8_t*)(dvar + IW_DVAR_TYPE) != IW_DVAR_INT)
-        return;
-
-    *(int32_t*)(dvar + IW_DVAR_DOMAIN_MIN) = SNAPSHOT_MSEC;
-
-    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
-        *(int32_t*)(dvar + slot) = SNAPSHOT_MSEC;
-
-    g_snapshot_set = true;
-}
-
-static void raise_maxpackets()
-{
-    if (g_maxpackets_set)
-        return;
-
-    const uintptr_t dvar = iw_dvar_find(MAXPACKETS_DVAR);
-
-    if (!dvar || *(const int8_t*)(dvar + IW_DVAR_TYPE) != IW_DVAR_INT)
-        return;
-
-    *(int32_t*)(dvar + IW_DVAR_DOMAIN_MAX) = MAXPACKETS;
-
-    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
-        *(int32_t*)(dvar + slot) = MAXPACKETS;
-
-    g_maxpackets_set = true;
-}
-
 void iw6_protocol_frame()
 {
-    raise_maxpackets();
-    raise_snapshot_rate();
+    iw_join_raise_packets();
+    iw_join_raise_snapshots();
 }
 
 uint32_t iw6_protocol_pc_value(size_t offset)
@@ -826,8 +781,7 @@ bool iw6_protocol_install()
     const bool all = sync && mismatch && delta && buttons && parse && handles && gamestate && modified && activation && animclass && bots_zone && mode_icon && net_dvars && codinfo;
 
     if (!all)
-        printf("[protocol] PC server hooks failed: sync data skip %s, NCS mismatch quiet %s, playerState scratch %s, usercmd buttons %s, pure client %s, host handle guard %s, configstrings %s, map load wait %s, anim classes and rumbles %s, bots zone %s, mode icon %s, network dvars %s, codinfo dvar names %s\n",
-               sync ? "on" : "FAILED", mismatch ? "on" : "FAILED", delta ? "on" : "FAILED", buttons ? "on" : "FAILED", parse ? "on" : "FAILED", handles ? "on" : "FAILED", gamestate && modified ? "on" : "FAILED", activation ? "on" : "FAILED", animclass ? "on" : "FAILED", bots_zone ? "on" : "FAILED", mode_icon ? "on" : "FAILED", net_dvars ? "on" : net_dvars_built ? "TOO LATE" : "FAILED", codinfo ? "on" : "FAILED");
+        log_warning("connect", "joining PC servers may not work, some network functions could not be hooked");
 
     return all;
 }

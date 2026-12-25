@@ -25,6 +25,14 @@ inline constexpr int8_t IW_DVAR_ENUM = 6;
 inline constexpr int8_t IW_DVAR_STRING = 7;
 inline constexpr int8_t IW_DVAR_COLOR = 8;
 inline constexpr int8_t IW_DVAR_RGB = 9;
+inline constexpr int8_t DVAR_INT64 = 32;
+inline constexpr int8_t DVAR_UINT64 = 33;
+
+inline constexpr uint32_t DVAR_FLAG_CHEAT = 0x4;
+inline constexpr uint32_t DVAR_FLAG_REPLICATED = 0x8;
+
+bool dvar_value_text(int8_t type, uintptr_t value, uintptr_t domain, char* out, size_t size);
+void dvar_domain_text(int8_t type, uintptr_t domain, char* out, size_t size);
 
 size_t iw_dvar_flags_at();
 size_t iw_dvar_type_at();

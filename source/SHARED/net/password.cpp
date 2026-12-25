@@ -75,7 +75,7 @@ bool password_ask(const char* address, password_join_t join, const void* request
 
     if (__sync_lock_test_and_set(&g_asking, 1))
     {
-        printf("[password] the keyboard is already open, %s ignored\n", address);
+        log_warning("password", "the keyboard is already open, %s ignored", address);
         return false;
     }
 
@@ -92,7 +92,7 @@ bool password_ask(const char* address, password_join_t join, const void* request
 
     if (!started)
     {
-        printf("[password] could not start the keyboard thread\n");
+        log_warning("password", "could not start the keyboard thread");
         g_asking = 0;
         return false;
     }

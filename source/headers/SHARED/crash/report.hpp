@@ -3,7 +3,7 @@
 inline constexpr size_t CRASH_THREAD_NAME = 40;
 inline constexpr size_t CRASH_PROCESS_NAME = 64;
 inline constexpr size_t CRASH_REPORT_MAX = 48 * 1024;
-inline constexpr size_t CRASH_FIRST_LOOK_MAX = 1800;
+inline constexpr size_t CRASH_FIRST_LOOK_MAX = 4096;
 inline constexpr int CRASH_RANGES_MAX = 8;
 
 struct crash_snapshot_t

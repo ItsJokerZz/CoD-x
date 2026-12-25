@@ -25,7 +25,7 @@ static void start_thread()
     g_running = thread_start(&g_thread, run, "CoD-x Title", TITLE_STACK, false);
 
     if (!g_running)
-        printf("[title] could not start the %s thread\n", g_title->name);
+        log_warning("title", "could not start the %s thread", g_title->name);
 }
 
 bool title_start(const title_t* title)
@@ -37,7 +37,8 @@ bool title_start(const title_t* title)
 
     const bool installed = title->install();
 
-    printf("[title] %s %s\n", title->name, installed ? "installed" : "did not install");
+    if (!installed)
+        log_error("title", "%s could not be set up", title->name);
 
     if (installed && title->tick)
         start_thread();

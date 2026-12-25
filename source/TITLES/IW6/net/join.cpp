@@ -1,8 +1,5 @@
 #include "TITLES/IW6/includes.hpp"
 
-static constexpr uint16_t DEFAULT_PORT = 27016;
-static constexpr unsigned QUERY_TIMEOUT_MS = 3000;
-static constexpr size_t QUERY_STACK = 64 * 1024;
 static constexpr size_t SESSION_SIZE = 256;
 static constexpr int32_t NETADR_IP = 3;
 static constexpr size_t NETADR_TYPE = 0;
@@ -14,7 +11,6 @@ static constexpr int FRAMES_BEFORE_GIVING_UP = 600;
 static constexpr char CONNECT_DVAR[] = "iw6_sl_connect";
 static constexpr char PASSWORD_DVAR[] = "iw6_sl_password";
 static constexpr char ALIENS_GAMETYPE[] = "aliens";
-static constexpr char LOAD_TIP_DVAR[] = "didyouknow";
 
 static const char* const PARTY_COMMANDS[] = {
     "onlinegame 1\n",
@@ -23,20 +19,10 @@ static const char* const PARTY_COMMANDS[] = {
     "startentitlements\n",
 };
 
-enum join_phase_t : int
-{
-    JOIN_IDLE,
-    JOIN_QUERYING,
-    JOIN_PREPARE,
-    JOIN_CONNECT,
-    JOIN_ACTIVE,
-};
-
 using connect_from_party_t = void (*)(int64_t client, void* session, int a3, int a4, int a5, const char* map, const char* gametype);
 using playmode_get_t = int32_t (*)(int64_t client);
 using playmode_switch_t = int64_t (*)(int64_t client);
 using open_ip_t = void (*)();
-using cbuf_add_text_t = void (*)(int client, const char* text);
 using session_to_addr_t = bool (*)(int64_t session, uint32_t* ip, uint16_t* port);
 using make_adr_t = uint64_t (*)(const uint32_t* ip, uint16_t port, uint8_t* out);
 using random_row_t = void (*)(const char* table, uint32_t column, const char* dvar);
@@ -47,117 +33,14 @@ static void* Session_ToAddr_s = nullptr;
 static void* NET_MakeAdr_s = nullptr;
 static void* StringTable_SetDvarFromRandomRow_s = nullptr;
 
-static volatile int g_phase = JOIN_IDLE;
-static net_adr_t g_target = {};
-static char g_address[32];
-static char g_map[64];
-static char g_gametype[32];
-static char g_motd[192];
 static uint8_t g_session[SESSION_SIZE];
 static bool g_was_connected = false;
 static int g_waited = 0;
 static char g_handled[32];
-static ScePthread g_query_thread;
-static char g_last_address[32] = {};
-static char g_password[64] = {};
-static volatile bool g_reconnect = false;
 
-static void add_text(const char* text)
+int32_t iw6_connection_state()
 {
-    ((cbuf_add_text_t)(g_base + iw6_addr::console::Cbuf_AddText))(0, text);
-}
-
-const char* iw6_join_password()
-{
-    return g_password;
-}
-
-bool iw6_join_target(net_adr_t* out)
-{
-    if (g_phase < JOIN_CONNECT)
-        return false;
-
-    if (out)
-        *out = g_target;
-
-    return true;
-}
-
-static void* query(void*)
-{
-    server_list_t* const list = serverlist_find(server_profile(game::IW6));
-    server_entry_t entry;
-
-    if (!list || !serverlist_query(list, g_address, &entry, QUERY_TIMEOUT_MS) || !entry.map_name[0])
-    {
-        printf("[join] %s did not answer, not joining\n", g_address);
-        console_reply("connect", "%s did not answer", g_address);
-        g_phase = JOIN_IDLE;
-        return nullptr;
-    }
-
-    str_copy(g_map, sizeof(g_map), entry.map_name);
-    str_copy(g_gametype, sizeof(g_gametype), entry.game_type);
-    str_copy(g_motd, sizeof(g_motd), entry.motd);
-    printf("[join] %s is \"%s\" on %s %s, %d/%d players\n", g_address, entry.host_name, g_map, g_gametype, entry.clients, entry.max_clients);
-    console_reply("connect", "joining %s (%s %s)", g_address, g_map, g_gametype);
-
-    __sync_synchronize();
-    g_phase = JOIN_PREPARE;
-
-    return nullptr;
-}
-
-static void start(const char* address)
-{
-    if (g_phase != JOIN_IDLE && g_phase != JOIN_ACTIVE)
-    {
-        console_error("connect", "a join is already running");
-        return;
-    }
-
-    net_adr_t target;
-
-    if (!net_adr_parse(address, &target, DEFAULT_PORT))
-    {
-        console_error("connect", "\"%s\" is not an address", address);
-        return;
-    }
-
-    g_target = target;
-    g_motd[0] = 0;
-    str_copy(g_address, sizeof(g_address), net_adr_text(target).text);
-    str_copy(g_last_address, sizeof(g_last_address), g_address);
-    g_phase = JOIN_QUERYING;
-
-    if (!thread_start(&g_query_thread, query, "CoD-x join", QUERY_STACK, true))
-    {
-        printf("[join] the lookup thread could not start\n");
-        g_phase = JOIN_IDLE;
-    }
-}
-
-void iw6_join_connect(const char* address, const char* password)
-{
-    str_copy(g_password, sizeof(g_password), password ? password : "");
-    start(address);
-}
-
-const char* iw6_join_last_address()
-{
-    return g_last_address;
-}
-
-void iw6_join_reconnect()
-{
-    if (*(const int32_t*)(g_base + iw6_addr::client::connectionStatus))
-    {
-        add_text("disconnect\n");
-        g_reconnect = true;
-        return;
-    }
-
-    start(g_last_address);
+    return *(const int32_t*)(g_base + iw6_addr::client::connectionStatus);
 }
 
 static void take_dvar_request()
@@ -176,21 +59,23 @@ static void take_dvar_request()
     str_copy(g_handled, sizeof(g_handled), value);
 
     char clear[64];
-    snprintf(clear, sizeof(clear), "set %s \"\"\n", CONNECT_DVAR);
-    add_text(clear);
+    char password[sizeof(g_join.password)];
 
-    if (!iw_dvar_text(iw_dvar_find(PASSWORD_DVAR), IW_DVAR_CURRENT, g_password, sizeof(g_password)))
-        g_password[0] = 0;
+    snprintf(clear, sizeof(clear), "set %s \"\"\n", CONNECT_DVAR);
+    iw_cbuf_add(clear);
+
+    if (!iw_dvar_text(iw_dvar_find(PASSWORD_DVAR), IW_DVAR_CURRENT, password, sizeof(password)))
+        password[0] = 0;
 
     snprintf(clear, sizeof(clear), "set %s \"\"\n", PASSWORD_DVAR);
-    add_text(clear);
+    iw_cbuf_add(clear);
 
-    start(value);
+    iw_join_connect(value, password);
 }
 
 static void match_playmode()
 {
-    const bool aliens = !strcmp(g_gametype, ALIENS_GAMETYPE);
+    const bool aliens = !strcmp(g_join.gametype, ALIENS_GAMETYPE);
     const int32_t before = ((playmode_get_t)(g_base + iw6_addr::net::Com_GetCurrentCoDPlayMode))(0);
 
     if ((before == PLAYMODE_ALIENS) == aliens)
@@ -210,18 +95,14 @@ static void connect_now()
     memset(g_session, 0, sizeof(g_session));
     g_was_connected = false;
     g_waited = 0;
-    g_phase = JOIN_ACTIVE;
+    g_join.phase = IW_JOIN_ACTIVE;
 
-    printf("[join] connecting to %s\n", g_address);
-
-    ((connect_from_party_t)(g_base + iw6_addr::net::CL_ConnectFromParty))(0, g_session, 0, 0, 0, g_map, g_gametype);
+    ((connect_from_party_t)(g_base + iw6_addr::net::CL_ConnectFromParty))(0, g_session, 0, 0, 0, g_join.map, g_join.gametype);
 }
 
 static void watch_connection()
 {
-    const int32_t status = *(const int32_t*)(g_base + iw6_addr::client::connectionStatus);
-
-    if (status)
+    if (iw6_connection_state())
     {
         g_was_connected = true;
         return;
@@ -230,8 +111,8 @@ static void watch_connection()
     if (!g_was_connected && ++g_waited < FRAMES_BEFORE_GIVING_UP)
         return;
 
-    printf("[join] %s %s\n", g_address, g_was_connected ? "connection ended" : "never started connecting");
-    g_phase = JOIN_IDLE;
+    iw_join_ended(g_was_connected);
+    g_join.phase = IW_JOIN_IDLE;
     iw6_protocol_pc(false);
 }
 
@@ -241,27 +122,22 @@ void iw6_join_frame()
         return;
 
     take_dvar_request();
+    iw_join_frame();
 
-    if (g_reconnect && g_phase == JOIN_IDLE && !*(const int32_t*)(g_base + iw6_addr::client::connectionStatus))
+    switch (g_join.phase)
     {
-        g_reconnect = false;
-        start(g_last_address);
-    }
-
-    switch (g_phase)
-    {
-    case JOIN_PREPARE:
+    case IW_JOIN_PREPARE:
         for (const char* command : PARTY_COMMANDS)
-            add_text(command);
+            iw_cbuf_add(command);
 
-        g_phase = JOIN_CONNECT;
+        g_join.phase = IW_JOIN_CONNECT;
         break;
 
-    case JOIN_CONNECT:
+    case IW_JOIN_CONNECT:
         connect_now();
         break;
 
-    case JOIN_ACTIVE:
+    case IW_JOIN_ACTIVE:
         watch_connection();
         break;
 
@@ -272,11 +148,11 @@ void iw6_join_frame()
 
 static bool Session_ToAddr_d(int64_t session, uint32_t* ip, uint16_t* port)
 {
-    if (g_phase < JOIN_CONNECT || !ip || !port)
+    if (g_join.phase < IW_JOIN_CONNECT || !ip || !port)
         return ((session_to_addr_t)Session_ToAddr_s)(session, ip, port);
 
-    memcpy(ip, g_target.ip, sizeof(g_target.ip));
-    *port = g_target.port;
+    memcpy(ip, g_join.target.ip, sizeof(g_join.target.ip));
+    *port = g_join.target.port;
 
     return true;
 }
@@ -285,11 +161,11 @@ static uint64_t NET_MakeAdr_d(const uint32_t* ip, uint16_t port, uint8_t* out)
 {
     const uint64_t result = ((make_adr_t)NET_MakeAdr_s)(ip, port, out);
 
-    if (g_phase >= JOIN_CONNECT && ip && out && !memcmp(ip, g_target.ip, sizeof(g_target.ip)))
+    if (g_join.phase >= IW_JOIN_CONNECT && ip && out && !memcmp(ip, g_join.target.ip, sizeof(g_join.target.ip)))
     {
         *(int32_t*)(out + NETADR_TYPE) = NETADR_IP;
-        memcpy(out + NETADR_ADDRESS, g_target.ip, sizeof(g_target.ip));
-        *(uint16_t*)(out + NETADR_PORT) = sceNetHtons(g_target.port);
+        memcpy(out + NETADR_ADDRESS, g_join.target.ip, sizeof(g_join.target.ip));
+        *(uint16_t*)(out + NETADR_PORT) = sceNetHtons(g_join.target.port);
         *(uint32_t*)(out + NETADR_SESSION) = *(const uint32_t*)(g_base + iw6_addr::net::netadr_noSession);
     }
 
@@ -298,9 +174,9 @@ static uint64_t NET_MakeAdr_d(const uint32_t* ip, uint16_t port, uint8_t* out)
 
 static void StringTable_SetDvarFromRandomRow_d(const char* table, uint32_t column, const char* dvar)
 {
-    if (g_phase >= JOIN_CONNECT && g_motd[0] && dvar && !strcmp(dvar, LOAD_TIP_DVAR))
+    if (const char* const tip = iw_join_load_tip(dvar, IW_JOIN_CONNECT))
     {
-        ((set_string_t)(g_base + iw6_addr::client::Dvar_SetStringByName))(dvar, g_motd);
+        ((set_string_t)(g_base + iw6_addr::client::Dvar_SetStringByName))(dvar, tip);
         return;
     }
 
@@ -319,8 +195,7 @@ bool iw6_join_install()
     iw6_serve_install();
 
     if (!session || !adr || !wire || !motd)
-        printf("[join] PC server joins partly failed: session address %s, plain UDP address %s, wire %s, server load message %s\n",
-               session ? "on" : "FAILED", adr ? "on" : "FAILED", wire ? "on" : "FAILED", motd ? "on" : "FAILED");
+        log_warning("connect", "joining PC servers may not work, some game functions could not be hooked");
 
     return session && adr && wire;
 }

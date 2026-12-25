@@ -11,6 +11,7 @@ static constexpr uint32_t TRAP_PAGE_FAULT = 12;
 static constexpr int BACKTRACE_FRAMES = 48;
 static constexpr size_t STACK_SCAN_WORDS = 256;
 static constexpr size_t FIRST_LOOK_STACK_WORDS = 40;
+static constexpr size_t FIRST_LOOK_STACK_ROW = 4;
 static constexpr size_t CODE_BYTES = 16;
 static constexpr size_t CODE_BYTES_BEFORE = 32;
 static constexpr uint64_t PS5_MODULE_START = 0x800000000ull;
@@ -300,16 +301,35 @@ size_t crash_first_look(char* out, size_t size, const crash_snapshot_t& s, const
         return 0;
 
     size_t used = 0;
+    const char* name = game.process_name && game.process_name[0] ? game.process_name : "main";
 
     out[0] = 0;
 
-    append(out, size, &used,
-        "[Crash] first look: signal %d, thread %d, trap %u, error %llx, fault %llx, rip %llx, rsp %llx, rbp %llx | "
-        "rax %llx rbx %llx rcx %llx rdx %llx rsi %llx rdi %llx r8 %llx r9 %llx r10 %llx r11 %llx r12 %llx r13 %llx r14 %llx r15 %llx | %s base %llx | bytes at rip:",
-        s.signal, s.thread_id, s.trap, (unsigned long long)s.error, (unsigned long long)s.fault, (unsigned long long)s.rip, (unsigned long long)s.rsp, (unsigned long long)s.rbp,
-        (unsigned long long)s.rax, (unsigned long long)s.rbx, (unsigned long long)s.rcx, (unsigned long long)s.rdx, (unsigned long long)s.rsi, (unsigned long long)s.rdi,
-        (unsigned long long)s.r8, (unsigned long long)s.r9, (unsigned long long)s.r10, (unsigned long long)s.r11, (unsigned long long)s.r12, (unsigned long long)s.r13,
-        (unsigned long long)s.r14, (unsigned long long)s.r15, game.process_name && game.process_name[0] ? game.process_name : "main", (unsigned long long)game.base);
+    append(out, size, &used, "[Crash] signal %d (%s) on thread %d", s.signal, crash_signal_name(s.signal), s.thread_id);
+
+    if (in_game(s.rip, game))
+        append(out, size, &used, ", crashed at %s+%llx", name, (unsigned long long)(s.rip - game.base));
+    else
+        append(out, size, &used, ", crashed at %llx", (unsigned long long)s.rip);
+
+    if (s.trap == TRAP_PAGE_FAULT)
+        append(out, size, &used, "\n[Crash] %s at %llx (%s)", (s.error & 16) ? "instruction fetch" : (s.error & 2) ? "write" : "read", (unsigned long long)s.fault,
+            (s.error & 1) ? "protection violation" : "page not present");
+    else if (const char* trap = crash_trap_name(s.trap))
+        append(out, size, &used, "\n[Crash] %s", trap);
+    else
+        append(out, size, &used, "\n[Crash] trap %u", s.trap);
+
+    if (s.on_alternate_stack)
+        append(out, size, &used, ", caught on CoD-x's emergency stack");
+
+    append(out, size, &used, "\n[Crash] trap %u, error %llx, %s base %llx", s.trap, (unsigned long long)s.error, name, (unsigned long long)game.base);
+    append(out, size, &used, "\n[Crash] rip %016llx  rsp %016llx  rbp %016llx", (unsigned long long)s.rip, (unsigned long long)s.rsp, (unsigned long long)s.rbp);
+    append(out, size, &used, "\n[Crash] rax %016llx  rbx %016llx  rcx %016llx  rdx %016llx", (unsigned long long)s.rax, (unsigned long long)s.rbx, (unsigned long long)s.rcx, (unsigned long long)s.rdx);
+    append(out, size, &used, "\n[Crash] rsi %016llx  rdi %016llx  r8  %016llx  r9  %016llx", (unsigned long long)s.rsi, (unsigned long long)s.rdi, (unsigned long long)s.r8, (unsigned long long)s.r9);
+    append(out, size, &used, "\n[Crash] r10 %016llx  r11 %016llx  r12 %016llx  r13 %016llx", (unsigned long long)s.r10, (unsigned long long)s.r11, (unsigned long long)s.r12, (unsigned long long)s.r13);
+    append(out, size, &used, "\n[Crash] r14 %016llx  r15 %016llx", (unsigned long long)s.r14, (unsigned long long)s.r15);
+    append(out, size, &used, "\n[Crash] code at rip:    ");
 
     if (readable((uintptr_t)s.rip, CODE_BYTES))
     {
@@ -321,7 +341,7 @@ size_t crash_first_look(char* out, size_t size, const crash_snapshot_t& s, const
         append(out, size, &used, " unreadable");
     }
 
-    append(out, size, &used, " | bytes before rip:");
+    append(out, size, &used, "\n[Crash] code before rip:");
 
     if (s.rip > CODE_BYTES_BEFORE && readable((uintptr_t)(s.rip - CODE_BYTES_BEFORE), CODE_BYTES_BEFORE))
     {
@@ -333,15 +353,15 @@ size_t crash_first_look(char* out, size_t size, const crash_snapshot_t& s, const
         append(out, size, &used, " unreadable");
     }
 
-    if (s.on_alternate_stack)
-        append(out, size, &used, " | caught on CoD-x's emergency stack");
-
-    append(out, size, &used, " | stack:");
-
     const size_t words = readable_words(s.rsp, FIRST_LOOK_STACK_WORDS);
 
     for (size_t i = 0; i < words; ++i)
-        append(out, size, &used, " %llx", (unsigned long long)((const uint64_t*)s.rsp)[i]);
+    {
+        if (i % FIRST_LOOK_STACK_ROW == 0)
+            append(out, size, &used, "\n[Crash] stack rsp+%04llx:", (unsigned long long)(i * sizeof(uint64_t)));
+
+        append(out, size, &used, " %016llx", (unsigned long long)((const uint64_t*)s.rsp)[i]);
+    }
 
     return used;
 }

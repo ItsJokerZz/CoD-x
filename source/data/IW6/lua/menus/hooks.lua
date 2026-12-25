@@ -113,22 +113,6 @@ end
 local popup_hooked = false
 
 local function hook_popup_feeders()
-	local function exit_only( list )
-		if Engine.GetDvarString( "codx_launch_mp" ) ~= "1" or type( list ) ~= "table" then
-			return list
-		end
-		local kept = {}
-		for index = 1, #list, 1 do
-			local item = list[index]
-			if type( item ) == "table" and item.id == "main_choose_exit_button" then
-				kept[#kept + 1] = item
-			end
-		end
-		if #kept == 0 then
-			return list
-		end
-		return kept
-	end
 	if popup_hooked then
 		return true
 	end
@@ -141,7 +125,7 @@ local function hook_popup_feeders()
 	end
 	local original = popups.MainChooseExeChildrenFeeder
 	popups.MainChooseExeChildrenFeeder = function ( ... )
-		return exit_only( filter_buttons( original( ... ) ) )
+		return codx_menus.exit_only( filter_buttons( original( ... ) ) )
 	end
 	popup_hooked = true
 	return true
@@ -238,6 +222,58 @@ local function hook_prestige()
 end
 
 local motd_hooked = false
+local motd_menu = "motd_main"
+
+local function find_child( parent, id )
+	local child = parent:getFirstChild()
+	while child do
+		if child.id == id then
+			return child, parent
+		end
+		local found, owner = find_child( child, id )
+		if found then
+			return found, owner
+		end
+		child = child:getNextSibling()
+	end
+	return nil
+end
+
+local function remove_motd_frame( view )
+	local border, holder = find_child( view, "motd_image_border" )
+	if not border then
+		return
+	end
+	local shadow = holder:getFirstChild()
+	local picture = border:getFirstChild()
+	while picture do
+		local following = picture:getNextSibling()
+		border:removeElement( picture )
+		holder:addElement( picture )
+		picture = following
+	end
+	border:close()
+	if shadow and shadow ~= border then
+		shadow:close()
+	end
+end
+
+local function hook_motd_view()
+	local types = LUI.MenuBuilder and LUI.MenuBuilder.m_types
+	local build = type( types ) == "table" and rawget( types, motd_menu )
+	if type( build ) ~= "function" or rawget( types, "codxMotdView" ) then
+		return
+	end
+	rawset( types, "codxMotdView", true )
+	rawset( types, motd_menu, function ( ... )
+		local view = build( ... )
+		local ok, failure = pcall( remove_motd_frame, view )
+		if not ok then
+			codx_report( "motd", failure )
+		end
+		return view
+	end )
+end
 
 local function codx_open_motd()
 	if Lobby.IsInPrivateParty() and not Lobby.IsPrivatePartyHost() then
@@ -251,7 +287,8 @@ local function codx_open_motd()
 	if type( utils ) == "table" and type( utils.HasSeenWelcomeScreen ) == "function" and type( utils.SetHasSeenWelcomeScreen ) == "function" and not utils.HasSeenWelcomeScreen( controller ) then
 		pcall( utils.SetHasSeenWelcomeScreen, controller )
 	end
-	if type( utils ) == "table" and type( utils.HasSeenMOTDToday ) == "function" and utils.HasSeenMOTDToday( controller ) then
+	local always = Engine.GetDvarString( "alwaysShowMOTD" ) == "1"
+	if not always and type( utils ) == "table" and type( utils.HasSeenMOTDToday ) == "function" and utils.HasSeenMOTDToday( controller ) then
 		return false
 	end
 	if Engine.GetDvarString( "motd" ) == "" then
@@ -290,7 +327,7 @@ local function hook_build_items()
 	end
 	local original = LUI.MenuBuilder.buildItems
 	LUI.MenuBuilder.buildItems = function ( def, ... )
-		kbm.refresh()
+		codx_kbm.refresh()
 		hook_popup_feeders()
 		hook_camos()
 		hook_prestige()
@@ -305,35 +342,6 @@ local function hook_build_items()
 			end
 		end
 		return original( def, ... )
-	end
-	return true
-end
-
-local function hook_build_add_child()
-	if not LUI or not LUI.MenuBuilder or type( LUI.MenuBuilder.BuildAddChild ) ~= "function" then
-		return false
-	end
-	local original = LUI.MenuBuilder.BuildAddChild
-	LUI.MenuBuilder.BuildAddChild = function ( parent, def, ... )
-		if type( def ) == "table" and def.id == pause_mute_id then
-			return nil
-		end
-		if type( def ) == "table" and def.id == "btn_MPTeamChange_3" then
-			local pc_server = Engine.GetDvarString( "codx_ks_selected" )
-			if type( pc_server ) == "string" and pc_server ~= "" then
-				return nil
-			end
-		end
-		local child = original( parent, def, ... )
-		if type( def ) == "table" and def.id == pause_quit_after and parent then
-			pcall( original, parent, pause_gap_def( parent ) )
-			local ok, failure = pcall( original, parent, pause_quit_def( def ) )
-			if not ok then
-				local reason = string.gsub( tostring( failure ), "\"", "'" )
-				pcall( Engine.Exec, "set codx_lua_error \"pause quit row: " .. string.sub( reason, 1, 180 ) .. "\"" )
-			end
-		end
-		return child
 	end
 	return true
 end
@@ -382,111 +390,7 @@ hide_widgets()
 
 frontend_only()
 
-do
-	local PING_HEADER_WIDTH = 32
-	local PING_ROW_WIDTH = 40
-	local SCORELIST_WIDTH = 325
-	local SCORELIST_HEIGHT = 500
-	local SCORELIST_RIGHT = -10
-
-	local function ping_column( list )
-		if type( list ) ~= "table" then
-			return
-		end
-		local count = #list
-		if count < 1 then
-			return
-		end
-		for index = 1, count do
-			local column = list[index]
-			if type( column ) ~= "table" or type( column[2] ) ~= "string" or type( column[3] ) ~= "number" or type( column[4] ) ~= "number" then
-				return
-			end
-			if column[2] == "ping" then
-				return
-			end
-		end
-		list[count + 1] = { Engine.Localize( "@CODX_PING" ), "ping", PING_HEADER_WIDTH, PING_ROW_WIDTH }
-	end
-
-	local function hook_scoreboard()
-		local base_ipairs = rawget( _G, "ipairs" )
-		local hooked = false
-		for name, module in pairs( package.loaded ) do
-			if type( name ) == "string" and type( module ) == "table" and string.find( string.lower( name ), "scorelisthud", 1, true ) then
-				if not rawget( module, "codxPing" ) then
-					rawset( module, "codxPing", true )
-					rawset( module, "ipairs", function ( list )
-						pcall( ping_column, list )
-						return base_ipairs( list )
-					end )
-				end
-				hooked = true
-			end
-		end
-		return hooked
-	end
-
-	local function wide_state( width, alpha )
-		return {
-			topAnchor = true,
-			leftAnchor = false,
-			bottomAnchor = false,
-			rightAnchor = true,
-			top = 0,
-			height = SCORELIST_HEIGHT,
-			right = SCORELIST_RIGHT,
-			width = width,
-			alpha = alpha
-		}
-	end
-
-	local function widen( hud )
-		hud:registerAnimationState( "codx_active", wide_state( SCORELIST_WIDTH + PING_ROW_WIDTH, 1 ) )
-		local animate = hud.animateToState
-		hud.animateToState = function ( self, name, ... )
-			if name == "active" then
-				name = "codx_active"
-			end
-			return animate( self, name, ... )
-		end
-	end
-
-	local function widen_scoreboard()
-		local types = LUI.MenuBuilder and LUI.MenuBuilder.m_types
-		local build = type( types ) == "table" and rawget( types, "scorelistHudDef" )
-		if type( build ) ~= "function" or rawget( types, "codxPingWide" ) then
-			return
-		end
-		rawset( types, "codxPingWide", true )
-		rawset( types, "scorelistHudDef", function ( ... )
-			local hud = build( ... )
-			local ok, failure = pcall( widen, hud )
-			if not ok then
-				local report = "scoreboard not widened: " .. string.gsub( tostring( failure ), "\"", "'" )
-				pcall( Engine.Exec, "set codx_lua_error \"" .. string.sub( report, 1, 200 ) .. "\"" )
-			end
-			return hud
-		end )
-	end
-
-	pcall( widen_scoreboard )
-
-	if not hook_scoreboard() and LUI.MenuBuilder and type( LUI.MenuBuilder.registerType ) == "function" then
-		local register = LUI.MenuBuilder.registerType
-		local done = false
-		LUI.MenuBuilder.registerType = function ( ... )
-			local result = register( ... )
-			if not done then
-				done = hook_scoreboard()
-			end
-			pcall( widen_scoreboard )
-			return result
-		end
-	end
-end
-
-hook_build_add_child()
+codx_menus.wrap_map_select()
 
 hook_popup_feeders()
 
@@ -505,10 +409,9 @@ end
 do
 	local request_popup = LUI.FlowManager.RequestPopupMenu
 	LUI.FlowManager.RequestPopupMenu = function ( self, menu, ... )
-		if menu == "main_choose_exe_popup_menu" and Engine.GetDvarString( "codx_launch_mp" ) == "1" then
-			menu = "codx_quit_popmenu"
-		end
-		if menu == "motd_main" then
+		menu = codx_menus.popup_name( menu )
+		if menu == motd_menu then
+			hook_motd_view()
 			local options = select( 4, ... )
 			if type( options ) == "table" and type( options.layoutQueue ) == "table" then
 				local kept = {}

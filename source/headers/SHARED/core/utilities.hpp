@@ -2,30 +2,20 @@
 
 #include "SHARED/core/bytes.hpp"
 
+extern const char CODX_BUILD_NAME[];
+
 int run_thread(void* (*entry)(void*), const char* name);
 bool thread_start(ScePthread* thread, void* (*entry)(void*), const char* name, size_t stack, bool detached);
 bool thread_start_background(ScePthread* thread, void* (*entry)(void*), const char* name, void* stack, size_t stack_size);
 
 bool is_ps5();
 const char* platform_text();
-void boot_mark(const char* what);
 
 void* find_kernel_symbol(const char* name);
 void* find_kernel_import(const void* import);
 void* find_symbol_nth(const char* name, int index);
 
 void notify(const char* format, ...) __attribute__((format(printf, 1, 2)));
-
-void log_block(const char* text, size_t size);
-void log_flush();
-inline constexpr int LOG_KIND_PRINT = 0;
-inline constexpr int LOG_KIND_CONSOLE = 2;
-inline constexpr int LOG_KIND_CHAT = 3;
-
-void log_ring_add(int kind, const char* text);
-void log_ring_clear();
-void log_engine_print(const char* format, int level, int channel, void* args);
-size_t log_ring_read(uint32_t since, char* out, size_t capacity);
 
 inline uintptr_t thread_pointer()
 {
@@ -38,8 +28,13 @@ inline uintptr_t thread_pointer()
 
 inline void spin_lock(volatile int* lock)
 {
-    while (__sync_lock_test_and_set(lock, 1))
-        scePthreadYield();
+    for (int tries = 0; __sync_lock_test_and_set(lock, 1); ++tries)
+    {
+        if (tries < 64)
+            scePthreadYield();
+        else
+            sceKernelUsleep(50);
+    }
 }
 
 inline void spin_unlock(volatile int* lock)

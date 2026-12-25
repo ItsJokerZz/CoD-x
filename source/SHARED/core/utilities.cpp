@@ -1,6 +1,7 @@
 #include "includes.hpp"
 
 static constexpr int BACKGROUND_PRIORITY = 750;
+static constexpr size_t STACK_ALIGN = 0x4000;
 
 struct sw_version_t
 {
@@ -13,6 +14,7 @@ struct sw_version_t
 using sw_version_fn_t = int (*)(sw_version_t* version);
 
 extern "C" int sceKernelGetSystemSwVersion(sw_version_t* version);
+extern "C" int sysctlbyname(const char* name, void* old, size_t* old_size, const void* value, size_t value_size);
 
 int run_thread(void* (*entry)(void*), const char* name)
 {
@@ -37,7 +39,14 @@ bool thread_start(ScePthread* thread, void* (*entry)(void*), const char* name, s
     if (scePthreadAttrInit(&attr) != SCE_OK)
         return false;
 
-    if (stack)
+    void* own_stack = nullptr;
+
+    if (stack && !detached && g_game_detected && g_game == game::T7)
+        own_stack = arena_spare_alloc(stack + STACK_ALIGN);
+
+    if (own_stack)
+        scePthreadAttrSetstack(&attr, (void*)(((uintptr_t)own_stack + STACK_ALIGN - 1) & ~(uintptr_t)(STACK_ALIGN - 1)), stack);
+    else if (stack)
         scePthreadAttrSetstacksize(&attr, stack);
 
     if (detached)
@@ -47,12 +56,15 @@ bool thread_start(ScePthread* thread, void* (*entry)(void*), const char* name, s
 
     scePthreadAttrDestroy(&attr);
 
+    if (!started && own_stack)
+        arena_spare_free(own_stack);
+
     return started;
 }
 
 static volatile int g_background_failures = 0;
 
-static int create_background(ScePthread* thread, void* (*entry)(void*), const char* name, void* stack, size_t stack_size, bool tuned)
+static int create_background(ScePthread* thread, void* (*entry)(void*), const char* name, void* stack, size_t stack_size)
 {
     ScePthreadAttr attr;
     const int init = scePthreadAttrInit(&attr);
@@ -67,16 +79,6 @@ static int create_background(ScePthread* thread, void* (*entry)(void*), const ch
 
     scePthreadAttrSetdetachstate(&attr, SCE_PTHREAD_CREATE_JOINABLE);
 
-    if (tuned)
-    {
-        SceKernelSchedParam param;
-
-        param.sched_priority = BACKGROUND_PRIORITY;
-        scePthreadAttrSetinheritsched(&attr, SCE_PTHREAD_EXPLICIT_SCHED);
-        scePthreadAttrSetschedparam(&attr, &param);
-        scePthreadAttrSetaffinity(&attr, SCE_KERNEL_CPUMASK_7CPU_ALL);
-    }
-
     const int result = crash_thread_create(scePthreadCreate, thread, &attr, entry, nullptr, name);
 
     scePthreadAttrDestroy(&attr);
@@ -86,38 +88,20 @@ static int create_background(ScePthread* thread, void* (*entry)(void*), const ch
 
 bool thread_start_background(ScePthread* thread, void* (*entry)(void*), const char* name, void* stack, size_t stack_size)
 {
-    const int first = create_background(thread, entry, name, stack, stack_size, true);
+    const int created = create_background(thread, entry, name, stack, stack_size);
 
-    if (first == SCE_OK)
-        return true;
-
-    const int plain = create_background(thread, entry, name, stack, stack_size, false);
-
-    if (plain == SCE_OK)
+    if (created != SCE_OK)
     {
         if (__sync_fetch_and_add(&g_background_failures, 1) < 8)
-            printf("[threads] %s could not start as a low-priority background thread (0x%08x); it runs at normal priority instead\n", name, (uint32_t)first);
+            log_warning("threads", "%s could not start (0x%08x)", name, (uint32_t)created);
 
-        return true;
+        return false;
     }
 
-    const int system_stack = stack ? create_background(thread, entry, name, nullptr, stack_size, false) : plain;
+    scePthreadSetprio(*thread, BACKGROUND_PRIORITY);
+    scePthreadSetaffinity(*thread, SCE_KERNEL_CPUMASK_7CPU_ALL);
 
-    if (__sync_fetch_and_add(&g_background_failures, 1) < 8)
-        printf("[threads] %s could not start (0x%08x background, 0x%08x plain, 0x%08x with a system stack)%s\n", name, (uint32_t)first, (uint32_t)plain,
-            (uint32_t)system_stack, system_stack == SCE_OK ? "; it runs on a system stack instead" : "");
-
-    return system_stack == SCE_OK;
-}
-
-static constexpr uint64_t BOOT_MARK_WINDOW_US = 180ull * 1000 * 1000;
-
-void boot_mark(const char* what)
-{
-    const uint64_t now = sceKernelGetProcessTime();
-
-    if (what && now < BOOT_MARK_WINDOW_US)
-        printf("[boot] %s at %.1f s\n", what, (double)now / 1000000.0);
+    return true;
 }
 
 int ids_find(const uint32_t* ids, int count, uint32_t id)
@@ -156,7 +140,12 @@ const char* platform_text()
     const sw_version_fn_t prospero = ps5 ? (sw_version_fn_t)find_kernel_symbol("sceKernelGetProsperoSystemSwVersion") : nullptr;
     const int result = prospero ? prospero(&info) : sceKernelGetSystemSwVersion(&info);
 
-    if (result == SCE_OK && prospero && info.text[0])
+    uint32_t kernel = 0;
+    size_t kernel_size = sizeof(kernel);
+
+    if (ps5 && sysctlbyname("kern.sdk_version", &kernel, &kernel_size, nullptr, 0) == 0 && kernel)
+        snprintf(text, sizeof(text), "%s firmware %x.%02x", console, kernel >> 24, (kernel >> 16) & 0xFF);
+    else if (result == SCE_OK && prospero && info.text[0])
         snprintf(text, sizeof(text), "%s firmware %.*s", console, (int)strnlen(info.text, sizeof(info.text)), info.text);
     else if (result == SCE_OK && info.version)
         snprintf(text, sizeof(text), "%s firmware %x.%02x", console, info.version >> 24, (info.version >> 16) & 0xFF);

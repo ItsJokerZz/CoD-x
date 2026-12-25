@@ -120,22 +120,6 @@ bool info_valid_token(const char* text)
     return text && !strchr(text, INFO_SEPARATOR);
 }
 
-bool info_find(const char* info, size_t size, const char* key, const char** value, size_t* value_size)
-{
-    info_pair_t pair;
-
-    if (!find_pair(info, size, key, &pair))
-        return false;
-
-    if (value)
-        *value = pair.value;
-
-    if (value_size)
-        *value_size = pair.value_size;
-
-    return true;
-}
-
 bool info_get(const char* info, size_t size, const char* key, char* out, size_t out_size)
 {
     if (!out || !out_size)
@@ -164,20 +148,6 @@ bool info_equals(const char* info, size_t size, const char* key, const char* exp
         return false;
 
     return pair.value_size == strlen(expected) && !memcmp(pair.value, expected, pair.value_size);
-}
-
-bool info_get_int(const char* info, size_t size, const char* key, int64_t min, int64_t max, int64_t* out)
-{
-    char text[32];
-    info_pair_t pair;
-
-    if (!find_pair(info, size, key, &pair) || pair.value_size >= sizeof(text))
-        return false;
-
-    memcpy(text, pair.value, pair.value_size);
-    text[pair.value_size] = 0;
-
-    return parse_int(text, min, max, out);
 }
 
 bool info_set(const char* info, size_t size, const char* key, const char* value, char* out, size_t out_size)
@@ -215,4 +185,18 @@ bool info_set(const char* info, size_t size, const char* key, const char* value,
         out[0] = 0;
 
     return ok;
+}
+
+bool info_get_int(const char* info, size_t size, const char* key, int64_t min, int64_t max, int64_t* out)
+{
+    char text[32];
+    info_pair_t pair;
+
+    if (!find_pair(info, size, key, &pair) || pair.value_size >= sizeof(text))
+        return false;
+
+    memcpy(text, pair.value, pair.value_size);
+    text[pair.value_size] = 0;
+
+    return parse_int(text, min, max, out);
 }

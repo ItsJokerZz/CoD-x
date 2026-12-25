@@ -107,13 +107,14 @@ static void register_toggles()
 static void report(const bool* states)
 {
     char text[512];
-    int length = snprintf(text, sizeof(text), "unlock:");
+    int length = 0;
 
-    for (int i = 0; i < IW6_UNLOCK_COUNT && length > 0 && (size_t)length < sizeof(text); ++i)
-        length += snprintf(text + length, sizeof(text) - (size_t)length, " %s %s%s", TOGGLES[i].name, states[i] ? "on" : "off", i + 1 < IW6_UNLOCK_COUNT ? "," : "");
+    text[0] = 0;
 
-    printf("[unlock] %s\n", text);
-    overlay_add_line(text);
+    for (int i = 0; i < IW6_UNLOCK_COUNT && length >= 0 && (size_t)length < sizeof(text); ++i)
+        length += snprintf(text + length, sizeof(text) - (size_t)length, "%s %s%s", TOGGLES[i].name, states[i] ? "on" : "off", i + 1 < IW6_UNLOCK_COUNT ? ", " : "");
+
+    log_info("unlock", "%s", text);
 }
 
 static void current_states(bool* states)
@@ -126,7 +127,7 @@ static void apply(const bool* states)
 {
     const cbuf_add_text_t add_text = (cbuf_add_text_t)(base() + iw6_addr::console::Cbuf_AddText);
     char path[256];
-    const bool saved_path = iw6_user_config(path, sizeof(path));
+    const bool saved_path = iw_user_config(path, sizeof(path));
     const char* keys[IW6_UNLOCK_COUNT];
     const char* lines[IW6_UNLOCK_COUNT];
     char texts[IW6_UNLOCK_COUNT][64];
@@ -152,7 +153,7 @@ static void apply(const bool* states)
     g_dlc_reported = false;
 
     if (!saved_path || !console_config_set_many_in(path, keys, lines, IW6_UNLOCK_COUNT))
-        printf("[unlock] the toggles could not be saved to the player's config.cfg\n");
+        log_warning("unlock", "the unlocks could not be saved to config.cfg");
 
     report(states);
 }
@@ -162,7 +163,7 @@ static bool usable()
     if (g_ready)
         return true;
 
-    console_error("unlock", "the game is still starting, try again in a moment");
+    log_error("unlock", "the game is still starting, try again in a moment");
     return false;
 }
 
@@ -180,10 +181,7 @@ void iw6_unlockall(const char* value)
     apply(states);
 
     if (on)
-    {
         iw6_playerdata_request_max();
-        console_reply("unlockall", "prestige goes to one below the STATS menu's top and level to the top on the next frame");
-    }
 }
 
 void iw6_unlock(const char* name, const char* value)
@@ -211,7 +209,7 @@ void iw6_unlock(const char* name, const char* value)
         return;
     }
 
-    overlay_add_line(UNLOCK_NAMES);
+    log_info("unlock", "%s", UNLOCK_NAMES);
 }
 
 static void dlc_frame()
@@ -246,9 +244,6 @@ static void dlc_frame()
         return;
 
     g_dlc_reported = true;
-
-    if (set < wanted)
-        printf("[unlock] only %d of %d DLC and private match dvars could be set\n", set, wanted);
 }
 
 static void elite_frame()

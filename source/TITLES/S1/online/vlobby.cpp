@@ -109,7 +109,7 @@ bool s1_vlobby_install()
     const bool members = HOOK(VirtualLobby_Members, base() + s1_addr::vlobby::VirtualLobby_Members);
 
     if (!members)
-        printf("[vlobby] the party member update could not be hooked, the virtual lobby character times out\n");
+        log_warning("vlobby", "the virtual lobby character may disappear, the party update could not be hooked");
 
     return members;
 }

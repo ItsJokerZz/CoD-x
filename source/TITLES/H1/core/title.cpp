@@ -9,7 +9,8 @@ static bool install()
     iw_mods_install();
     h1_gsc_install();
 
-    h1_errors_install();
+    iw_errors_install();
+    iw_fastfiles_install();
     h1_psn_install();
     h1_demonware_install();
     h1_party_install();
@@ -21,9 +22,9 @@ static bool install()
     h1_colors_install();
     h1_graphics_install();
     iw_server_install();
-    h1_chat_install();
+    iw_chat_install();
     iw_kbm_install();
-    h1_commands_register();
+    iw_commands_register();
 
     return iw_console_install();
 }

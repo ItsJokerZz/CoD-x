@@ -92,7 +92,7 @@ static bool write_patch(uintptr_t address, const void* data, size_t size, bool c
     spin_unlock(&g_patches.lock);
 
     if (patch && !ok)
-        printf("[patch] a code write didn't stick\n");
+        log_warning("patch", "a code write didn't stick");
 
     return ok;
 }
@@ -109,10 +109,17 @@ bool patch_data(uintptr_t address, const void* data, size_t size)
 
 static bool patch_relative(uintptr_t from, uintptr_t to, uint8_t opcode)
 {
-    const int64_t distance = (int64_t)to - (int64_t)(from + REL32_SIZE);
+    int64_t distance = (int64_t)to - (int64_t)(from + REL32_SIZE);
 
     if (distance < INT32_MIN || distance > INT32_MAX)
-        return false;
+    {
+        to = hook_near_jump(from, to);
+
+        if (!to)
+            return false;
+
+        distance = (int64_t)to - (int64_t)(from + REL32_SIZE);
+    }
 
     const int32_t relative = (int32_t)distance;
     uint8_t code[REL32_SIZE];
@@ -192,123 +199,23 @@ void patch_restore_all()
     spin_unlock(&g_patches.lock);
 }
 
-enum class site_state
+bool patch_rows_apply(const char* tag, const patch_row_t* rows, size_t count)
 {
-    mismatch,
-    ready,
-    done
-};
-
-struct site_plan_t
-{
-    pattern_t  expect;
-    pattern_t  patch;
-    uintptr_t  address;
-    site_state state;
-};
-
-static bool plan_site(const patch_site_t& site, site_plan_t& plan)
-{
-    plan.state = site_state::mismatch;
-    plan.address = 0;
-
     const uintptr_t base = (uintptr_t)get_base_address();
-
-    if (!base || !pattern_parse(site.expect, plan.expect) || !pattern_parse(site.patch, plan.patch))
-        return false;
-
-    for (size_t i = 0; i < plan.patch.size; ++i)
-        if (plan.patch.mask[i] != 0xFF)
-            return false;
-
-    if (site.patch_at + plan.patch.size > plan.expect.size)
-        return false;
-
-    plan.address = base + site.offset;
-
-    if (!readable(plan.address, plan.expect.size))
-        return true;
-
-    const uint8_t* code = (const uint8_t*)plan.address;
-    bool around = true;
-    bool original = true;
-    bool patched = true;
-
-    for (size_t i = 0; i < plan.expect.size; ++i)
-    {
-        const bool equals = !((code[i] ^ plan.expect.bytes[i]) & plan.expect.mask[i]);
-
-        if (i < site.patch_at || i >= site.patch_at + plan.patch.size)
-        {
-            around = around && equals;
-        }
-        else
-        {
-            original = original && equals;
-            patched = patched && code[i] == plan.patch.bytes[i - site.patch_at];
-        }
-    }
-
-    if (around)
-        plan.state = patched ? site_state::done : original ? site_state::ready : site_state::mismatch;
-
-    return true;
-}
-
-bool patch_apply(const patch_site_t* sites, size_t count)
-{
-    if (!sites || !count)
-        return false;
-
-    site_plan_t* plans = (site_plan_t*)codx_malloc(sizeof(site_plan_t) * count);
-
-    if (!plans)
-        return false;
-
-    bool ok = true;
+    bool all = true;
 
     for (size_t i = 0; i < count; ++i)
     {
-        if (!plan_site(sites[i], plans[i]))
-        {
-            printf("[patch] %s is malformed\n", sites[i].name);
-            ok = false;
-        }
-        else if (plans[i].state == site_state::mismatch)
-        {
-            printf("[patch] %s does not match this build\n", sites[i].name);
-            ok = false;
-        }
+        const patch_row_t& row = rows[i];
+        const uintptr_t address = base + row.address;
+        const bool applied = row.answer ? patch_jump(address, base + row.answer) : patch_code(address, row.bytes, row.size);
+
+        if (applied)
+            continue;
+
+        all = false;
+        log_warning(tag, "%s could not be patched: %s", row.name, row.effect);
     }
 
-    size_t index = 0;
-
-    while (ok && index < count)
-    {
-        if (plans[index].state != site_state::done && !patch_code(plans[index].address + sites[index].patch_at, plans[index].patch.bytes, plans[index].patch.size))
-        {
-            printf("[patch] %s could not be written\n", sites[index].name);
-            ok = false;
-            break;
-        }
-
-        ++index;
-    }
-
-    if (!ok)
-    {
-        for (size_t i = index; i-- > 0;)
-            if (plans[i].state == site_state::ready)
-                patch_restore(plans[i].address + sites[i].patch_at);
-
-        printf("[patch] nothing applied\n");
-    }
-
-    codx_free(plans);
-    return ok;
-}
-
-bool patch_apply_one(const patch_site_t& site)
-{
-    return patch_apply(&site, 1);
+    return all;
 }

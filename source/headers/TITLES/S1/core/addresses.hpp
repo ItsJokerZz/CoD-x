@@ -5,16 +5,14 @@ namespace s1_addr
     namespace console
     {
         inline constexpr uintptr_t Cbuf_AddText = 0x3F6020;
-        inline constexpr uintptr_t Cmd_AddCommandInternal = 0x3F6D30;
         inline constexpr uintptr_t Com_Error = 0x4183E0;
+        inline constexpr uintptr_t Cmd_Exec_f = 0x3F7680;
         inline constexpr uintptr_t Com_Frame = 0x41A810;
         inline constexpr uintptr_t Com_Frame_Try_Block_Function = 0x419C30;
         inline constexpr uintptr_t cmd_textArray = 0x96425A0;
         inline constexpr uintptr_t cmd_functions = 0x964C828;
         inline constexpr uintptr_t Dvar_FindVar = 0x52D0A0;
         inline constexpr uintptr_t Dvar_RegisterBool = 0x52E040;
-        inline constexpr uintptr_t Dvar_RegisterInt = 0x52E620;
-        inline constexpr uintptr_t Dvar_RegisterFloat = 0x52E640;
         inline constexpr uintptr_t Dvar_SetStringByName = 0x52F380;
         inline constexpr uintptr_t Dvar_SetString = 0x52EE60;
         inline constexpr uintptr_t Dvar_RegisterString = 0x52E830;
@@ -25,6 +23,8 @@ namespace s1_addr
         inline constexpr uintptr_t cmd_args = 0x9622440;
         inline constexpr uintptr_t dvarHashTable = 0xB55B5D0;
         inline constexpr uintptr_t playerKeys = 0x97F8D8;
+        inline constexpr uintptr_t controllerClients = 0x2478D00;
+        inline constexpr uintptr_t gamepadTable = 0x9387620;
         inline constexpr uintptr_t keyNames = 0x95A130;
         inline constexpr uintptr_t bindCommands = 0x966240;
     }
@@ -38,7 +38,6 @@ namespace s1_addr
         inline constexpr uintptr_t Key_GetCommandAssignmentInternal = 0x227250;
         inline constexpr uintptr_t Key_KeynumToString = 0x2268F0;
         inline constexpr uintptr_t Sys_ShowKeyboard = 0x50EA40;
-        inline constexpr uintptr_t scePadSetVibration = 0x7CE1D0;
         inline constexpr uintptr_t Sys_Milliseconds = 0x3E6D30;
         inline constexpr uintptr_t IsGamepadEnabled_slot = 0x955618;
         inline constexpr uintptr_t CL_CharEvent = 0x226E60;
@@ -134,9 +133,26 @@ namespace s1_addr
         inline constexpr uintptr_t R_RegisterFont = 0x5FB230;
         inline constexpr uintptr_t R_TextWidth = 0x5FB2E0;
         inline constexpr uintptr_t Material_RegisterHandle = 0x6058D0;
+        inline constexpr uintptr_t materialPoolFree = 0x2B19EA8;
+        inline constexpr uintptr_t imagePoolFree = 0x34412B0;
+        inline constexpr uintptr_t materialStreamInfo = 0x5957D00;
+        inline constexpr uintptr_t Image_StreamReset = 0x2AD3A0;
         inline constexpr uintptr_t R_AddCmdDrawText = 0x6161B0;
         inline constexpr uintptr_t R_AddCmdDrawStretchPic = 0x615D10;
         inline constexpr uintptr_t R_EndFrame = 0x618320;
+        inline constexpr uintptr_t R_SetRenderSize = 0x5FD826;
+        inline constexpr uintptr_t renderModeSize = 0xC611780;
+        inline constexpr uintptr_t renderSize = 0xC5C31C0;
+        inline constexpr uintptr_t clientRenderSize = 0x23ACD78;
+        inline constexpr uintptr_t R_InitRenderTargets = 0x618D10;
+        inline constexpr uintptr_t R_InitTileOcclusion = 0x45160;
+        inline constexpr uintptr_t R_InitHemiAO = 0x65AE60;
+        inline constexpr uintptr_t sharedDepthTarget = 0xC60EAC0;
+        inline constexpr uintptr_t luminancePasses = 0xBDC9C0;
+        inline constexpr uintptr_t R_SyncRenderThread = 0x615240;
+        inline constexpr uintptr_t R_ReleaseThreadOwnership = 0x6152F0;
+        inline constexpr uintptr_t haveThreadOwnership = 0xC611680;
+        inline constexpr uintptr_t remoteScreenUpdateNesting = 0xC611698;
         inline constexpr uintptr_t R_SetTeamColors = 0x5FE3E0;
         inline constexpr uintptr_t colorTable = 0x7E94B0;
         inline constexpr uintptr_t teamColors = 0xC5C2E14;
@@ -191,12 +207,10 @@ namespace s1_addr
 
     namespace vlobby
     {
-        inline constexpr uintptr_t VirtualLobby_Start = 0x496A20;
         inline constexpr uintptr_t VirtualLobby_Kill = 0x2294A0;
         inline constexpr uintptr_t DB_IsZoneLoaded = 0x2A7E60;
         inline constexpr uintptr_t vlobbyFlags = 0x23ABCE8;
         inline constexpr uintptr_t frontendMode = 0x938FB10;
-        inline constexpr uintptr_t frontendStage = 0x938FAC4;
         inline constexpr uintptr_t clientUIActives = 0x23AB650;
         inline constexpr uintptr_t svsClients = 0xA719290;
         inline constexpr uintptr_t VirtualLobby_Members = 0x4A2C70;
@@ -215,6 +229,9 @@ namespace s1_addr
         inline constexpr uintptr_t Com_MarkModeSwitch = 0x3FAA40;
         inline constexpr uintptr_t Omnvar_Init = 0x532CC0;
         inline constexpr uintptr_t DB_OpenZoneFile = 0x53A090;
+        inline constexpr uintptr_t DB_LoadXFile = 0x26A3F0;
+        inline constexpr uintptr_t DB_UnloadXZone = 0x2A99F0;
+        inline constexpr uintptr_t DB_CreateDefaultEntry = 0x2A5530;
         inline constexpr uintptr_t CL_GetConfigString = 0x21B8D0;
         inline constexpr uintptr_t BG_GetWeaponIndexForName = 0x178480;
         inline constexpr uintptr_t Com_ReturnToFrontend = 0x4180B0;
@@ -228,9 +245,7 @@ namespace s1_addr
         inline constexpr uintptr_t R_Cinematic_StopAndSync = 0x2A7D60;
         inline constexpr uintptr_t SND_ResetFrontend = 0x21DB0;
         inline constexpr uintptr_t SND_StopMusic = 0x683E00;
-        inline constexpr uintptr_t g_physicalMemory = 0xB74B768;
         inline constexpr uintptr_t PMem_Alloc = 0x534F40;
-        inline constexpr uintptr_t PMem_StreamAlloc = 0x534EC0;
         inline constexpr uintptr_t g_assetPoolSizes = 0x7D19C0;
         inline constexpr uintptr_t g_assetPools = 0x95CDE0;
         inline constexpr uintptr_t g_assetTypeNames = 0x95BF00;
@@ -258,8 +273,10 @@ namespace s1_addr
         inline constexpr uintptr_t emblemSlots = 0xB3D41A0;
         inline constexpr uintptr_t emblemUploadBusy = 0xB3E2060;
         inline constexpr uintptr_t emblemActiveSlot = 0xB3E3170;
-        inline constexpr uintptr_t Emblem_IsIconUnlocked = 0x8EB0;
+        inline constexpr uintptr_t Emblem_IsIconLocked = 0x8EB0;
         inline constexpr uintptr_t Emblem_IsIconAvailable = 0x9430;
+        inline constexpr uintptr_t Emblem_IsIconLocked_savedUnlock = 0x8F6A;
+        inline constexpr uintptr_t LiveStorage_IsItemUnlockedFromTable_savedUnlock = 0x40B53F;
         inline constexpr uintptr_t Emblem_SetPlayercardCache = 0x4DEA80;
         inline constexpr uintptr_t UI_DrawEmblem = 0x4D95F0;
         inline constexpr uintptr_t R_AddCmdDrawEmblem = 0x1E130;
@@ -285,6 +302,10 @@ namespace s1_addr
         inline constexpr uintptr_t CL_SendBindNotify = 0x22EF40;
         inline constexpr uintptr_t CG_EntityEvent = 0x1AB950;
         inline constexpr uintptr_t eventParmBits = 0x7E3FA0;
+        inline constexpr uintptr_t FX_GetGlassPieceFx0 = 0x2C35C0;
+        inline constexpr uintptr_t FX_GetGlassPieceFx1 = 0x2C35F0;
+        inline constexpr uintptr_t FX_GetGlassPieceFx2 = 0x2C3620;
+        inline constexpr uintptr_t fxGlassSystem = 0x5F42AE8;
         inline constexpr uintptr_t databaseThread = 0x9899C08;
         inline constexpr uintptr_t CL_CheckActivation = 0x21CDF0;
         inline constexpr uintptr_t DB_FinishedLoading = 0x43AFF0;
@@ -304,7 +325,6 @@ namespace s1_addr
         inline constexpr uintptr_t clientConfigStrings = 0x23ABD80;
         inline constexpr uintptr_t cg_vehicleDefs = 0xBACD6C0;
         inline constexpr uintptr_t CG_GetVehicleDef = 0x57E790;
-        inline constexpr uintptr_t CL_ParseConfigStrings_Internal = 0x231F60;
         inline constexpr uintptr_t CL_GamestateDone = 0x22A320;
         inline constexpr uintptr_t CL_WritePacket = 0x221D90;
         inline constexpr uintptr_t msgHuffmanEncode = 0x945800;
@@ -344,7 +364,6 @@ namespace s1_addr
         inline constexpr uintptr_t omnvarPlayerCount = 0xB6C7550;
         inline constexpr uintptr_t fovScaleOmnvarIndex = 0x9449F0;
         inline constexpr uintptr_t CG_CalcFov = 0x1EEEC0;
-        inline constexpr uintptr_t Omnvar_GetValue = 0x5334A0;
         inline constexpr uintptr_t lightingStateOmnvarIndex = 0x944A60;
         inline constexpr uintptr_t lightingStateRenderOmnvarIndex = 0x949064;
         inline constexpr uintptr_t zmUnlimitedAmmoOmnvarIndex = 0x94495C;
@@ -381,6 +400,7 @@ namespace s1_addr
         inline constexpr uintptr_t Live_OnDemonwareDisconnect = 0x5C61A0;
         inline constexpr uintptr_t LiveTask_failureCheck = 0x4BCE5C;
         inline constexpr uintptr_t Live_IsUserSignedInToLive_compare = 0x3DBC0E;
+        inline constexpr uintptr_t CL_ToggleSplitscreenPlayer_signInJump = 0x26611D;
         inline constexpr uintptr_t Live_GetOnlineAddress_stateJump = 0x3E09BF;
         inline constexpr uintptr_t Live_LoggedOffCheck_stateJump = 0x4BA280;
         inline constexpr uintptr_t Party_IsHostWaitingOnMembers_result = 0x100672;
@@ -395,7 +415,6 @@ namespace s1_addr
         inline constexpr uintptr_t Keyboard_Update_characterCheck = 0x50EDFC;
         inline constexpr uintptr_t liveUsers = 0x938AB50;
         inline constexpr uintptr_t primaryController = 0x2478CF0;
-        inline constexpr uintptr_t npSignInState = 0x938A6B0;
         inline constexpr uintptr_t npExtraState = 0x938A6D0;
         inline constexpr uintptr_t npPlusState = 0x938A710;
         inline constexpr uintptr_t npAvailabilityState = 0x938A7F0;
@@ -416,5 +435,35 @@ namespace s1_addr
         inline constexpr uintptr_t PMem_AllocFromSource_NoDebug = 0x534F40;
         inline constexpr uintptr_t DB_IsXAssetDefault = 0x2A5960;
         inline constexpr uintptr_t scrVarPub = 0xA29D280;
+    }
+
+    namespace cheats
+    {
+        inline constexpr uintptr_t SV_RunFrame = 0x4A2C70;
+        inline constexpr uintptr_t scrVmPub_top = 0xA2C60B8;
+        inline constexpr uintptr_t Scr_AddString = 0x454AD0;
+        inline constexpr uintptr_t RemoveRefToValue = 0x44E000;
+        inline constexpr uintptr_t SL_ConvertToString = 0x44AF50;
+        inline constexpr uintptr_t g_entities = 0x60293D0;
+        inline constexpr uintptr_t BG_GetWeaponName = 0x1780A0;
+        inline constexpr uintptr_t bg_weaponCompleteDefs = 0x22EE8A0;
+        inline constexpr uintptr_t PlayerCmd_giveWeapon = 0x30ADD0;
+        inline constexpr uintptr_t PlayerCmd_takeWeapon = 0x30B0F0;
+        inline constexpr uintptr_t PlayerCmd_takeAllWeapons = 0x30B190;
+        inline constexpr uintptr_t PlayerCmd_getCurrentWeapon = 0x30B220;
+        inline constexpr uintptr_t PlayerCmd_hasWeapon = 0x30B4D0;
+        inline constexpr uintptr_t PlayerCmd_switchToWeapon = 0x30B5B0;
+        inline constexpr uintptr_t PlayerCmd_setWeaponAmmoClip = 0x30E070;
+        inline constexpr uintptr_t PlayerCmd_setWeaponAmmoStock = 0x30E2D0;
+        inline constexpr uintptr_t PlayerCmd_getWeaponAmmoStock = 0x30E600;
+        inline constexpr uintptr_t PlayerCmd_dropItem = 0x30B670;
+        inline constexpr uintptr_t PlayerCmd_Suicide = 0x313B30;
+        inline constexpr uintptr_t PM_WeaponUseAmmo_subtract = 0x1768F0;
+    }
+
+    namespace assets
+    {
+        inline constexpr uintptr_t DB_EnumXAssets = 0x2A52B0;
+        inline constexpr uintptr_t DB_GetXAssetName = 0x268E20;
     }
 }

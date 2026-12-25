@@ -107,7 +107,7 @@ local stats_pickers = {
 			50000,
 			100000
 		},
-		text = "CODX_STATS_SQUAD_POINTS",
+		text = "LUA_MENU_CAC_COMMENDATIONS",
 		desc = "CODX_STATS_SQUAD_POINTS_DESC"
 	},
 	{
@@ -147,7 +147,7 @@ local stats_pickers = {
 			50000,
 			100000
 		},
-		text = "CODX_STATS_TEETH",
+		text = "ALIENS_TOKENS",
 		desc = "CODX_STATS_TEETH_DESC",
 		modes = "aliens"
 	}
@@ -270,24 +270,24 @@ local function stats_rows()
 	for index = 1, #stats_pickers, 1 do
 		local picker = stats_pickers[index]
 		if stats_shown( picker, aliens ) then
-		rows[#rows + 1] = {
-			type = "UIGenericButton",
-			id = "codx_stats_" .. picker.name .. "_id",
-			properties = {
-				variant = type( variants ) == "table" and variants.Select or nil,
-				button_text = codx_text( picker.text ),
-				desc_text = codx_text( picker.desc ),
-				button_display_func = function ( element, event )
-					return tostring( picker_value( picker ) )
-				end,
-				button_left_func = function ( element, event )
-					picker_step( picker, -1 )
-				end,
-				button_right_func = function ( element, event )
-					picker_step( picker, 1 )
-				end
+			rows[#rows + 1] = {
+				type = "UIGenericButton",
+				id = "codx_stats_" .. picker.name .. "_id",
+				properties = {
+					variant = type( variants ) == "table" and variants.Select or nil,
+					button_text = codx_text( picker.text ),
+					desc_text = codx_text( picker.desc ),
+					button_display_func = function ( element, event )
+						return tostring( picker_value( picker ) )
+					end,
+					button_left_func = function ( element, event )
+						picker_step( picker, -1 )
+					end,
+					button_right_func = function ( element, event )
+						picker_step( picker, 1 )
+					end
+				}
 			}
-		}
 		end
 	end
 	for index = 1, #stats_toggles, 1 do
@@ -296,20 +296,20 @@ local function stats_rows()
 			stats_flip( toggle )
 		end
 		if stats_shown( toggle, aliens ) then
-		rows[#rows + 1] = {
-			type = "UIGenericButton",
-			id = "codx_stats_" .. toggle.name .. "_id",
-			properties = {
-				variant = type( variants ) == "table" and variants.Select or nil,
-				button_text = codx_text( toggle.text ),
-				desc_text = codx_text( toggle.desc ),
-				button_display_func = function ( element, event )
-					return Engine.Localize( stats_on( toggle ) and "@LUA_MENU_ENABLED" or "@LUA_MENU_DISABLED" )
-				end,
-				button_left_func = flip,
-				button_right_func = flip
+			rows[#rows + 1] = {
+				type = "UIGenericButton",
+				id = "codx_stats_" .. toggle.name .. "_id",
+				properties = {
+					variant = type( variants ) == "table" and variants.Select or nil,
+					button_text = codx_text( toggle.text ),
+					desc_text = codx_text( toggle.desc ),
+					button_display_func = function ( element, event )
+						return Engine.Localize( stats_on( toggle ) and "@LUA_MENU_ENABLED" or "@LUA_MENU_DISABLED" )
+					end,
+					button_left_func = flip,
+					button_right_func = flip
+				}
 			}
-		}
 		end
 	end
 	local ok, earned = pcall( Engine.GetDvarInt, aliens and "codx_stats_alien_earned" or "codx_stats_earned" )

@@ -33,7 +33,7 @@ bool iw6_chat_install()
     const bool hooked = HOOK(CG_DeployServerCommand, g_base + iw6_addr::client::CG_DeployServerCommand);
 
     if (!hooked)
-        printf("[chat] server chat lines are NOT shown, the command hook failed\n");
+        log_warning("chat", "server chat is not shown, the server command could not be hooked");
 
     return hooked;
 }

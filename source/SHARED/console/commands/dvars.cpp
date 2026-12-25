@@ -6,7 +6,7 @@ static void vstr_command(const console_args_t& args)
 {
     if (args.argc != 2)
     {
-        console_error("vstr", "usage: vstr <variablename>");
+        log_info("vstr", "usage: vstr <variablename>");
         return;
     }
 
@@ -14,7 +14,7 @@ static void vstr_command(const console_args_t& args)
 
     if (!dvar)
     {
-        console_error("vstr", "%s doesn't exist", console_arg(args, 1));
+        log_info("vstr", "%s doesn't exist", console_arg(args, 1));
         return;
     }
 
@@ -22,7 +22,7 @@ static void vstr_command(const console_args_t& args)
 
     if (type != IW_DVAR_STRING && type != IW_DVAR_ENUM)
     {
-        console_error("vstr", "%s is not a string-based dvar", console_arg(args, 1));
+        log_info("vstr", "%s is not a string-based dvar", console_arg(args, 1));
         return;
     }
 
@@ -32,7 +32,35 @@ static void vstr_command(const console_args_t& args)
         console_push(value);
 }
 
+static void echo_command(const console_args_t& args)
+{
+    char text[LINES_LEN];
+
+    log_console(args.argc > 1 && console_join(args, 1, text, sizeof(text)) ? text : "");
+}
+
+static void run_dump(const char* command, const console_args_t& args)
+{
+    char line[LINES_LEN];
+
+    snprintf(line, sizeof(line), "%s %s", command, console_arg(args, 1));
+    console_push_quiet(line);
+}
+
+static void dvarlist_command(const console_args_t& args)
+{
+    run_dump("dvarDump", args);
+}
+
+static void cmdlist_command(const console_args_t& args)
+{
+    run_dump("commandDump", args);
+}
+
 void iw_dvar_commands_register()
 {
+    console_command("echo", echo_command);
+    console_command("dvarlist", dvarlist_command);
+    console_command("cmdlist", cmdlist_command);
     console_command("vstr", vstr_command);
 }

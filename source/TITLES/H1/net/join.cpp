@@ -1,11 +1,7 @@
 #include "TITLES/H1/includes.hpp"
 
-static constexpr uint16_t DEFAULT_PORT = 27016;
-static constexpr unsigned QUERY_TIMEOUT_MS = 3000;
-static constexpr size_t QUERY_STACK = 64 * 1024;
 static constexpr int FRAMES_TO_SETTLE = 60;
 static constexpr int FRAMES_BEFORE_GIVING_UP = 600;
-static constexpr int IDENTITY_SLOT = 0;
 static constexpr int32_t STATE_STATS = 6;
 static constexpr size_t CLIENT_UI_STRIDE = 283 * sizeof(int32_t);
 static constexpr int32_t STATE_CONNECTED = 9;
@@ -16,10 +12,35 @@ static constexpr size_t CLC_RELIABLE_CMDS = 0x138;
 static constexpr size_t CLC_RELIABLE_CMD_SIZE = 1024;
 static constexpr int32_t CLC_RELIABLE_CMD_MASK = 255;
 static constexpr int32_t RELIABLE_ROOM = 253;
-static constexpr char LOAD_TIP_DVAR[] = "didyouknow";
 static constexpr size_t CLIENT_ACTIVE_SIZE = 36992;
 static constexpr size_t CLIENT_SNAPSHOT_BUFFERS = 36856;
-static constexpr size_t CLIENT_SNAPSHOT_BUFFERS_SIZE = 96;
+
+struct client_field_t
+{
+    size_t offset;
+    size_t size;
+};
+
+static constexpr client_field_t CLIENT_HUNK_FIELDS[] = {
+    { 0, 20 },
+    { 32, 24 },
+    { 64, 4 },
+    { 72, 12 },
+    { 88, 8 },
+};
+
+static constexpr size_t MAP_ENTRY_SIZE = 16;
+static constexpr size_t MAP_ENTRY_PACK = 12;
+static constexpr int MAP_ENTRIES_MAX = 64;
+static constexpr uint32_t BASE_GAME_PACKS = 0xC3FFFF;
+static constexpr uint32_t INSTALL_PACK_FIRST = 11;
+static constexpr uint32_t INSTALL_PACK_LAST = 15;
+static constexpr uint32_t PACK_BITS = 32;
+static constexpr size_t DLC_ENTRY_SIZE = 156;
+static constexpr size_t DLC_ENTRY_MOUNTED = 4;
+static constexpr size_t DLC_ENTRY_READY = 24;
+static constexpr int DLC_ENTRIES_MAX = 256;
+static constexpr char MISSING_MAP_POPUP[] = "codx_missing_map_popmenu";
 static constexpr int32_t MAX_LOCAL_CLIENTS = 2;
 static const char* const PURE_COMMANDS[] = { "ffcs", "cp" };
 
@@ -27,17 +48,6 @@ static const char* const PARTY_COMMANDS[] = {
     "set onlinegame 1\n",
     "xstartprivateparty\n",
     "set xblive_privatematch 1\n",
-};
-
-enum join_phase_t : int
-{
-    JOIN_IDLE,
-    JOIN_QUERYING,
-    JOIN_PREPARE,
-    JOIN_SETTLE,
-    JOIN_CONNECT,
-    JOIN_START,
-    JOIN_ACTIVE,
 };
 
 using connect_and_preload_t = void (*)(int client, void* session, const char* map, const char* gametype, h1_netadr_t address);
@@ -53,221 +63,144 @@ static void* CL_GetConfigString_s = nullptr;
 static void* CL_UpdateActiveLocalClients_s = nullptr;
 static void* CG_SetupLocalClientSlots_s = nullptr;
 static void* CL_AllocateConnections_s = nullptr;
-static bool g_active_reported = false;
 static void* StringTable_SetDvarFromRandomRow_s = nullptr;
 static h1_netadr_t g_peer = {};
-static volatile int g_phase = JOIN_IDLE;
-static net_adr_t g_target = {};
-static char g_address[32];
 static const char* volatile g_blocked_popup = nullptr;
-static char g_map[64];
-static char g_gametype[32];
-static char g_motd[192];
-static ScePthread g_query_thread;
-static char g_last_address[32] = {};
-static char g_password[64] = {};
-static volatile bool g_reconnect = false;
-static bool g_identity_tried = false;
 static bool g_was_connected = false;
 static int g_waited = 0;
 static int g_settle = 0;
-static int32_t g_last_state = -1;
 static uint32_t g_pure_for = 0;
 
-static int32_t connection_state()
+int32_t h1_connection_state()
 {
     return *(const int32_t*)(g_base + h1_addr::net::clientConnectionState);
 }
 
-static void open_identity()
+bool h1_join_refused(bool other_client, const char* mod)
 {
-    if (g_identity_tried && identity_ready(IDENTITY_SLOT))
-        return;
+    if (!other_client && !mod[0])
+        return false;
 
-    g_identity_tried = true;
-
-    char path[256];
-    const uint32_t user = h1_user_id();
-    const bool keyed = (user && identity_user_path(user, path, sizeof(path)) && identity_open(IDENTITY_SLOT, path, nullptr)) || identity_init();
-
-    if (!keyed)
-        printf("[join] identity could not be opened\n");
+    log_info("connect", "%s", other_client ? "Horizon Modern Warfare servers are not supported yet" : "Servers that need a mod are not supported yet");
+    g_blocked_popup = other_client ? "codx_hmw_popmenu" : "codx_pc_mod_popmenu";
+    return true;
 }
 
-static void* query(void*)
+static bool dlc_mounted(uint32_t pack)
 {
-    server_list_t* const list = serverlist_find(server_profile(game::H1));
-    server_list_t* const hmw_list = serverlist_find(server_profile(game::H1, 1));
-    server_entry_t entry;
-    bool hmw = false;
+    int32_t count = *(const int32_t*)(g_base + h1_addr::content::contentDlcCount);
 
-    memset(&entry, 0, sizeof(entry));
+    if (count > DLC_ENTRIES_MAX)
+        count = DLC_ENTRIES_MAX;
 
-    if (!list || !serverlist_query(list, g_address, &entry, QUERY_TIMEOUT_MS) || !entry.map_name[0])
-        hmw = hmw_list && serverlist_query(hmw_list, g_address, &entry, QUERY_TIMEOUT_MS) && entry.map_name[0];
-
-    if (!hmw && !entry.map_name[0])
+    for (int32_t i = 0; i < count; ++i)
     {
-        printf("[join] %s did not answer, not joining\n", g_address);
-        console_reply("connect", "%s did not answer", g_address);
-        g_phase = JOIN_IDLE;
-        return nullptr;
+        const uintptr_t entry = g_base + h1_addr::content::contentDlcTable + (size_t)i * DLC_ENTRY_SIZE;
+
+        if (*(const uint32_t*)entry == pack && *(const uint8_t*)(entry + DLC_ENTRY_MOUNTED) && *(const int32_t*)(entry + DLC_ENTRY_READY))
+            return true;
     }
 
-    if (hmw || entry.mod_name[0])
-    {
-        printf("[join] %s is %s, not joining\n", g_address, hmw ? "a Horizon MW server" : "running a PC mod");
-        console_reply("connect", "%s", hmw ? "Horizon Modern Warfare servers are not supported yet" : "PC mods are not supported yet");
-        g_blocked_popup = hmw ? "codx_hmw_popmenu" : "codx_pc_mod_popmenu";
-        g_phase = JOIN_IDLE;
-        return nullptr;
-    }
-
-    str_copy(g_map, sizeof(g_map), entry.map_name);
-    str_copy(g_gametype, sizeof(g_gametype), entry.game_type);
-    str_copy(g_motd, sizeof(g_motd), entry.motd);
-    printf("[join] %s is \"%s\" on %s %s, %d/%d players\n", g_address, entry.host_name, g_map, g_gametype, entry.clients, entry.max_clients);
-    console_reply("connect", "joining %s (%s %s)", g_address, g_map, g_gametype);
-
-    __sync_synchronize();
-    g_phase = JOIN_PREPARE;
-    return nullptr;
+    return false;
 }
 
-bool h1_join_start(const char* address)
+static bool map_installed(const char* map)
 {
-    if (g_phase != JOIN_IDLE)
+    for (int i = 0; i < MAP_ENTRIES_MAX; ++i)
     {
-        console_error("connect", "a join is already running");
-        return false;
-    }
+        const uintptr_t entry = g_base + h1_addr::content::mapTable + (size_t)i * MAP_ENTRY_SIZE;
+        const char* const name = *(const char* const*)entry;
 
-    net_adr_t target;
+        if (!name || !*name)
+            break;
 
-    if (!net_adr_parse(address, &target, DEFAULT_PORT))
-    {
-        console_error("connect", "\"%s\" is not an address", address);
-        return false;
-    }
+        if (strcasecmp(name, map))
+            continue;
 
-    g_target = target;
-    str_copy(g_address, sizeof(g_address), net_adr_text(target).text);
-    str_copy(g_last_address, sizeof(g_last_address), g_address);
-    g_motd[0] = 0;
+        const uint32_t pack = *(const uint32_t*)(entry + MAP_ENTRY_PACK);
 
-    g_phase = JOIN_QUERYING;
+        if (pack >= INSTALL_PACK_FIRST && pack <= INSTALL_PACK_LAST)
+        {
+            if (!((bool (*)())(g_base + h1_addr::content::Content_IsInstallComplete))())
+                return false;
+        }
+        else if (pack < PACK_BITS && ((BASE_GAME_PACKS >> pack) & 1))
+        {
+            return true;
+        }
 
-    if (!thread_start(&g_query_thread, query, "CoD-x join", QUERY_STACK, true))
-    {
-        printf("[join] the lookup thread could not start\n");
-        g_phase = JOIN_IDLE;
-        return false;
+        return dlc_mounted(pack);
     }
 
     return true;
 }
 
-void h1_join_password_set(const char* password)
+static void prepare()
 {
-    str_copy(g_password, sizeof(g_password), password ? password : "");
-}
-
-const char* h1_join_password()
-{
-    return g_password;
-}
-
-const char* h1_join_last_address()
-{
-    return g_last_address;
-}
-
-void h1_join_reconnect()
-{
-    if (connection_state())
+    if (!map_installed(g_join.map))
     {
-        iw_cbuf_add("disconnect\n");
-        g_reconnect = true;
+        const console_reply_t reply;
+
+        log_info("connect", "Map %s is not installed", g_join.map);
+        h1_lui_open(MISSING_MAP_POPUP);
+        g_join.phase = IW_JOIN_IDLE;
         return;
     }
 
-    h1_join_start(g_last_address);
-}
-
-void h1_browser_connect(const char* address, const char* password)
-{
-    h1_join_password_set(password);
-    h1_join_start(address);
-}
-
-static void prepare()
-{
-    open_identity();
+    iw_join_open_identity();
 
     for (const char* command : PARTY_COMMANDS)
         iw_cbuf_add(command);
 
     g_settle = 0;
-    g_phase = JOIN_SETTLE;
+    g_join.phase = IW_JOIN_SETTLE;
 }
 
-static void finish(const char* why)
+static void finish(bool was_connected)
 {
     h1_netfields_pc(false);
     h1_netconst_pc(false, nullptr);
     h1_wire_close();
     g_pure_for = 0;
-    g_phase = JOIN_IDLE;
-    printf("[join] %s %s\n", g_address, why);
+    g_join.phase = IW_JOIN_IDLE;
+    iw_join_ended(was_connected);
 }
 
 static void connect_now()
 {
-    printf("[join] connecting to %s (%s %s)\n", g_address, g_map, g_gametype);
     ((void (*)())(g_base + h1_addr::net::SV_KillLocalServer))();
 
-    if (!h1_wire_open(g_target, &g_peer))
+    if (!h1_wire_open(g_join.target, &g_peer))
     {
-        printf("[join] the join socket could not be opened\n");
-        g_phase = JOIN_IDLE;
+        output_connect_failed();
+        g_join.phase = IW_JOIN_IDLE;
         return;
     }
 
     if (!h1_netfields_pc(true))
     {
-        finish("could not be joined, the PC server patches failed");
+        finish(false);
         return;
     }
 
-    h1_netconst_pc(true, g_map);
+    h1_netconst_pc(true, g_join.map);
     g_was_connected = false;
-    g_active_reported = false;
     g_waited = 0;
-    g_last_state = -1;
-    g_phase = JOIN_ACTIVE;
+    g_join.phase = IW_JOIN_ACTIVE;
 
     memset(g_session, 0, sizeof(g_session));
-    ((connect_and_preload_t)(g_base + h1_addr::net::CL_ConnectAndPreloadMap))(0, g_session, g_map, g_gametype, g_peer);
-    printf("[join] connect started, state %d\n", connection_state());
+    ((connect_and_preload_t)(g_base + h1_addr::net::CL_ConnectAndPreloadMap))(0, g_session, g_join.map, g_join.gametype, g_peer);
 }
 
 void h1_join_party_tick()
 {
-    if (g_phase == JOIN_START)
+    if (g_join.phase == IW_JOIN_START)
         connect_now();
 }
 
 static void watch_connection()
 {
-    const int32_t state = connection_state();
-
-    if (state != g_last_state)
-    {
-        printf("[join] connection state %d -> %d\n", g_last_state, state);
-        g_last_state = state;
-    }
-
-    if (state)
+    if (h1_connection_state())
     {
         g_was_connected = true;
         return;
@@ -276,29 +209,7 @@ static void watch_connection()
     if (!g_was_connected && ++g_waited < FRAMES_BEFORE_GIVING_UP)
         return;
 
-    finish(g_was_connected ? "connection ended" : "never started connecting");
-}
-
-static constexpr char MAXPACKETS_DVAR[] = "cl_maxpackets";
-static constexpr int32_t MAXPACKETS = 1000;
-static bool g_maxpackets_set = false;
-
-static void raise_maxpackets()
-{
-    if (g_maxpackets_set)
-        return;
-
-    const uintptr_t dvar = iw_dvar_find(MAXPACKETS_DVAR);
-
-    if (!dvar || *(const int8_t*)(dvar + iw_dvar_type_at()) != IW_DVAR_INT)
-        return;
-
-    *(int32_t*)(dvar + IW_DVAR_DOMAIN_MAX) = MAXPACKETS;
-
-    for (const size_t slot : { IW_DVAR_CURRENT, IW_DVAR_LATCHED, IW_DVAR_RESET })
-        *(int32_t*)(dvar + slot) = MAXPACKETS;
-
-    g_maxpackets_set = true;
+    finish(g_was_connected);
 }
 
 static int g_pc_server_published = 0;
@@ -306,7 +217,7 @@ static char g_private_before[8] = "";
 
 static void publish_pc_server()
 {
-    const int on = g_phase == JOIN_ACTIVE ? 1 : 0;
+    const int on = g_join.phase == IW_JOIN_ACTIVE ? 1 : 0;
 
     if (on == g_pc_server_published)
         return;
@@ -335,7 +246,7 @@ void h1_join_frame()
     if (!iw_console_ready())
         return;
 
-    raise_maxpackets();
+    iw_join_raise_packets();
     publish_pc_server();
 
     if (const char* const popup = g_blocked_popup)
@@ -344,28 +255,24 @@ void h1_join_frame()
         h1_lui_open(popup);
     }
 
-    if (g_reconnect && g_phase == JOIN_IDLE && !connection_state())
-    {
-        g_reconnect = false;
-        h1_join_start(g_last_address);
-    }
+    iw_join_frame();
 
-    switch (g_phase)
+    switch (g_join.phase)
     {
-    case JOIN_PREPARE:
+    case IW_JOIN_PREPARE:
         prepare();
         break;
 
-    case JOIN_SETTLE:
+    case IW_JOIN_SETTLE:
         if (++g_settle >= FRAMES_TO_SETTLE)
-            g_phase = JOIN_CONNECT;
+            g_join.phase = IW_JOIN_CONNECT;
         break;
 
-    case JOIN_CONNECT:
-        g_phase = JOIN_START;
+    case IW_JOIN_CONNECT:
+        g_join.phase = IW_JOIN_START;
         break;
 
-    case JOIN_ACTIVE:
+    case IW_JOIN_ACTIVE:
         watch_connection();
         break;
 
@@ -403,15 +310,13 @@ static void announce_pure()
         snprintf(slot, CLC_RELIABLE_CMD_SIZE, "%s %u", name, server_id);
         *sequence = next;
     }
-
-    printf("[join] told the server our files match (server id %u)\n", server_id);
 }
 
 static uint64_t CL_WritePacket_d(HOOK_ARGS)
 {
-    if (g_phase == JOIN_ACTIVE && (int32_t)a1 == 0)
+    if (g_join.phase == IW_JOIN_ACTIVE && (int32_t)a1 == 0)
     {
-        if (connection_state() >= STATE_CONNECTED)
+        if (h1_connection_state() >= STATE_CONNECTED)
             announce_pure();
         else
             g_pure_for = 0;
@@ -422,7 +327,7 @@ static uint64_t CL_WritePacket_d(HOOK_ARGS)
 
 static void Live_ActivateLoadout_d(uint32_t client)
 {
-    if (g_phase == JOIN_ACTIVE && client == 0 && connection_state() == STATE_STATS)
+    if (g_join.phase == IW_JOIN_ACTIVE && client == 0 && h1_connection_state() == STATE_STATS)
         return;
 
     ((activate_loadout_t)Live_ActivateLoadout_s)(client);
@@ -432,7 +337,7 @@ static const char* CL_GetConfigString_d(uint32_t index)
 {
     const char* const text = ((const char* (*)(uint32_t))CL_GetConfigString_s)(index);
 
-    return text || g_phase != JOIN_ACTIVE ? text : "";
+    return text || g_join.phase != IW_JOIN_ACTIVE ? text : "";
 }
 
 static void keep_local_client_active()
@@ -440,16 +345,10 @@ static void keep_local_client_active()
     uint8_t* const first = (uint8_t*)(g_base + h1_addr::net::clientUIActives);
     const uint8_t* const second = first + CLIENT_UI_STRIDE;
 
-    if (g_phase != JOIN_ACTIVE || *first || *second)
+    if (g_join.phase != IW_JOIN_ACTIVE || *first || *second)
         return;
 
     *first = 1;
-
-    if (!g_active_reported)
-    {
-        g_active_reported = true;
-        printf("[join] no local client was marked active during the load, the first one was\n");
-    }
 }
 
 static uint64_t CL_UpdateActiveLocalClients_d(HOOK_ARGS)
@@ -476,14 +375,11 @@ static uintptr_t connect_active_check(hook_context_t* context)
 {
     (void)context;
 
-    if (g_phase != JOIN_ACTIVE)
+    if (g_join.phase != IW_JOIN_ACTIVE)
         return 0;
 
     if (!*(const uintptr_t*)(g_base + h1_addr::net::clientConnections))
-    {
-        printf("[join] the client connection was not set up, CoD-x set it up\n");
         ((void (*)(int))(g_base + h1_addr::net::CL_AllocateConnections))(1);
-    }
 
     if (*(const uintptr_t*)(g_base + h1_addr::net::clientConnections))
         *(uint8_t*)(g_base + h1_addr::net::clientUIActives) = 1;
@@ -493,9 +389,9 @@ static uintptr_t connect_active_check(hook_context_t* context)
 
 static void StringTable_SetDvarFromRandomRow_d(const char* table, uint32_t column, const char* dvar)
 {
-    if (g_phase >= JOIN_PREPARE && g_motd[0] && dvar && !strcmp(dvar, LOAD_TIP_DVAR))
+    if (const char* const tip = iw_join_load_tip(dvar, IW_JOIN_PREPARE))
     {
-        h1_dvar_set_string(dvar, g_motd);
+        h1_dvar_set_string(dvar, tip);
         return;
     }
 
@@ -513,7 +409,8 @@ static uintptr_t release_snapshot_buffers(hook_context_t* context)
         return 0;
 
     for (int32_t i = 0; i < count && i < MAX_LOCAL_CLIENTS; ++i)
-        memset((void*)(clients + (size_t)i * CLIENT_ACTIVE_SIZE + CLIENT_SNAPSHOT_BUFFERS), 0, CLIENT_SNAPSHOT_BUFFERS_SIZE);
+        for (const client_field_t& field : CLIENT_HUNK_FIELDS)
+            memset((void*)(clients + (size_t)i * CLIENT_ACTIVE_SIZE + CLIENT_SNAPSHOT_BUFFERS + field.offset), 0, field.size);
 
     return 0;
 }
@@ -527,26 +424,20 @@ bool h1_join_install()
     const bool pure = HOOK(CL_WritePacket, g_base + h1_addr::net::CL_WritePacket);
     const bool loadout = HOOK(Live_ActivateLoadout, g_base + h1_addr::net::Live_ActivateLoadout);
 
-    if (!HOOK(CL_GetConfigString, g_base + h1_addr::net::CL_GetConfigString))
-        printf("[join] the config string lookup could not be hooked, a missing net constant string will crash the load\n");
-
-    if (!HOOK(CL_UpdateActiveLocalClients, g_base + h1_addr::net::CL_UpdateActiveLocalClients) || !HOOK(CG_SetupLocalClientSlots, g_base + h1_addr::net::CG_SetupLocalClientSlots) || !HOOK(CL_AllocateConnections, g_base + h1_addr::net::CL_AllocateConnections))
-        printf("[join] the local client hooks could not be installed, PC map loads may crash\n");
-
-    if (!hook_mid("CL_ConnectAndPreloadMap_activeCheck", g_base + h1_addr::net::CL_ConnectAndPreloadMap_activeCheck, connect_active_check))
-        printf("[join] the connect hook could not be installed, PC joins will not start\n");
-
-    if (!hook_mid("Com_Restart_freeServerHunkUser", g_base + h1_addr::net::Com_Restart_freeServerHunkUser, release_snapshot_buffers))
-        printf("[join] the map change hook could not be installed, a server map rotation can crash\n");
-
+    const bool strings = HOOK(CL_GetConfigString, g_base + h1_addr::net::CL_GetConfigString);
+    const bool clients = HOOK(CL_UpdateActiveLocalClients, g_base + h1_addr::net::CL_UpdateActiveLocalClients) && HOOK(CG_SetupLocalClientSlots, g_base + h1_addr::net::CG_SetupLocalClientSlots) && HOOK(CL_AllocateConnections, g_base + h1_addr::net::CL_AllocateConnections);
+    const bool active = hook_mid("CL_ConnectAndPreloadMap_activeCheck", g_base + h1_addr::net::CL_ConnectAndPreloadMap_activeCheck, connect_active_check);
+    const bool rotation = hook_mid("Com_Restart_freeServerHunkUser", g_base + h1_addr::net::Com_Restart_freeServerHunkUser, release_snapshot_buffers);
     const bool motd = HOOK(StringTable_SetDvarFromRandomRow, g_base + h1_addr::net::StringTable_SetDvarFromRandomRow);
 
-    if (wire && pure && loadout && motd)
-        printf("[join] PC server joins on\n");
-    else
-        printf("[join] PC server joins: wire %s, pure %s, loadout skip %s, load screen message %s\n", wire ? "on" : "FAILED", pure ? "on" : "FAILED", loadout ? "on" : "FAILED", motd ? "on" : "FAILED");
+    if (!wire || !pure || !loadout || !motd || !strings || !clients || !active)
+        log_warning("connect", "joining PC servers may not work, some game functions could not be hooked");
 
-    printf("[join] hosting PCs in a private match %s\n", hosting ? "on" : "FAILED");
+    if (!rotation)
+        log_warning("connect", "a server's map change can crash, the map change could not be hooked");
+
+    if (!hosting)
+        log_warning("connect", "PC players may not be able to join your matches, some game functions could not be hooked");
 
     return wire && pure && loadout;
 }

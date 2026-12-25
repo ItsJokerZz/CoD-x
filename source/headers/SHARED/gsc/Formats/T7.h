@@ -127,11 +127,10 @@ inline std::string T7ForeachNext(int line, const std::string& key, bool legacy)
 
 inline std::string T7NameOf(const NameList& list, uint32_t hash, const char* form, bool legacy = false)
 {
-    const NameTable& table = TableOf(list);
-    const auto       found = table.names.find(hash);
+    const NameRow* const row = RowOfId(list, hash);
 
-    if (found != table.names.end() && HashT7Text(found->second, legacy) == hash)
-        return found->second;
+    if (row && HashT7Text(row->name, legacy) == hash)
+        return row->name;
 
     return T7HashName(form, hash);
 }

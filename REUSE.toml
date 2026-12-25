@@ -13,7 +13,7 @@ SPDX-FileCopyrightText = "2008-2009 Vyacheslav Patkov"
 SPDX-License-Identifier = "BSD-2-Clause"
 
 [[annotations]]
-path = "source/third_party/lzma/**"
+path = "source/third_party/7zip/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Igor Pavlov"
 SPDX-License-Identifier = "LicenseRef-Public-Domain"

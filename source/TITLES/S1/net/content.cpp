@@ -150,7 +150,7 @@ static uint32_t stand_in_weapon(const char* name, uintptr_t header)
     str_copy(g_stand_ins[slot].name, sizeof(g_stand_ins[slot].name), name);
     g_stand_ins[slot].index = index;
 
-    printf("[content] the server's weapon %s is not on this console, %s stands in\n", name, STAND_IN_WEAPON);
+    log_info("connect", "Weapon %s is not on this console, %s is used instead", name, STAND_IN_WEAPON);
     return index;
 }
 
@@ -241,7 +241,7 @@ static void Com_LoadInfoString_d(const char* name, const char* what, const char*
 {
     if (name && what && !strcmp(what, RUMBLE_INFO) && !rawfile_present(name) && rawfile_present(STAND_IN_RUMBLE))
     {
-        printf("[content] the server's rumble %s is not on this console, %s plays instead\n", name, STAND_IN_RUMBLE);
+        log_strict("connect", "rumble %s is not on this console, %s is used instead", name, STAND_IN_RUMBLE);
         name = STAND_IN_RUMBLE;
     }
 
@@ -294,7 +294,7 @@ bool s1_content_install()
                          HOOK(CG_GetWeaponAnimTree, game(s1_addr::content::CG_GetWeaponAnimTree));
 
     if (!files || !weapons)
-        printf("[content] owned DLC map files %s, server weapon slots %s\n", files ? "on" : "FAILED", weapons ? "on" : "FAILED");
+        log_warning("content", "DLC maps or server weapons may not work, some functions could not be hooked");
 
     return files && weapons;
 }

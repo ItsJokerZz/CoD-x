@@ -1,6 +1,207 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="source\third_party\xz">
+      <UniqueIdentifier>{8d8da359-4946-4cf9-9193-9fefe37a8969}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\xz\src">
+      <UniqueIdentifier>{71b99703-538f-4ec9-86cb-311a13762d4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\xz\src\liblzma">
+      <UniqueIdentifier>{87a52d76-dc87-4856-8866-43f7619180c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\xz\src\liblzma\common">
+      <UniqueIdentifier>{9733164f-30dc-4b7d-878c-a004032a7538}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\xz\src\liblzma\lz">
+      <UniqueIdentifier>{c52c13fd-c49e-4dd0-b1a5-e0e81d3af851}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\third_party\xz\src\liblzma\lzma">
+      <UniqueIdentifier>{96560830-0501-4f94-8b1f-9b45acdd78d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\assets\pc">
+      <UniqueIdentifier>{d20f4d7d-0b4f-4406-a978-f727290a51d2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\mods">
+      <UniqueIdentifier>{6fa2ee31-7b50-4ae1-bae6-e501db0da066}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\cac">
+      <UniqueIdentifier>{7c1a2e0b-5d3f-4a9b-9e21-cac0c1a55e11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7">
+      <UniqueIdentifier>{9507ed6c-05ce-4f65-8e54-68b7759862d9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7">
+      <UniqueIdentifier>{4d15871c-0ffe-41f5-964f-99bc0cd187eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\localize">
+      <UniqueIdentifier>{b6447e89-ab15-4c97-b6d8-baf5bda9d10f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7">
+      <UniqueIdentifier>{3C6F5E0A-7B1D-4E52-9A0C-5D2B8E4F1A73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\emblems">
+      <UniqueIdentifier>{6d1f3c2a-5b7e-4f0a-9c3d-7e2b1a4c8f60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\assets">
+      <UniqueIdentifier>{3b7c3705-0748-4350-8c94-fa805f8a7cfe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\bgcache">
+      <UniqueIdentifier>{edcd8fd7-8d15-46c1-bbf6-a6d4a0c15ed2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua">
+      <UniqueIdentifier>{a26456b5-37d3-4a68-8aef-0721d95668dd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\common">
+      <UniqueIdentifier>{873abce6-a9ce-4f34-957f-82605473c41c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\mapselect">
+      <UniqueIdentifier>{6f3c1a52-8d4e-4b7a-9c21-5e0d7a3b9f41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\loading">
+      <UniqueIdentifier>{2f66b9c4-5f76-4115-b24f-74dce695f67a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\game">
+      <UniqueIdentifier>{0ec82be8-5b93-45e5-930a-8731225b0cd8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\graphics">
+      <UniqueIdentifier>{8418a6d4-ff8a-42a1-a859-22b275c7773f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\lobby">
+      <UniqueIdentifier>{63bb6724-0d82-48e5-bb31-d490160c2c4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\mouse">
+      <UniqueIdentifier>{07063ad1-ddfb-437a-a5f5-f3720b4dae20}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\stats">
+      <UniqueIdentifier>{d163ecfc-98c4-4b78-b6a1-02fca2cc3071}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui">
+      <UniqueIdentifier>{3a5e2281-c380-45a7-af14-486eba6d06fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\menus\startmenu">
+      <UniqueIdentifier>{59aa620c-5f2a-4aad-863b-aa98c763aed7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui">
+      <UniqueIdentifier>{efa0ab84-2d3f-4b38-9ee3-a2af7739f3fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\t7">
+      <UniqueIdentifier>{6f65fe25-f136-4cb6-883e-d16adf41d37d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\t7\utility">
+      <UniqueIdentifier>{328d79ea-e131-44ca-b782-99a3e65ac96c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor">
+      <UniqueIdentifier>{a039ff03-9004-4a5a-8dec-717c1ff5c9a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\menus">
+      <UniqueIdentifier>{b580d361-3563-430b-a0ce-3b6e291b9807}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\menus\lobby">
+      <UniqueIdentifier>{1cd6b229-df77-4475-8a30-76fea8804a8d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\menus\lobby\common">
+      <UniqueIdentifier>{ddcead68-5730-4c39-a495-333e617affbc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\menus\craft">
+      <UniqueIdentifier>{ef4c3056-da1c-4f1c-b333-db919ecca5cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\menus\craft\emblemeditor">
+      <UniqueIdentifier>{4a6d8815-1675-4ae0-a910-0425cf571c4f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets\hud">
+      <UniqueIdentifier>{520c66fd-21b2-4734-a7bb-117b577391b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets\hud\console">
+      <UniqueIdentifier>{6d5728ec-72ab-4083-bbf7-214159edb707}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets">
+      <UniqueIdentifier>{e08c7235-1d8d-4fb1-b858-9d1a0f619f3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets\pc">
+      <UniqueIdentifier>{38b7cb7a-657d-407a-abb2-cb0f15c056f6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets\pc\craft">
+      <UniqueIdentifier>{c8e708d9-a104-4ae0-9bd2-07a662c59431}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser">
+      <UniqueIdentifier>{434b1cb1-c024-478c-b439-2d21fdde75cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\ui\uieditor\widgets\pc\utility">
+      <UniqueIdentifier>{cfab1591-9af5-4da3-a304-6c90c8842b91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\console">
+      <UniqueIdentifier>{dea2ca50-a5fe-47dc-b0b5-c53073398cf2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\core">
+      <UniqueIdentifier>{b2fd6abc-1ab3-42a4-a0a7-9f01016d45ae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\input">
+      <UniqueIdentifier>{cbe2bb07-aeaf-4fc7-b384-33f9832cd747}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\gsc">
+      <UniqueIdentifier>{3c63586d-7031-47b0-bb05-7f072ca2f2d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\maps">
+      <UniqueIdentifier>{0688947f-3943-4354-b688-277fd5ad7f54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\match">
+      <UniqueIdentifier>{654453d7-b175-4359-b888-68c81f2bd0e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\net">
+      <UniqueIdentifier>{c3ec0c82-216c-4841-bce1-3ee9eecfc06f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\online">
+      <UniqueIdentifier>{54ca3743-e9ed-49ca-a0a5-b0c1aabbefaf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\player">
+      <UniqueIdentifier>{d06cc2c1-d012-4f95-a8fb-fd1e982dd9e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\social">
+      <UniqueIdentifier>{7afd8419-7b9b-45e2-8ab8-123b90dfdee8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\stats">
+      <UniqueIdentifier>{88f6409e-8de0-401a-bc1e-37896ce8e7e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\ui">
+      <UniqueIdentifier>{18fdea69-1597-4e88-90a7-6b2a2d6b16f8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\console">
+      <UniqueIdentifier>{bfa01e9d-d81d-4633-917b-334c6d8d25d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\core">
+      <UniqueIdentifier>{aee56b94-90e7-4e71-ae87-2e38220c4272}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\input">
+      <UniqueIdentifier>{320fc9f1-e960-4f10-94fa-1566c39cab21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\gsc">
+      <UniqueIdentifier>{5cd39845-8b52-42e1-b122-4a780a13485e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\maps">
+      <UniqueIdentifier>{67c4e9db-b872-432e-b8cb-76338418fe0f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\match">
+      <UniqueIdentifier>{5954f12d-7382-457b-8d3c-3cbfc31bf198}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\net">
+      <UniqueIdentifier>{d9a0a83b-46df-4632-9e0c-88d354de47fe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\online">
+      <UniqueIdentifier>{656cc969-56ed-49d4-9839-07befdb42770}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\player">
+      <UniqueIdentifier>{9a1fff30-7e48-42f6-aadb-328a96ea2d6e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\social">
+      <UniqueIdentifier>{a48ab615-79b5-4013-a828-50fec8ab278a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\stats">
+      <UniqueIdentifier>{948c80a2-0eb4-4839-9c95-094d25056bc9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\ui">
+      <UniqueIdentifier>{815901ec-ba79-42e8-b896-6f4ca133a706}</UniqueIdentifier>
+    </Filter>
     <Filter Include="source\data\S1\localize">
       <UniqueIdentifier>{632e1fbd-608c-4ef9-abdd-e71de06e8de1}</UniqueIdentifier>
     </Filter>
@@ -24,12 +225,6 @@
     </Filter>
     <Filter Include="source\headers\SHARED\gsc\Reader">
       <UniqueIdentifier>{f4777946-59b3-42ec-b44a-6fc19d56c11c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\TITLES\IW6\gsc">
-      <UniqueIdentifier>{2715a3a9-653e-447e-9ab2-739a650ac973}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\TITLES\S1\gsc">
-      <UniqueIdentifier>{5a1c0d3e-7b2f-4e61-9c84-2d6f1e9a0b31}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\SHARED\gsc">
       <UniqueIdentifier>{d7188745-0837-41db-8e74-05e5b2ded72f}</UniqueIdentifier>
@@ -76,17 +271,11 @@
     <Filter Include="source\TITLES\H1">
       <UniqueIdentifier>{55684871-23ce-4232-83b9-cfeaa68acaf0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\H1\console">
-      <UniqueIdentifier>{594b7b88-9110-4268-a3c3-9efa9c5fd063}</UniqueIdentifier>
-    </Filter>
     <Filter Include="source\TITLES\H1\core">
       <UniqueIdentifier>{c439a976-207c-4fb5-a12d-a4fbdc83574c}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\headers\TITLES\H1">
       <UniqueIdentifier>{38b83efb-4dc8-43fa-858b-77c9d1000912}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\headers\TITLES\H1\console">
-      <UniqueIdentifier>{afb04051-ccae-44bd-80ae-89230ccf8ab8}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\headers\TITLES\H1\core">
       <UniqueIdentifier>{55203eab-582e-4afc-a904-7aed338f2ab6}</UniqueIdentifier>
@@ -109,9 +298,6 @@
     <Filter Include="source\headers\TITLES\S1">
       <UniqueIdentifier>{aba88593-5e5a-4188-a8ef-2a521d462632}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\S1\console">
-      <UniqueIdentifier>{4ecf1b5b-dcf7-41a9-b04f-ef671aadd9ea}</UniqueIdentifier>
-    </Filter>
     <Filter Include="source\TITLES\S1\core">
       <UniqueIdentifier>{f460b612-04d7-43cd-97ca-ebd05efe4a03}</UniqueIdentifier>
     </Filter>
@@ -123,9 +309,6 @@
     </Filter>
     <Filter Include="source\headers\TITLES\S1\net">
       <UniqueIdentifier>{31d46e44-7361-4f41-880c-955288569f2d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\headers\TITLES\S1\console">
-      <UniqueIdentifier>{cd937c1d-d79a-4072-9339-20345e7c2304}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\headers\TITLES\S1\core">
       <UniqueIdentifier>{14bc18c8-1db0-41c3-9fbd-7d569ec1f1e6}</UniqueIdentifier>
@@ -178,17 +361,11 @@
     <Filter Include="source\headers\TITLES\IW6\core">
       <UniqueIdentifier>{0e12240e-d8e4-4b1a-807c-c5b3ba7c2654}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\headers\TITLES\IW6\console">
-      <UniqueIdentifier>{0872baac-bfcb-4052-a83a-927da5eb2764}</UniqueIdentifier>
-    </Filter>
     <Filter Include="source\headers\TITLES\IW6\ui">
       <UniqueIdentifier>{1e767173-e8f4-49ca-9fe0-536b5d18cfe9}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\TITLES\IW6\core">
       <UniqueIdentifier>{ca4f0496-e1b9-4aa9-b295-770cafda57fe}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="source\TITLES\IW6\console">
-      <UniqueIdentifier>{f9c86229-e94b-492c-8438-06f8f363a10c}</UniqueIdentifier>
     </Filter>
     <Filter Include="source\TITLES\IW6\ui">
       <UniqueIdentifier>{e1236e39-eafe-4e67-b3e8-d9e64cb29de9}</UniqueIdentifier>
@@ -313,9 +490,6 @@
     <Filter Include="source\data\S1\emblems">
       <UniqueIdentifier>{7930c65e-f019-45f3-afb9-41cdf2f06ead}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\H1\gsc">
-      <UniqueIdentifier>{cf09ec48-4b9f-4a6a-a895-68b3b2de6713}</UniqueIdentifier>
-    </Filter>
     <Filter Include="source\headers\TITLES\H1\gsc">
       <UniqueIdentifier>{6ef214db-2305-4b4a-9aab-59beb45011a2}</UniqueIdentifier>
     </Filter>
@@ -361,43 +535,334 @@
     <Filter Include="source\headers\SHARED\console\commands">
       <UniqueIdentifier>{addff9c3-c406-45fe-b097-c75adda20f01}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\IW6\console\commands">
-      <UniqueIdentifier>{ec8c49d7-9a65-4c75-ae3e-99ad0796c2de}</UniqueIdentifier>
+    <Filter Include="source\TITLES\T7\console\cheats">
+      <UniqueIdentifier>{e5b78598-60ea-4cbb-b6c7-1469a40e6f13}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\headers\TITLES\IW6\console\commands">
-      <UniqueIdentifier>{a9789595-2472-443c-909a-ff39753616d4}</UniqueIdentifier>
+    <Filter Include="source\TITLES\T7\console\commands">
+      <UniqueIdentifier>{a1ce20a9-bb3e-4778-be68-b896f3aa822c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\H1\console\commands">
-      <UniqueIdentifier>{cea03785-9b25-4ad8-92fb-b921914af25f}</UniqueIdentifier>
+    <Filter Include="source\data\SHARED\lua">
+      <UniqueIdentifier>{0a1debd0-84fa-4a7e-8673-d0bc48b6f523}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\headers\TITLES\H1\console\commands">
-      <UniqueIdentifier>{8465b849-6ef0-4c84-a349-aa6356095cf5}</UniqueIdentifier>
+    <Filter Include="source\data\SHARED\lua\browser">
+      <UniqueIdentifier>{55e10197-08e6-40c0-a6f9-8c11b9a2d20f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\TITLES\S1\console\commands">
-      <UniqueIdentifier>{a74dcb48-539e-47a6-8341-6c788684b776}</UniqueIdentifier>
+    <Filter Include="source\data\SHARED\lua\common">
+      <UniqueIdentifier>{1eefb253-a340-4528-9953-06e096e396d5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="source\headers\TITLES\S1\console\commands">
-      <UniqueIdentifier>{949041cd-66aa-4007-83e8-2d7232e22210}</UniqueIdentifier>
+    <Filter Include="source\data\SHARED\lua\keyboard">
+      <UniqueIdentifier>{c721baaf-5c0d-46fc-b718-0888ce4eb542}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\SHARED\lua\menus">
+      <UniqueIdentifier>{5b44489e-32ea-43aa-aabb-230036ac0cb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\SHARED\lua\options">
+      <UniqueIdentifier>{82c3d458-b7e4-4257-9637-7c0c30a114ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\SHARED\lua\stats">
+      <UniqueIdentifier>{859378c8-e15a-467b-a35b-786e17d9cb0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\console\commands">
+      <UniqueIdentifier>{1469fd88-e69d-4674-bf18-cb6bfef33daf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\download">
+      <UniqueIdentifier>{758d0339-0e9d-4c19-8ab2-672c6631986a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\steam">
+      <UniqueIdentifier>{f231892b-498b-4b0b-9dda-7338415f7ef8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\download">
+      <UniqueIdentifier>{d7119308-ab46-400d-83e6-ed6556407e42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\download">
+      <UniqueIdentifier>{6f39be42-90d3-45de-b929-fae4a6c4a917}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\steam">
+      <UniqueIdentifier>{8bd283a7-270a-4bf7-b5b6-e1cca25dea56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\download">
+      <UniqueIdentifier>{debf0558-e9e4-4042-821f-07d8aaecb90d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lua\compat">
+      <UniqueIdentifier>{a8ca92a6-2c37-4e84-b4ab-99aa871730a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\SHARED\update">
+      <UniqueIdentifier>{826bb0b2-fb5f-480c-a4b8-ffdc870af504}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\SHARED\update">
+      <UniqueIdentifier>{829dce53-82c6-4738-a4fc-0a5db1a3e97f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\TITLES\T7\workshop">
+      <UniqueIdentifier>{58ec80f7-41ff-45bb-b50c-00eb8a0f0211}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\headers\TITLES\T7\workshop">
+      <UniqueIdentifier>{31e61c85-1cb1-4626-a447-4e14bb8a5408}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\data\T7\lui\pc">
+      <UniqueIdentifier>{14cc52db-eec3-496e-b71e-a5b707909415}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="source\TITLES\S1\gsc\names_ps4.cpp">
-      <Filter>source\TITLES\S1\gsc</Filter>
+    <ClCompile Include="source\TITLES\T7\core\title.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\H1\gsc\names_ps4.cpp">
-      <Filter>source\TITLES\H1\gsc</Filter>
+    <ClCompile Include="source\TITLES\T7\console\console.cpp">
+      <Filter>source\TITLES\T7\console</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\gsc\gsc.cpp">
-      <Filter>source\TITLES\S1\gsc</Filter>
+    <ClCompile Include="source\TITLES\T7\ui\overlay.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\H1\gsc\gsc.cpp">
-      <Filter>source\TITLES\H1\gsc</Filter>
+    <ClCompile Include="source\TITLES\T7\online\psn.cpp">
+      <Filter>source\TITLES\T7\online</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\gsc\names_ps4.cpp">
-      <Filter>source\TITLES\IW6\gsc</Filter>
+    <ClCompile Include="source\TITLES\T7\online\demonware.cpp">
+      <Filter>source\TITLES\T7\online</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\gsc\gsc.cpp">
-      <Filter>source\TITLES\IW6\gsc</Filter>
+    <ClCompile Include="source\TITLES\T7\stats\storage.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\stats\unlock.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\graphics.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\match\playlists.cpp">
+      <Filter>source\TITLES\T7\match</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\lua.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\name_checks.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\social\voice.cpp">
+      <Filter>source\TITLES\T7\social</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\servers.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\social\chat.cpp">
+      <Filter>source\TITLES\T7\social</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\stats\truestats.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\stats\rounds.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\stats\loot.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\identity.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\emblems.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\support.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\quit.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\dvar_pool.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\images.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\menu_pictures.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\name.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\localize.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\clanname.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\bgb.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\users.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\splitscreen.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\stats\statsync.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\connect.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\wire.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\host.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\lan.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\player\profiles.cpp">
+      <Filter>source\TITLES\T7\player</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\input\usercmd.cpp">
+      <Filter>source\TITLES\T7\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\enginelog.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\match\bgcache.cpp">
+      <Filter>source\TITLES\T7\match</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\pc_lui.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermaps.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonescan.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonestream.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonepatch.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\parallel.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\pcpatch.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zone_check.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\pcwalk.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\pcwalk_index.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\pcwalk_tables.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\gsc\compile.cpp">
+      <Filter>source\TITLES\T7\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\gsc\scripts.cpp">
+      <Filter>source\TITLES\T7\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\gsc.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\gsc_tables.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\gnm.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\xpak.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\havok.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\builtins.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\match\bgorder.cpp">
+      <Filter>source\TITLES\T7\match</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\join.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\snapshot.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\frame.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\crash.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\text.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\input\kbm.cpp">
+      <Filter>source\TITLES\T7\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\input\gamepad.cpp">
+      <Filter>source\TITLES\T7\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\input\padbinds.cpp">
+      <Filter>source\TITLES\T7\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\input\autorun.cpp">
+      <Filter>source\TITLES\T7\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\dvar.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\pcwalk_tables_ps4.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_image.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_material.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_globals.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_misc.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_stream.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_techset.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_world.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_xmodel.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonebuild.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonebuild_rewrite.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\sound.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zoneload.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonepage.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zonecache.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\streamhook.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\port_sanim.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\gsc\titles.cpp">
       <Filter>source\SHARED\gsc</Filter>
@@ -426,6 +891,237 @@
     <ClCompile Include="source\TITLES\IW6\ui\colors.cpp">
       <Filter>source\TITLES\IW6\ui</Filter>
     </ClCompile>
+    <ClInclude Include="source\headers\TITLES\T7\core\title.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\addresses.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\console.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\overlay.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\command_shared.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\online\psn.hpp">
+      <Filter>source\headers\TITLES\T7\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\online\demonware.hpp">
+      <Filter>source\headers\TITLES\T7\online</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\storage.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\unlock.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\graphics.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\match\playlists.hpp">
+      <Filter>source\headers\TITLES\T7\match</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\lua.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\name_checks.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\social\voice.hpp">
+      <Filter>source\headers\TITLES\T7\social</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\servers.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\social\chat.hpp">
+      <Filter>source\headers\TITLES\T7\social</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\truestats.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\rounds.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\loot.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\identity.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\emblems.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\support.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\quit.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\dvar_pool.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\images.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\menu_pictures.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\name.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\localize.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\clanname.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\bgb.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\users.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\splitscreen.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\statsync.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\connect.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\wire.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\host.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\lan.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\player\profiles.hpp">
+      <Filter>source\headers\TITLES\T7\player</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\input\usercmd.hpp">
+      <Filter>source\headers\TITLES\T7\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\enginelog.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\match\bgcache.hpp">
+      <Filter>source\headers\TITLES\T7\match</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\pc_lui.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\usermaps.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zonescan.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zonestream.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zonepatch.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\pcpatch.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zone_check.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\parallel.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\pcwalk.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\gsc\compile.hpp">
+      <Filter>source\headers\TITLES\T7\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\gsc\scripts.hpp">
+      <Filter>source\headers\TITLES\T7\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\gsc.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\gnm.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\xpak.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\havok.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\builtins.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\match\bgorder.hpp">
+      <Filter>source\headers\TITLES\T7\match</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\join.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\snapshot.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\frame.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\crash.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\text.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\input\kbm.hpp">
+      <Filter>source\headers\TITLES\T7\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\input\gamepad.hpp">
+      <Filter>source\headers\TITLES\T7\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\input\padbinds.hpp">
+      <Filter>source\headers\TITLES\T7\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\input\autorun.hpp">
+      <Filter>source\headers\TITLES\T7\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\input\kbm_strings.hpp">
+      <Filter>source\headers\TITLES\T7\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\includes.hpp">
+      <Filter>source\headers\TITLES\T7</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\dvar.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\port.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zonebuild.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\sound.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zoneload.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zonepage.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zonecache.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\streamhook.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\SHARED\gsc\Formats\Container.h">
       <Filter>source\headers\SHARED\gsc\Formats</Filter>
     </ClInclude>
@@ -447,23 +1143,8 @@
     <ClInclude Include="source\headers\SHARED\gsc\Reader\IW.h">
       <Filter>source\headers\SHARED\gsc\Reader</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\gsc\gsc.hpp">
-      <Filter>source\headers\TITLES\S1\gsc</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\gsc\gsc.hpp">
-      <Filter>source\headers\TITLES\H1\gsc</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\gsc\Console.h">
-      <Filter>source\headers\TITLES\S1\gsc</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\gsc\Console.h">
-      <Filter>source\headers\TITLES\H1\gsc</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\gsc\gsc.hpp">
-      <Filter>source\headers\TITLES\IW6\gsc</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\gsc\Console.h">
-      <Filter>source\headers\TITLES\IW6\gsc</Filter>
+    <ClInclude Include="source\headers\SHARED\gsc\Writer\T7.h">
+      <Filter>source\headers\SHARED\gsc\Writer</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\gsc\Writer\Writer.h">
       <Filter>source\headers\SHARED\gsc\Writer</Filter>
@@ -591,16 +1272,541 @@
     <ClInclude Include="source\headers\TITLES\IW6\ui\colors.hpp">
       <Filter>source\headers\TITLES\IW6\ui</Filter>
     </ClInclude>
+    <None Include="source\data\T7\lua\common\hooks.lua">
+      <Filter>source\data\T7\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\common\log.lua">
+      <Filter>source\data\T7\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\common\pc.lua">
+      <Filter>source\data\T7\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\common\text.lua">
+      <Filter>source\data\T7\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\black_market.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\cards.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\challenges.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\leave.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\lobby_driver.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\loot.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\match_credit.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\match_dvars.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\notify.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\online.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\chat.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\hud_console.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\progression.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\quit.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\pause_social.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\pause_bgb.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\media.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\splitscreen.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\install.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\loading\custom.lua">
+      <Filter>source\data\T7\lua\loading</Filter>
+    </None>
+    <None Include="source\data\T7\lua\loading\screen.lua">
+      <Filter>source\data\T7\lua\loading</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\run.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\scoreboard.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\setup.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\stats_read.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\choices.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\console_rows.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\ensure.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\options.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\pc_menu.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\pc_setup.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\preview.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\reset.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\settings.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\start.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\tabs.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\graphics\widgets.lua">
+      <Filter>source\data\T7\lua\graphics</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\barracks.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\black_market.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\buttons.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\challenges.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\cookbook.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\core.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\filter_menu.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\hide.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\motd.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\mods.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\identity.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\menu_buttons.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\servers.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\start.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\start_tabs.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\update.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\chat.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\click.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\controls.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\cursor.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\hover.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\menu_hooks.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\pc_util.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\popups.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\craft.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\profile.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\prompts.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\roots.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\setup.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mouse\widgets.lua">
+      <Filter>source\data\T7\lua\mouse</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\button.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\core.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\datasources.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\menu.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\options.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\toggles.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\bgcache\events_mp.txt">
+      <Filter>source\data\T7\bgcache</Filter>
+    </None>
+    <None Include="source\data\T7\bgcache\events_zm.txt">
+      <Filter>source\data\T7\bgcache</Filter>
+    </None>
+    <None Include="source\data\T7\bgcache\menus_mp.txt">
+      <Filter>source\data\T7\bgcache</Filter>
+    </None>
+    <None Include="source\data\T7\bgcache\menus_zm.txt">
+      <Filter>source\data\T7\bgcache</Filter>
+    </None>
+    <None Include="source\data\T7\console_names.txt">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\playlists.txt">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\pc_keys.bin">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\pc_shader_globals.bin">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\stock_image_sizes.bin">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\pssl_passes.lzma">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\localize\browser.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\controls.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\emblems.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\graphics.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\lobby.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\maps.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\social.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\stats.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\zombies.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\localize\mods.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\lui\mods\menumodsload.lua">
+      <Filter>source\data\T7\lui\mods</Filter>
+    </None>
+    <None Include="source\data\T7\lui\mods\widgetmodsload.lua">
+      <Filter>source\data\T7\lui\mods</Filter>
+    </None>
+    <None Include="source\data\T7\lui\mods\entrymodsload.lua">
+      <Filter>source\data\T7\lui\mods</Filter>
+    </None>
+    <None Include="source\data\T7\codx_bgb.gsc">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\T7\emblems\codx_ps4.emblem">
+      <Filter>source\data\T7\emblems</Filter>
+    </None>
+    <None Include="source\data\T7\emblems\codx_ps5.emblem">
+      <Filter>source\data\T7\emblems</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\cursor.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\checkerboard.png">
+      <Filter>source\data\T7\assets</Filter>
+    </None>
+    <None Include="source\data\SHARED\codx_logo.png">
+      <Filter>source\data\SHARED</Filter>
+    </None>
+    <None Include="source\data\T7\assets\t7_icon_blackmarket_promo_watermelon_small.png">
+      <Filter>source\data\T7\assets</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\mousebuttonleft.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\mousebuttonright.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_ad_new_decal.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_chang_decal.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_color_mixer.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_color_picker.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_copy_layer.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_cut_layer.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_fixed_scale.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_flip_image.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_free_scale.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_gradient.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_linear_gradient.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_material_picker.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_move_layer_down.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_move_layer_up.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_new_layer.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_opacity.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_paste_layer.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_radial_gradient.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_rotate.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_solid_mode.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_swatches.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_toggle_blend.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_toggle_outline_fill.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_toggle_solid_fill.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\assets\pc\t7_pc_ps_menu_toggle_sticker.png">
+      <Filter>source\data\T7\assets\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\menus\lobby\common\lobbyserverbrowseronline.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\menus\lobby\common</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\menus\craft\emblemeditor\emblemeditor.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\menus\craft\emblemeditor</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\menus\craft\emblemeditor\emblemeditormaterialpicker.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\menus\craft\emblemeditor</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\horizontalscrollingtextbox_14pt.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\menus\startmenu\startmenu_options_graphiccontent_pc.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\menus\startmenu</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\footerbuttonprompt.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\fe_leftcontainer.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\attachmentcosmeticvariantselect.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\chooseclass.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\customclass.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\reticleselect.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\weaponcustomizationselect.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\weaponpreviewpane.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\chooseclass_classsettabwidget.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\chooseclassbuttonlist.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\chooseclasscpclient_ingame.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\weaponitemmodelwidgetnew.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\cac\cacutility.lua">
+      <Filter>source\data\T7\lui\cac</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\footerbuttondoubleprompts.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\keyprompt.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\craft\craftemblemeditmouseinstructions.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\craft</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\craft\craftactionbutton.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\craft</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\craft\craftactionslider.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\craft</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserbutton.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserdetails.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserflag.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserheader.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserheadericoncolumn.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserheadernamedcolumn.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserplayerrow.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserrow.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser\serverbrowserrowinternal.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\serverbrowser</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\t7\utility\pcutility.lua">
+      <Filter>source\data\T7\lui\ui\t7\utility</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\t7\utility\starterpackutility.lua">
+      <Filter>source\data\T7\lui\ui\t7\utility</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\utility\inputtextfield.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\utility</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\utility\textinputwidget.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\utility</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\hud\console\console.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\hud\console</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\hud\console\consoleentrycontainer.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\hud\console</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\hud\console\consoleentry.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\hud\console</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\hud\console\consoletext.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\hud\console</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\hud\console\consoleicon.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\hud\console</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\utility\keyboardinputoverlay.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\utility</Filter>
+    </None>
+    <None Include="source\data\T7\lui\ui\uieditor\widgets\pc\utility\starterpackwatermark.lua">
+      <Filter>source\data\T7\lui\ui\uieditor\widgets\pc\utility</Filter>
+    </None>
     <None Include="source\data\IW6\lua\menus\kbm.lua">
       <Filter>source\data\IW6\lua\menus</Filter>
     </None>
     <None Include="source\data\IW6\lua\menus\killstreaks.lua">
-      <Filter>source\data\IW6\lua\menus</Filter>
-    </None>
-    <None Include="source\data\IW6\lua\menus\browser_rows.lua">
-      <Filter>source\data\IW6\lua\menus</Filter>
-    </None>
-    <None Include="source\data\IW6\lua\menus\browser_menu.lua">
       <Filter>source\data\IW6\lua\menus</Filter>
     </None>
     <None Include="source\data\IW6\lua\menus\stats_menu.lua">
@@ -636,19 +1842,10 @@
     <ClCompile Include="source\TITLES\H1\ui\colors.cpp">
       <Filter>source\TITLES\H1\ui</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\H1\ui\chat.cpp">
-      <Filter>source\TITLES\H1\ui</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\H1\ui\kbm.cpp">
       <Filter>source\TITLES\H1\ui</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\H1\ui\cursor.cpp">
-      <Filter>source\TITLES\H1\ui</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\H1\ui\localize.cpp">
-      <Filter>source\TITLES\H1\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\ui\browser.cpp">
       <Filter>source\TITLES\H1\ui</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\H1\ui\graphics.cpp">
@@ -663,30 +1860,15 @@
     <ClInclude Include="source\headers\TITLES\H1\ui\colors.hpp">
       <Filter>source\headers\TITLES\H1\ui</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\ui\chat.hpp">
-      <Filter>source\headers\TITLES\H1\ui</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\ui\kbm.hpp">
-      <Filter>source\headers\TITLES\H1\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\ui\cursor.hpp">
       <Filter>source\headers\TITLES\H1\ui</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\ui\localize.hpp">
       <Filter>source\headers\TITLES\H1\ui</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\ui\browser.hpp">
-      <Filter>source\headers\TITLES\H1\ui</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\ui\graphics.hpp">
       <Filter>source\headers\TITLES\H1\ui</Filter>
     </ClInclude>
-    <None Include="source\data\H1\lua\menus\browser_rows.lua">
-      <Filter>source\data\H1\lua\menus</Filter>
-    </None>
-    <None Include="source\data\H1\lua\menus\browser_menu.lua">
-      <Filter>source\data\H1\lua\menus</Filter>
-    </None>
     <None Include="source\data\H1\lua\menus\buttons.lua">
       <Filter>source\data\H1\lua\menus</Filter>
     </None>
@@ -702,11 +1884,20 @@
     <None Include="source\data\H1\cursor.png">
       <Filter>source\data\H1</Filter>
     </None>
-    <None Include="source\data\H1\vlobby.gsc">
+    <None Include="source\data\T7\gsc_opcodes.bin">
+      <Filter>source\data\T7</Filter>
+    </None>
+    <None Include="source\data\IW6\gsc_names.bin">
+      <Filter>source\data\IW6</Filter>
+    </None>
+    <None Include="source\data\S1\gsc_names.bin">
+      <Filter>source\data\S1</Filter>
+    </None>
+    <None Include="source\data\H1\gsc_names.bin">
       <Filter>source\data\H1</Filter>
     </None>
-    <None Include="source\data\H1\localize\keyboard.ini">
-      <Filter>source\data\H1\localize</Filter>
+    <None Include="source\data\H1\vlobby.gsc">
+      <Filter>source\data\H1</Filter>
     </None>
     <None Include="source\data\H1\lua\match\ranked.lua">
       <Filter>source\data\H1\lua\match</Filter>
@@ -718,12 +1909,6 @@
       <Filter>source\data\H1\lua\menus</Filter>
     </None>
     <None Include="source\data\H1\localize\menus.ini">
-      <Filter>source\data\H1\localize</Filter>
-    </None>
-    <None Include="source\data\H1\localize\options_video.ini">
-      <Filter>source\data\H1\localize</Filter>
-    </None>
-    <None Include="source\data\H1\localize\options_controls.ini">
       <Filter>source\data\H1\localize</Filter>
     </None>
     <None Include="source\data\H1\lua\menus\hooks.lua">
@@ -828,12 +2013,6 @@
     <None Include="source\data\S1\lua\menus\hooks.lua">
       <Filter>source\data\S1\lua\menus</Filter>
     </None>
-    <None Include="source\data\S1\lua\menus\browser_rows.lua">
-      <Filter>source\data\S1\lua\menus</Filter>
-    </None>
-    <None Include="source\data\S1\lua\menus\browser_menu.lua">
-      <Filter>source\data\S1\lua\menus</Filter>
-    </None>
     <None Include="source\data\SHARED\localize\browser.ini">
       <Filter>source\data\SHARED\localize</Filter>
     </None>
@@ -858,16 +2037,10 @@
     <ClCompile Include="source\TITLES\IW6\core\name.cpp">
       <Filter>source\TITLES\IW6\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\core\errors.cpp">
-      <Filter>source\TITLES\IW6\core</Filter>
-    </ClCompile>
     <ClInclude Include="source\headers\TITLES\IW6\core\users.hpp">
       <Filter>source\headers\TITLES\IW6\core</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\IW6\core\name.hpp">
-      <Filter>source\headers\TITLES\IW6\core</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\core\errors.hpp">
       <Filter>source\headers\TITLES\IW6\core</Filter>
     </ClInclude>
     <ClCompile Include="source\TITLES\IW6\stats\storage.cpp">
@@ -975,18 +2148,6 @@
     <ClInclude Include="source\headers\TITLES\IW6\core\engine.hpp">
       <Filter>source\headers\TITLES\IW6\core</Filter>
     </ClInclude>
-    <ClCompile Include="source\TITLES\IW6\console\console.cpp">
-      <Filter>source\TITLES\IW6\console</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\server.cpp">
-      <Filter>source\TITLES\IW6\console</Filter>
-    </ClCompile>
-    <ClInclude Include="source\headers\TITLES\IW6\console\console.hpp">
-      <Filter>source\headers\TITLES\IW6\console</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\server.hpp">
-      <Filter>source\headers\TITLES\IW6\console</Filter>
-    </ClInclude>
     <ClCompile Include="source\TITLES\IW6\ui\population.cpp">
       <Filter>source\TITLES\IW6\ui</Filter>
     </ClCompile>
@@ -1038,12 +2199,6 @@
     <ClCompile Include="source\SHARED\console\args.cpp">
       <Filter>source\SHARED\console</Filter>
     </ClCompile>
-    <ClCompile Include="source\SHARED\storage\block.cpp">
-      <Filter>source\SHARED\storage</Filter>
-    </ClCompile>
-    <ClCompile Include="source\SHARED\storage\cfg.cpp">
-      <Filter>source\SHARED\storage</Filter>
-    </ClCompile>
     <ClCompile Include="source\SHARED\memory\code.cpp">
       <Filter>source\SHARED\memory</Filter>
     </ClCompile>
@@ -1059,37 +2214,13 @@
     <ClCompile Include="source\SHARED\game\title.cpp">
       <Filter>source\SHARED\game</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\commands\commands.cpp">
-      <Filter>source\TITLES\H1\console\commands</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\commands\network.cpp">
-      <Filter>source\TITLES\H1\console\commands</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\commands\profile.cpp">
-      <Filter>source\TITLES\H1\console\commands</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\commands\ui.cpp">
-      <Filter>source\TITLES\H1\console\commands</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\server.cpp">
-      <Filter>source\TITLES\H1\console</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\H1\ui\fps.cpp">
       <Filter>source\TITLES\H1\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\dvar_names.cpp">
-      <Filter>source\TITLES\H1\console</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\console.cpp">
-      <Filter>source\TITLES\H1\console</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\H1\core\draw.cpp">
       <Filter>source\TITLES\H1\core</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\H1\core\engine.cpp">
-      <Filter>source\TITLES\H1\core</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\core\errors.cpp">
       <Filter>source\TITLES\H1\core</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\H1\core\frame.cpp">
@@ -1125,14 +2256,8 @@
     <ClCompile Include="source\TITLES\H1\online\unlock.cpp">
       <Filter>source\TITLES\H1\online</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\H1\online\stats.cpp">
-      <Filter>source\TITLES\H1\online</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\H1\online\depot.cpp">
       <Filter>source\TITLES\H1\online</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\H1\console\commands\stats.cpp">
-      <Filter>source\TITLES\H1\console\commands</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\H1\online\party.cpp">
       <Filter>source\TITLES\H1\online</Filter>
@@ -1149,9 +2274,6 @@
     <ClCompile Include="source\TITLES\S1\core\frame.cpp">
       <Filter>source\TITLES\S1\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\core\errors.cpp">
-      <Filter>source\TITLES\S1\core</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\S1\core\storage.cpp">
       <Filter>source\TITLES\S1\core</Filter>
     </ClCompile>
@@ -1164,12 +2286,6 @@
     <ClCompile Include="source\TITLES\S1\core\engine.cpp">
       <Filter>source\TITLES\S1\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\console.cpp">
-      <Filter>source\TITLES\S1\console</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\server.cpp">
-      <Filter>source\TITLES\S1\console</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\S1\ui\lua.cpp">
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
@@ -1177,9 +2293,6 @@
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\S1\ui\localize.cpp">
-      <Filter>source\TITLES\S1\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="source\TITLES\S1\ui\browser.cpp">
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\S1\net\netfields.cpp">
@@ -1195,6 +2308,9 @@
       <Filter>source\TITLES\H1\net</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\S1\net\events.cpp">
+      <Filter>source\TITLES\S1\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\net\glass.cpp">
       <Filter>source\TITLES\S1\net</Filter>
     </ClCompile>
     <ClCompile Include="source\TITLES\S1\net\usercmd.cpp">
@@ -1227,9 +2343,6 @@
     <ClCompile Include="source\TITLES\S1\ui\graphics.cpp">
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\ui\chat.cpp">
-      <Filter>source\TITLES\S1\ui</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\S1\ui\kbm.cpp">
       <Filter>source\TITLES\S1\ui</Filter>
     </ClCompile>
@@ -1248,9 +2361,6 @@
     <ClCompile Include="source\TITLES\S1\online\unlock.cpp">
       <Filter>source\TITLES\S1\online</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\online\stats.cpp">
-      <Filter>source\TITLES\S1\online</Filter>
-    </ClCompile>
     <ClCompile Include="source\TITLES\S1\online\loot.cpp">
       <Filter>source\TITLES\S1\online</Filter>
     </ClCompile>
@@ -1265,9 +2375,6 @@
     </ClCompile>
     <ClCompile Include="source\SHARED\net\fragments.cpp">
       <Filter>source\SHARED\net</Filter>
-    </ClCompile>
-    <ClCompile Include="source\SHARED\overlay\commands.cpp">
-      <Filter>source\SHARED\overlay</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\input\pad.cpp">
       <Filter>source\SHARED\input</Filter>
@@ -1288,9 +2395,6 @@
       <Filter>source\SHARED\console</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\console\webconsole.cpp">
-      <Filter>source\SHARED\console</Filter>
-    </ClCompile>
-    <ClCompile Include="source\SHARED\console\system.cpp">
       <Filter>source\SHARED\console</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\console\edit.cpp">
@@ -1416,11 +2520,32 @@
     <ClCompile Include="source\SHARED\core\utilities.cpp">
       <Filter>source\SHARED\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\third_party\minhook\hde64.c">
+    <ClCompile Include="source\third_party\minhook\src\hde\hde64.c">
       <Filter>source\third_party\minhook</Filter>
     </ClCompile>
     <ClCompile Include="source\third_party\7zip\C\LzmaDec.c">
       <Filter>source\third_party\7zip</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\7zip\C\Xxh64.c">
+      <Filter>source\third_party\7zip</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\7zip\C\ZstdDec.c">
+      <Filter>source\third_party\7zip</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\xz\src\liblzma\common\common.c">
+      <Filter>source\third_party\xz\src\liblzma\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\xz\src\liblzma\common\filter_common.c">
+      <Filter>source\third_party\xz\src\liblzma\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\xz\src\liblzma\common\filter_decoder.c">
+      <Filter>source\third_party\xz\src\liblzma\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\xz\src\liblzma\lz\lz_decoder.c">
+      <Filter>source\third_party\xz\src\liblzma\lz</Filter>
+    </ClCompile>
+    <ClCompile Include="source\third_party\xz\src\liblzma\lzma\lzma_decoder.c">
+      <Filter>source\third_party\xz\src\liblzma\lzma</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\core\embed.cpp">
       <Filter>source\SHARED\core</Filter>
@@ -1437,16 +2562,10 @@
     <ClCompile Include="source\SHARED\image\bc.cpp">
       <Filter>source\SHARED\image</Filter>
     </ClCompile>
-    <ClCompile Include="source\SHARED\codec\deflate.cpp">
-      <Filter>source\SHARED\codec</Filter>
-    </ClCompile>
     <ClCompile Include="source\SHARED\codec\flac.cpp">
       <Filter>source\SHARED\codec</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\shader\dxbc.cpp">
-      <Filter>source\SHARED\shader</Filter>
-    </ClCompile>
-    <ClCompile Include="source\SHARED\shader\dxbc_text.cpp">
       <Filter>source\SHARED\shader</Filter>
     </ClCompile>
     <ClCompile Include="source\SHARED\shader\gcn.cpp">
@@ -1503,52 +2622,499 @@
     <ClCompile Include="source\SHARED\console\commands\commands.cpp">
       <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\commands\network.cpp">
-      <Filter>source\TITLES\IW6\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\answers.cpp">
+      <Filter>source\SHARED\console</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\commands\stats.cpp">
-      <Filter>source\TITLES\IW6\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\log.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\commands\ui.cpp">
-      <Filter>source\TITLES\IW6\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\overlay.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\commands\profile.cpp">
-      <Filter>source\TITLES\IW6\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\system.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\IW6\console\commands\commands.cpp">
-      <Filter>source\TITLES\IW6\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\network.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\commands\network.cpp">
-      <Filter>source\TITLES\S1\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\profile.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\commands\stats.cpp">
-      <Filter>source\TITLES\S1\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\stats.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\commands\ui.cpp">
-      <Filter>source\TITLES\S1\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\commands\ui.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\commands\profile.cpp">
-      <Filter>source\TITLES\S1\console\commands</Filter>
+    <ClCompile Include="source\SHARED\console\output.cpp">
+      <Filter>source\SHARED\console</Filter>
     </ClCompile>
-    <ClCompile Include="source\TITLES\S1\console\commands\commands.cpp">
-      <Filter>source\TITLES\S1\console\commands</Filter>
+    <ClCompile Include="source\SHARED\game\clan.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\earned.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\errors.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\fastfiles.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\name.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\requests.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\sealed.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\signin.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\stats.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\unlock.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\users.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\gsc\tables.cpp">
+      <Filter>source\SHARED\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\input\cursor.cpp">
+      <Filter>source\SHARED\input</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\host.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\join.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\wire.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\fps.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\graphics.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\dvar_names.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\gsc.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\core\server.cpp">
+      <Filter>source\TITLES\H1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\core\gsc.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\IW6\core\server.cpp">
+      <Filter>source\TITLES\IW6\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\gsc.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\S1\core\server.cpp">
+      <Filter>source\TITLES\S1\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\args.cpp">
+      <Filter>source\TITLES\T7\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\bots.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\cheats.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\cycle.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\damage.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\forward.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\frame.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\give.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\move.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\players.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\ranking.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\scripts.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\think.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\cheats\weapons.cpp">
+      <Filter>source\TITLES\T7\console\cheats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\colors.cpp">
+      <Filter>source\TITLES\T7\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\assets.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\binds.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\chat.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\cheats.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\commands.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\controls.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\dvars.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\graphics.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\maps.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\network.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\players.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\profile.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\settings.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\stats.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\ui.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\weapons.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\dvars.cpp">
+      <Filter>source\TITLES\T7\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\registry.cpp">
+      <Filter>source\TITLES\T7\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\output.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\output_content.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\output_game.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\core\output_sound.cpp">
+      <Filter>source\TITLES\T7\core</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\stream_defer.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\stream_keys.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\stream_names.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\stream_records.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\stream_runs.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\stream_sources.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_checks.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_files.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_menu.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_scan.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_scripts.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_text.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\usermap_zones.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zone_convert.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zone_memory.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zone_records.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\zone_reserve.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\match\launch.cpp">
+      <Filter>source\TITLES\T7\match</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\join_maps.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\stats\loot_tables.cpp">
+      <Filter>source\TITLES\T7\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\loading_movie.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\lua_errors.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\lua_files.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\lua_scripts.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\motd_day.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\motd.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\pictures.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\dumpfile.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\codec\inflate.cpp">
+      <Filter>source\SHARED\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\aes.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\sha256.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\x25519.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\download\download.cpp">
+      <Filter>source\SHARED\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\download\fetch.cpp">
+      <Filter>source\SHARED\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\download\sources.cpp">
+      <Filter>source\SHARED\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\fileshare.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\http.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\tls.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\websocket.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\steam\depot.cpp">
+      <Filter>source\SHARED\steam</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\steam\protobuf.cpp">
+      <Filter>source\SHARED\steam</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\steam\session.cpp">
+      <Filter>source\SHARED\steam</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\storage\space.cpp">
+      <Filter>source\SHARED\storage</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\download\download.cpp">
+      <Filter>source\TITLES\T7\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\download\share.cpp">
+      <Filter>source\TITLES\T7\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\mod_zones.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\download\handover.cpp">
+      <Filter>source\TITLES\T7\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\download\lobby.cpp">
+      <Filter>source\TITLES\T7\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\mod_lua.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\custom_menus.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\guards.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\script_room.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\asset_room.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\ecdsa.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\authorities.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\net\certificate.cpp">
+      <Filter>source\SHARED\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\update\check.cpp">
+      <Filter>source\SHARED\update</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\update\handover.cpp">
+      <Filter>source\SHARED\update</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\update\release.cpp">
+      <Filter>source\SHARED\update</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\net\backlog.cpp">
+      <Filter>source\TITLES\T7\net</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\image\jpeg.cpp">
+      <Filter>source\SHARED\image</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\steam\workshop.cpp">
+      <Filter>source\SHARED\steam</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\workshop\installs.cpp">
+      <Filter>source\TITLES\T7\workshop</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\workshop\pictures.cpp">
+      <Filter>source\TITLES\T7\workshop</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\workshop\workshop.cpp">
+      <Filter>source\TITLES\T7\workshop</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\image\gif.cpp">
+      <Filter>source\SHARED\image</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\workshop\settings.cpp">
+      <Filter>source\TITLES\T7\workshop</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\mod_list.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\mod_menus.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\mod_stack.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\mod_menu_zones.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\pool_room.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\gsc\detours.cpp">
+      <Filter>source\TITLES\T7\gsc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\crypto\rsa.cpp">
+      <Filter>source\SHARED\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\image\qr.cpp">
+      <Filter>source\SHARED\image</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\steam\account.cpp">
+      <Filter>source\SHARED\steam</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\steam\auth.cpp">
+      <Filter>source\SHARED\steam</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\workshop\account.cpp">
+      <Filter>source\TITLES\T7\workshop</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\maps\table_text.cpp">
+      <Filter>source\TITLES\T7\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\cheats.cpp">
+      <Filter>source\SHARED\console</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\assets.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\console\commands\cheats.cpp">
+      <Filter>source\SHARED\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\console\commands\mods.cpp">
+      <Filter>source\TITLES\T7\console\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\game\players.cpp">
+      <Filter>source\SHARED\game</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\T7\ui\render_size.cpp">
+      <Filter>source\TITLES\T7\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\ui\render_scale.cpp">
+      <Filter>source\SHARED\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TITLES\H1\ui\render_scale.cpp">
+      <Filter>source\TITLES\H1\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\codec\lzma.cpp">
+      <Filter>source\SHARED\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\download\chunks.cpp">
+      <Filter>source\SHARED\download</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SHARED\core\build.cpp">
+      <Filter>source\SHARED\core</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="source\headers\includes.hpp">
+    <ClCompile Include="source\headers\includes.hpp">
       <Filter>source\headers</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="source\headers\SHARED\game\addresses.hpp">
       <Filter>source\headers\SHARED\game</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\console\args.hpp">
       <Filter>source\headers\SHARED\console</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\SHARED\storage\block.hpp">
-      <Filter>source\headers\SHARED\storage</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\SHARED\storage\cfg.hpp">
-      <Filter>source\headers\SHARED\storage</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\memory\code.hpp">
       <Filter>source\headers\SHARED\memory</Filter>
@@ -1565,29 +3131,8 @@
     <ClInclude Include="source\headers\SHARED\game\title.hpp">
       <Filter>source\headers\SHARED\game</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\commands\commands.hpp">
-      <Filter>source\headers\TITLES\H1\console\commands</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\commands\network.hpp">
-      <Filter>source\headers\TITLES\H1\console\commands</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\commands\profile.hpp">
-      <Filter>source\headers\TITLES\H1\console\commands</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\commands\ui.hpp">
-      <Filter>source\headers\TITLES\H1\console\commands</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\server.hpp">
-      <Filter>source\headers\TITLES\H1\console</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\ui\fps.hpp">
       <Filter>source\headers\TITLES\H1\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\dvar_names.hpp">
-      <Filter>source\headers\TITLES\H1\console</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\console.hpp">
-      <Filter>source\headers\TITLES\H1\console</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\core\addresses.hpp">
       <Filter>source\headers\TITLES\H1\core</Filter>
@@ -1596,9 +3141,6 @@
       <Filter>source\headers\TITLES\H1\core</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\core\engine.hpp">
-      <Filter>source\headers\TITLES\H1\core</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\core\errors.hpp">
       <Filter>source\headers\TITLES\H1\core</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\core\frame.hpp">
@@ -1634,14 +3176,8 @@
     <ClInclude Include="source\headers\TITLES\H1\online\unlock.hpp">
       <Filter>source\headers\TITLES\H1\online</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\online\stats.hpp">
-      <Filter>source\headers\TITLES\H1\online</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\online\depot.hpp">
       <Filter>source\headers\TITLES\H1\online</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\H1\console\commands\stats.hpp">
-      <Filter>source\headers\TITLES\H1\console\commands</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\H1\online\party.hpp">
       <Filter>source\headers\TITLES\H1\online</Filter>
@@ -1667,9 +3203,6 @@
     <ClInclude Include="source\headers\TITLES\S1\core\frame.hpp">
       <Filter>source\headers\TITLES\S1\core</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\core\errors.hpp">
-      <Filter>source\headers\TITLES\S1\core</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\core\storage.hpp">
       <Filter>source\headers\TITLES\S1\core</Filter>
     </ClInclude>
@@ -1682,12 +3215,6 @@
     <ClInclude Include="source\headers\TITLES\S1\core\engine.hpp">
       <Filter>source\headers\TITLES\S1\core</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\console.hpp">
-      <Filter>source\headers\TITLES\S1\console</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\server.hpp">
-      <Filter>source\headers\TITLES\S1\console</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\ui\lua.hpp">
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
@@ -1695,9 +3222,6 @@
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\ui\localize.hpp">
-      <Filter>source\headers\TITLES\S1\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\ui\browser.hpp">
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\net\join.hpp">
@@ -1733,6 +3257,9 @@
     <ClInclude Include="source\headers\TITLES\S1\net\events.hpp">
       <Filter>source\headers\TITLES\S1\net</Filter>
     </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\net\glass.hpp">
+      <Filter>source\headers\TITLES\S1\net</Filter>
+    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\net\usercmd.hpp">
       <Filter>source\headers\TITLES\S1\net</Filter>
     </ClInclude>
@@ -1743,9 +3270,6 @@
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\ui\graphics.hpp">
-      <Filter>source\headers\TITLES\S1\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\ui\chat.hpp">
       <Filter>source\headers\TITLES\S1\ui</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\ui\kbm.hpp">
@@ -1766,9 +3290,6 @@
     <ClInclude Include="source\headers\TITLES\S1\online\unlock.hpp">
       <Filter>source\headers\TITLES\S1\online</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\online\stats.hpp">
-      <Filter>source\headers\TITLES\S1\online</Filter>
-    </ClInclude>
     <ClInclude Include="source\headers\TITLES\S1\online\loot.hpp">
       <Filter>source\headers\TITLES\S1\online</Filter>
     </ClInclude>
@@ -1783,9 +3304,6 @@
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\net\fragments.hpp">
       <Filter>source\headers\SHARED\net</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\SHARED\overlay\commands.hpp">
-      <Filter>source\headers\SHARED\overlay</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\input\pad.hpp">
       <Filter>source\headers\SHARED\input</Filter>
@@ -1806,9 +3324,6 @@
       <Filter>source\headers\SHARED\console</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\console\webconsole.hpp">
-      <Filter>source\headers\SHARED\console</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\SHARED\console\system.hpp">
       <Filter>source\headers\SHARED\console</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\console\edit.hpp">
@@ -1943,7 +3458,7 @@
     <ClInclude Include="source\headers\SHARED\core\bytes.hpp">
       <Filter>source\headers\SHARED\core</Filter>
     </ClInclude>
-    <ClInclude Include="source\third_party\minhook\hde64.h">
+    <ClInclude Include="source\third_party\minhook\src\hde\hde64.h">
       <Filter>source\third_party\minhook</Filter>
     </ClInclude>
     <ClInclude Include="source\third_party\7zip\C\LzmaDec.h">
@@ -1958,7 +3473,10 @@
     <ClInclude Include="source\third_party\7zip\C\Compiler.h">
       <Filter>source\third_party\7zip</Filter>
     </ClInclude>
-    <ClInclude Include="source\third_party\minhook\table64.h">
+    <ClInclude Include="source\stubs\windows.h">
+      <Filter>source\stubs</Filter>
+    </ClInclude>
+    <ClInclude Include="source\third_party\minhook\src\hde\table64.h">
       <Filter>source\third_party\minhook</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\image\png.hpp">
@@ -1969,9 +3487,6 @@
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\image\bc.hpp">
       <Filter>source\headers\SHARED\image</Filter>
-    </ClInclude>
-    <ClInclude Include="source\headers\SHARED\codec\deflate.hpp">
-      <Filter>source\headers\SHARED\codec</Filter>
     </ClInclude>
     <ClInclude Include="source\headers\SHARED\codec\flac.hpp">
       <Filter>source\headers\SHARED\codec</Filter>
@@ -2030,35 +3545,347 @@
     <ClInclude Include="source\headers\SHARED\console\commands\commands.hpp">
       <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\commands\network.hpp">
-      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\core\log.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\commands\stats.hpp">
-      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\answers.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\commands\ui.hpp">
-      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\log.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\commands\profile.hpp">
-      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\overlay.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\IW6\console\commands\commands.hpp">
-      <Filter>source\headers\TITLES\IW6\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\system.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\commands\network.hpp">
-      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\network.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\commands\stats.hpp">
-      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\profile.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\commands\ui.hpp">
-      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\stats.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\commands\profile.hpp">
-      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\commands\ui.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
     </ClInclude>
-    <ClInclude Include="source\headers\TITLES\S1\console\commands\commands.hpp">
-      <Filter>source\headers\TITLES\S1\console\commands</Filter>
+    <ClInclude Include="source\headers\SHARED\console\output.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\clan.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\earned.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\errors.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\fastfiles.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\name.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\requests.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\sealed.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\signin.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\stats.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\unlock.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\users.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\gsc\tables.hpp">
+      <Filter>source\headers\SHARED\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\input\cursor.hpp">
+      <Filter>source\headers\SHARED\input</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\host.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\join.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\wire.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\fps.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\graphics.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\dvar_names.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\gsc.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\core\server.hpp">
+      <Filter>source\headers\TITLES\H1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\core\gsc.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\IW6\core\server.hpp">
+      <Filter>source\headers\TITLES\IW6\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\gsc.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\S1\core\server.hpp">
+      <Filter>source\headers\TITLES\S1\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\args.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\cheats.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\colors.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\assets.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\binds.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\chat.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\cheats.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\commands.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\controls.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\dvars.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\graphics.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\maps.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\network.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\players.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\profile.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\settings.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\stats.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\ui.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\weapons.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\dvars.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\registry.hpp">
+      <Filter>source\headers\TITLES\T7\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\core\output.hpp">
+      <Filter>source\headers\TITLES\T7\core</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\stream_internal.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\usermap_internal.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\zone_internal.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\match\launch.hpp">
+      <Filter>source\headers\TITLES\T7\match</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\join_maps.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\stats\loot_tables.hpp">
+      <Filter>source\headers\TITLES\T7\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\motd.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\pictures.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\dumpfile.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\codec\inflate.hpp">
+      <Filter>source\headers\SHARED\codec</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\aes.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\sha256.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\x25519.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\download\download.hpp">
+      <Filter>source\headers\SHARED\download</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\download\internal.hpp">
+      <Filter>source\headers\SHARED\download</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\fileshare.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\http.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\tls.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\websocket.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\steam\depot.hpp">
+      <Filter>source\headers\SHARED\steam</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\steam\protobuf.hpp">
+      <Filter>source\headers\SHARED\steam</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\steam\session.hpp">
+      <Filter>source\headers\SHARED\steam</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\storage\space.hpp">
+      <Filter>source\headers\SHARED\storage</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\download\download.hpp">
+      <Filter>source\headers\TITLES\T7\download</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\download\share.hpp">
+      <Filter>source\headers\TITLES\T7\download</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\download\lobby.hpp">
+      <Filter>source\headers\TITLES\T7\download</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\download\lobby_internal.hpp">
+      <Filter>source\headers\TITLES\T7\download</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\guards.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\ecdsa.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\authorities.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\net\certificate.hpp">
+      <Filter>source\headers\SHARED\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\update\release.hpp">
+      <Filter>source\headers\SHARED\update</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\update\update.hpp">
+      <Filter>source\headers\SHARED\update</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\net\backlog.hpp">
+      <Filter>source\headers\TITLES\T7\net</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\image\jpeg.hpp">
+      <Filter>source\headers\SHARED\image</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\steam\workshop.hpp">
+      <Filter>source\headers\SHARED\steam</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\workshop\internal.hpp">
+      <Filter>source\headers\TITLES\T7\workshop</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\workshop\workshop.hpp">
+      <Filter>source\headers\TITLES\T7\workshop</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\image\gif.hpp">
+      <Filter>source\headers\SHARED\image</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\workshop\settings.hpp">
+      <Filter>source\headers\TITLES\T7\workshop</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\mod_list.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\maps\asset_pools.hpp">
+      <Filter>source\headers\TITLES\T7\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\gsc\detours.hpp">
+      <Filter>source\headers\TITLES\T7\gsc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\crypto\rsa.hpp">
+      <Filter>source\headers\SHARED\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\image\qr.hpp">
+      <Filter>source\headers\SHARED\image</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\steam\account.hpp">
+      <Filter>source\headers\SHARED\steam</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\steam\auth.hpp">
+      <Filter>source\headers\SHARED\steam</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\cheats.hpp">
+      <Filter>source\headers\SHARED\console</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\assets.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\console\commands\cheats.hpp">
+      <Filter>source\headers\SHARED\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\console\commands\mods.hpp">
+      <Filter>source\headers\TITLES\T7\console\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\game\players.hpp">
+      <Filter>source\headers\SHARED\game</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\T7\ui\render_size.hpp">
+      <Filter>source\headers\TITLES\T7\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\ui\render_scale.hpp">
+      <Filter>source\headers\SHARED\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\TITLES\H1\ui\render_scale.hpp">
+      <Filter>source\headers\TITLES\H1\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\codec\lzma.hpp">
+      <Filter>source\headers\SHARED\codec</Filter>
+    </ClInclude>
+    <ClInclude Include="source\headers\SHARED\core\build.hpp">
+      <Filter>source\headers\SHARED\core</Filter>
     </ClInclude>
     <None Include=".gitignore" />
     <None Include=".gitmodules" />
@@ -2105,6 +3932,12 @@
     <None Include="source\stubs\libkernel_unity_stub_weak.a">
       <Filter>source\stubs</Filter>
     </None>
+    <None Include="tools\embed_layout.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\link_script.py">
+      <Filter>tools</Filter>
+    </None>
     <None Include="tools\downgrade_elf.py">
       <Filter>tools</Filter>
     </None>
@@ -2117,15 +3950,6 @@
     <None Include="tools\stamp_build.py">
       <Filter>tools</Filter>
     </None>
-    <None Include="source\data\S1\localize\options_video.ini">
-      <Filter>source\data\S1\localize</Filter>
-    </None>
-    <None Include="source\data\S1\localize\options_controls.ini">
-      <Filter>source\data\S1\localize</Filter>
-    </None>
-    <None Include="source\data\S1\localize\keyboard.ini">
-      <Filter>source\data\S1\localize</Filter>
-    </None>
     <None Include="tools\deploy.py">
       <Filter>tools</Filter>
     </None>
@@ -2137,6 +3961,405 @@
     </None>
     <None Include="source\data\web\console.js">
       <Filter>source\data\web</Filter>
+    </None>
+    <None Include="source\data\H1\localize\options.ini">
+      <Filter>source\data\H1\localize</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\browser.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\drops.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\featured.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\fresh_start.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\medals.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\pc_rows.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\pc_settings.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\play_online.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\H1\lua\menus\title.lua">
+      <Filter>source\data\H1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\browser.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\mods.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\pause.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\scoreboard.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\IW6\lua\menus\title.lua">
+      <Filter>source\data\IW6\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\localize\options.ini">
+      <Filter>source\data\S1\localize</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\daily.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\fresh_start.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\emblems.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\killstreaks.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\scoreboard.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\title.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\S1\lua\menus\unlocks.lua">
+      <Filter>source\data\S1\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\localize\options.ini">
+      <Filter>source\data\SHARED\localize</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\details.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\join.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\maps.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\menu.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\rows.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\servers.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\browser\text.lua">
+      <Filter>source\data\SHARED\lua\browser</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\common\errors.lua">
+      <Filter>source\data\SHARED\lua\common</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\common\text.lua">
+      <Filter>source\data\SHARED\lua\common</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\keyboard\binds.lua">
+      <Filter>source\data\SHARED\lua\keyboard</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\keyboard\modules.lua">
+      <Filter>source\data\SHARED\lua\keyboard</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\keyboard\prompts.lua">
+      <Filter>source\data\SHARED\lua\keyboard</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\keyboard\screen.lua">
+      <Filter>source\data\SHARED\lua\keyboard</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\menus\common.lua">
+      <Filter>source\data\SHARED\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\menus\mods.lua">
+      <Filter>source\data\SHARED\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\menus\motd.lua">
+      <Filter>source\data\SHARED\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\menus\pause.lua">
+      <Filter>source\data\SHARED\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\menus\requests.lua">
+      <Filter>source\data\SHARED\lua\menus</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\options\choices.lua">
+      <Filter>source\data\SHARED\lua\options</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\options\engine.lua">
+      <Filter>source\data\SHARED\lua\options</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\options\settings.lua">
+      <Filter>source\data\SHARED\lua\options</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\stats\challenges.lua">
+      <Filter>source\data\SHARED\lua\stats</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\stats\members.lua">
+      <Filter>source\data\SHARED\lua\stats</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\stats\menu.lua">
+      <Filter>source\data\SHARED\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\localize\arabic.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\lua\common\saves.lua">
+      <Filter>source\data\T7\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\chat_box.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\chat_feed.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\chat_natives.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\chat_rows.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_data.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_editor.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_install.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_menus.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_open.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_rows.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\class_select.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_api.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_details.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_footer.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_menu.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_rows.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_sort.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\browser_source.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\combat_record.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\filter_rows.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\mods_details.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\mods_menu.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\mods_rows.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\buttons.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\combat_record.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\core.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\description.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\focus.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\launch.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\list_bar.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\lobby_card.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\map_lists.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\map_values.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\marquee.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\missing_files.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\mp_maps.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\mp_tabs.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\refresh.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\type_tag.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\uninstall.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\mapselect\zm_tabs.lua">
+      <Filter>source\data\T7\lua\mapselect</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\values.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\lua\stats\weapons.lua">
+      <Filter>source\data\T7\lua\stats</Filter>
+    </None>
+    <None Include="source\data\T7\localize\download.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\download.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\launch_wait.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\player_cards.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\player_menu.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\players.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\game\notify_guard.lua">
+      <Filter>source\data\T7\lua\game</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\dll.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\engine.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\functions.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\globals.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\keyboards.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\modules.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\pc_flag.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\pc_util.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\setup.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\lua\compat\widgets.lua">
+      <Filter>source\data\T7\lua\compat</Filter>
+    </None>
+    <None Include="source\data\T7\localize\workshop.ini">
+      <Filter>source\data\T7\localize</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\workshop.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\workshop_cards.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\workshop_item.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\workshop_menu.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\SHARED\lua\common\lists.lua">
+      <Filter>source\data\SHARED\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\workshop_settings.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\choosecharacter_cardclickbutton.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\core_patch_pc_require.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\craftsideselectorbutton.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\keyboardtextfield.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\lobbymembermp45.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\lobbysteam.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\modsutility.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\serverbrowsercheckbox.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\serverbrowserfilters.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\serversettings.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\splitscreenlobbybuttonpc.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\tauntbindswidget.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lui\pc\tauntwidget.lua">
+      <Filter>source\data\T7\lui\pc</Filter>
+    </None>
+    <None Include="source\data\T7\lua\common\owned.lua">
+      <Filter>source\data\T7\lua\common</Filter>
+    </None>
+    <None Include="source\data\T7\lua\lobby\workshop_account.lua">
+      <Filter>source\data\T7\lua\lobby</Filter>
+    </None>
+    <None Include="source\data\T7\lua\common\wrappers.lua">
+      <Filter>source\data\T7\lua\common</Filter>
     </None>
   </ItemGroup>
 </Project>

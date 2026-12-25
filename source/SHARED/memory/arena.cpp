@@ -12,7 +12,6 @@
 static constexpr size_t MAP_GRANULE = 64 * 1024;
 
 static constexpr int MAX_CHUNKS = 64;
-static constexpr size_t MEASURE_CAP = 2048ull * 1024 * 1024;
 
 enum arena_kind_t
 {
@@ -155,17 +154,14 @@ static bool map_any(size_t wanted, size_t minimum, mapping_t* out)
     return (flexible >= floor && map_flexible(round_down(flexible < size ? flexible : size, MAP_GRANULE), out)) || map_direct(size, floor, out);
 }
 
-void arena_report(char* info, size_t info_size)
+static size_t measure_direct(int* pieces, size_t* biggest)
 {
-    size_t flexible = 0;
-    sceKernelAvailableFlexibleMemorySize(&flexible);
-
     arena_chunk_t chunks[MAX_CHUNKS];
     int count = 0;
     size_t total = 0;
     size_t largest = 0;
 
-    while (count < MAX_CHUNKS && total < MEASURE_CAP)
+    while (count < MAX_CHUNKS)
     {
         off_t start = 0;
         size_t size = 0;
@@ -187,6 +183,28 @@ void arena_report(char* info, size_t info_size)
     }
 
     release_chunks(chunks, count);
+    *pieces = count;
+    *biggest = largest;
+    return total;
+}
+
+size_t arena_direct_free()
+{
+    int count = 0;
+    size_t largest = 0;
+
+    return measure_direct(&count, &largest);
+}
+
+void arena_report(char* info, size_t info_size)
+{
+    size_t flexible = 0;
+    sceKernelAvailableFlexibleMemorySize(&flexible);
+
+    int count = 0;
+    size_t largest = 0;
+    const size_t total = measure_direct(&count, &largest);
+
     snprintf(info, info_size, "flexible memory free %zu MB, direct memory free %zu MB in %d piece(s), largest %zu MB, direct total %zu MB", flexible >> 20, total >> 20,
         count, largest >> 20, (size_t)sceKernelGetDirectMemorySize() >> 20);
 }
@@ -246,48 +264,29 @@ static void* spare_realloc(void* pointer, size_t size)
     return resized;
 }
 
-void arena_heap(arena_heap_t* out)
+void* arena_spare_alloc(size_t size)
 {
-    SceLibcMallocManagedSize stats;
-
-    SCE_LIBC_INIT_MALLOC_MANAGED_SIZE(stats);
-    memset(out, 0, sizeof(*out));
-    sceKernelAvailableFlexibleMemorySize(&out->flexible_free);
-
-    if (g_spare_ready)
-    {
-        spare_lock();
-        out->spare_used = g_spare.used;
-        out->spare_peak = g_spare.peak;
-        out->spare_capacity = g_spare.capacity;
-        spare_unlock();
-    }
-
-    if (malloc_stats_fast(&stats) != 0)
-        return;
-
-    out->known = true;
-    out->in_use = stats.currentInuseSize;
-    out->in_use_peak = stats.maxInuseSize;
-    out->system = stats.currentSystemSize;
-    out->system_peak = stats.maxSystemSize;
+    return spare_alloc(size);
 }
 
-void arena_heap_text(const arena_heap_t* heap, char* info, size_t info_size)
+bool arena_spare_owns(const void* pointer)
 {
-    char spare[96] = "";
+    return spare_owns(pointer);
+}
 
-    if (heap->spare_capacity)
-        snprintf(spare, sizeof(spare), "; CoD-x heap %zu of %zu MB in use (peak %zu MB)", heap->spare_used >> 20, heap->spare_capacity >> 20, heap->spare_peak >> 20);
+void arena_spare_free(void* pointer)
+{
+    spare_free(pointer);
+}
 
-    if (!heap->known)
-    {
-        snprintf(info, info_size, "C heap figures unavailable, flexible memory free %zu MB%s", heap->flexible_free >> 20, spare);
-        return;
-    }
+size_t arena_spare_room()
+{
+    return g_spare_ready ? g_spare.capacity - g_spare.used : 0;
+}
 
-    snprintf(info, info_size, "C heap %zu MB in use (peak %zu MB), %zu MB taken from the system (peak %zu MB), flexible memory free %zu MB%s", heap->in_use >> 20,
-        heap->in_use_peak >> 20, heap->system >> 20, heap->system_peak >> 20, heap->flexible_free >> 20, spare);
+void* arena_spare_realloc(void* pointer, size_t size)
+{
+    return spare_realloc(pointer, size);
 }
 
 bool arena_open(size_t wanted, size_t minimum, char* info, size_t info_size)
@@ -461,11 +460,6 @@ void arena_stop()
 bool arena_active()
 {
     return g_arena.active;
-}
-
-size_t arena_peak()
-{
-    return g_arena.heap.peak + g_arena.extra.peak;
 }
 
 size_t arena_capacity()

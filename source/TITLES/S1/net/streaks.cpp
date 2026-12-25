@@ -111,7 +111,7 @@ static bool build_binds()
     }
 
     if (matched != BIND_COMMANDS_CONSOLE || slots != (ACTION_SLOTS_CONSOLE + ACTION_SLOTS_PC_EXTRA) * 2)
-        printf("[streaks] only %d of %d binds and %d of %d action slots match the PC bind list, PC server scorestreaks are off\n", matched, BIND_COMMANDS_CONSOLE, slots, (ACTION_SLOTS_CONSOLE + ACTION_SLOTS_PC_EXTRA) * 2);
+        log_warning("connect", "scorestreaks are off on PC servers, the button list does not match");
 
     return matched == BIND_COMMANDS_CONSOLE && slots == (ACTION_SLOTS_CONSOLE + ACTION_SLOTS_PC_EXTRA) * 2;
 }
@@ -230,11 +230,11 @@ void s1_streaks_frame()
     streak_publish(value);
 }
 
-static int streak_slot_for(const uint8_t* ps, int slot)
+static int streak_slot_for(const uint8_t* ps, int slot, bool pad)
 {
     int extra = -1;
 
-    if (iw_kbm_active())
+    if (!pad)
     {
         if (slot == 0 || slot == 1)
             extra = slot;
@@ -259,6 +259,7 @@ static int64_t CL_ExecBinding_d(int64_t client, int64_t binding, int64_t key, in
 {
     const exec_binding_t original = (exec_binding_t)CL_ExecBinding_s;
     uint8_t* const ps = s1_netfields_pc_active() && client == 0 ? local_cg() : nullptr;
+    const bool pad = iw_key_is_pad((int)key);
     int slot = -1;
     int release = 0;
 
@@ -278,14 +279,14 @@ static int64_t CL_ExecBinding_d(int64_t client, int64_t binding, int64_t key, in
     if (slot < 0)
         return original(client, binding, key, time);
 
-    if (!release && (slot == 0 || slot == 1) && !iw_kbm_active() && console_slot_type(ps, slot) != ACTION_SLOT_WEAPON)
+    if (!release && (slot == 0 || slot == 1) && pad && console_slot_type(ps, slot) != ACTION_SLOT_WEAPON)
     {
         streak_track(ps);
         streak_cycle(slot == 0 ? 1 : -1);
         return original(client, binding, key, time);
     }
 
-    const int extra = release ? g_slot_held[slot] : streak_slot_for(ps, slot);
+    const int extra = release ? g_slot_held[slot] : streak_slot_for(ps, slot, pad);
 
     g_slot_held[slot] = release ? -1 : extra;
 

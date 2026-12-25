@@ -1,24 +1,16 @@
 #include "TITLES/IW6/includes.hpp"
 
-struct party_patch_t
-{
-    uintptr_t   address;
-    size_t      size;
-    const char* what;
+static const patch_row_t PARTY_PATCHES[] = {
+    { "PartyGo_sessionGate", iw6_addr::party::PartyGo_sessionGate, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "PartyGo_partyGate", iw6_addr::party::PartyGo_partyGate, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "Party_Launch_gate1", iw6_addr::party::Party_Launch_gate1, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "Party_Launch_gate2", iw6_addr::party::Party_Launch_gate2, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "Party_Launch_gate3", iw6_addr::party::Party_Launch_gate3, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "Party_Launch_gate4", iw6_addr::party::Party_Launch_gate4, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "LiveTask_failureCheck", iw6_addr::party::LiveTask_failureCheck, { 0xE9, 0x3E, 0x01, 0x00, 0x00, 0x90 }, 6, "starting a private match shows XBOXLIVE_LIVEERROR" },
+    { "SV_DirectConnect_partyCheck", iw6_addr::party::SV_DirectConnect_partyCheck, { 0xEB }, 1, "a hosted match rejects players" },
+    { "SV_DirectConnect_onlineCheck", iw6_addr::party::SV_DirectConnect_onlineCheck, { 0xEB }, 1, "a hosted match rejects players" },
 };
-
-static const party_patch_t PARTY_PATCHES[] = {
-    { iw6_addr::party::PartyGo_sessionGate, 2, "start match session flag" },
-    { iw6_addr::party::PartyGo_partyGate, 2, "start match party flag" },
-    { iw6_addr::party::Party_Launch_gate1, 2, "launch gate 1" },
-    { iw6_addr::party::Party_Launch_gate2, 2, "launch gate 2" },
-    { iw6_addr::party::Party_Launch_gate3, 2, "launch gate 3" },
-    { iw6_addr::party::Party_Launch_gate4, 2, "launch gate 4" },
-};
-
-static constexpr uint8_t NOPS[2] = { 0x90, 0x90 };
-static constexpr uint8_t TASK_FAILURE_QUIET[] = { 0xE9, 0x3E, 0x01, 0x00, 0x00, 0x90 };
-static constexpr uint8_t SHORT_JMP[] = { 0xEB };
 
 static constexpr size_t DVAR_VALUE = 16;
 static constexpr size_t SYNC_SLOT_INTS = 999;
@@ -88,29 +80,12 @@ bool iw6_party_install()
 {
     g_base = (uintptr_t)get_base_address();
 
-    for (const party_patch_t& patch : PARTY_PATCHES)
-    {
-        if (!patch_code(g_base + patch.address, NOPS, patch.size))
-            printf("[party] %s could not be patched\n", patch.what);
-    }
-
-    const bool quiet = patch_code(g_base + iw6_addr::party::LiveTask_failureCheck, TASK_FAILURE_QUIET, sizeof(TASK_FAILURE_QUIET));
-
-    if (!quiet)
-        printf("[party] the Demonware session task failure could not be quieted, a private match start shows XBOXLIVE_LIVEERROR\n");
-
-    const bool members = patch_code(g_base + iw6_addr::party::SV_DirectConnect_partyCheck, SHORT_JMP, sizeof(SHORT_JMP)) &&
-                         patch_code(g_base + iw6_addr::party::SV_DirectConnect_onlineCheck, SHORT_JMP, sizeof(SHORT_JMP));
-
-    if (!members)
-        printf("[party] the session member check could not be opened, the local server rejects players with EXE_ERR_UNREGISTERED_CONNECTION\n");
-
+    const bool patched = patch_rows_apply("party", PARTY_PATCHES);
     const bool sync = HOOK(CL_SyncSlot, g_base + iw6_addr::party::CL_SyncSlot);
-    const bool update = HOOK(Party_Update, g_base + iw6_addr::party::Party_Update);
-    const bool tick = update && HOOK(NP_Tick, g_base + iw6_addr::party::NP_Tick);
+    const bool tick = HOOK(Party_Update, g_base + iw6_addr::party::Party_Update) && HOOK(NP_Tick, g_base + iw6_addr::party::NP_Tick);
 
     if (!tick || !sync)
-        printf("[party] private match hooks failed: party update without Demonware %s, local sync slot fix %s\n", tick ? "on" : "FAILED", sync ? "on" : "FAILED");
+        log_warning("party", "the party update could not be hooked, private matches do not start");
 
-    return sync && tick && quiet && members;
+    return patched && sync && tick;
 }

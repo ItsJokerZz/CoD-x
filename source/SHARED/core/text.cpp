@@ -5,6 +5,47 @@ static constexpr uint32_t FNV32_PRIME = 16777619u;
 static constexpr uint64_t FNV64_OFFSET = 14695981039346656037ull;
 static constexpr uint64_t FNV64_PRIME = 1099511628211ull;
 
+struct kept_text_t
+{
+    kept_text_t* next;
+    size_t       length;
+    char         text[1];
+};
+
+static volatile int g_kept_lock = 0;
+static kept_text_t* g_kept = nullptr;
+
+const char* text_keep(const char* text, size_t length)
+{
+    if (!text || !length)
+        return "";
+
+    spin_lock(&g_kept_lock);
+
+    kept_text_t* kept = g_kept;
+
+    while (kept && (kept->length != length || memcmp(kept->text, text, length)))
+        kept = kept->next;
+
+    if (!kept)
+    {
+        kept = (kept_text_t*)pool_alloc(sizeof(kept_text_t) + length);
+
+        if (kept)
+        {
+            memcpy(kept->text, text, length);
+            kept->text[length] = 0;
+            kept->length = length;
+            kept->next = g_kept;
+            g_kept = kept;
+        }
+    }
+
+    spin_unlock(&g_kept_lock);
+
+    return kept ? kept->text : "";
+}
+
 static bool is_color_code(const char* text)
 {
     return text[0] == '^' && text[1] >= '0' && text[1] <= '9';
@@ -143,27 +184,6 @@ bool parse_int(const char* text, int64_t min, int64_t max, int64_t* out)
     return true;
 }
 
-bool parse_float(const char* text, float min, float max, float* out)
-{
-    if (!text || !out)
-        return false;
-
-    char* end = nullptr;
-    const float value = strtof(text, &end);
-
-    if (end == text)
-        return false;
-
-    while (is_whitespace(*end))
-        ++end;
-
-    if (*end || !(value >= min && value <= max))
-        return false;
-
-    *out = value;
-    return true;
-}
-
 int hex_digit(char c)
 {
     if (c >= '0' && c <= '9')
@@ -246,25 +266,6 @@ uint64_t fnv1a64(const void* data, size_t size)
     return hash;
 }
 
-size_t strip_color_codes(char* text)
-{
-    if (!text)
-        return 0;
-
-    size_t length = 0;
-
-    for (size_t i = 0; text[i]; ++i)
-    {
-        if (is_color_code(text + i))
-            ++i;
-        else
-            text[length++] = text[i];
-    }
-
-    text[length] = 0;
-    return length;
-}
-
 size_t text_visible_length(const char* text)
 {
     size_t length = 0;
@@ -289,4 +290,28 @@ void error_text(char* error, size_t size, const char* format, ...)
     va_start(args, format);
     vsnprintf(error, size, format, args);
     va_end(args);
+}
+
+bool base64_text(const uint8_t* data, size_t size, char* out, size_t capacity)
+{
+    static constexpr char LETTERS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    if ((size + 2) / 3 * 4 + 1 > capacity)
+        return false;
+
+    for (size_t i = 0; i < size; i += 3)
+    {
+        const uint32_t second = i + 1 < size ? data[i + 1] : 0;
+        const uint32_t third = i + 2 < size ? data[i + 2] : 0;
+        const uint32_t group = (uint32_t)data[i] << 16 | second << 8 | third;
+
+        *out++ = LETTERS[group >> 18];
+        *out++ = LETTERS[group >> 12 & 63];
+        *out++ = i + 1 < size ? LETTERS[group >> 6 & 63] : '=';
+        *out++ = i + 2 < size ? LETTERS[group & 63] : '=';
+    }
+
+    *out = 0;
+
+    return true;
 }

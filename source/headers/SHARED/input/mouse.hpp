@@ -10,5 +10,4 @@ struct mouse_record_t
 
 bool mouse_start();
 int mouse_poll(int32_t user, mouse_record_t* out, int max);
-bool mouse_connected();
 void mouse_stop();

@@ -24,7 +24,7 @@ bool random_bytes(void* out, size_t size)
     catch (...)
     {
         memset(bytes, 0, size);
-        printf("[random] std::random_device failed\n");
+        log_warning("random", "std::random_device failed");
         return false;
     }
 

@@ -4,7 +4,7 @@
 #include "SHARED/ui/browser.hpp"
 
 static constexpr int BROWSER_ROWS = 64;
-static constexpr uint64_t PUBLISH_SPACING_US = 500 * 1000;
+static constexpr uint64_t PUBLISH_SPACING_US = 200 * 1000;
 static constexpr uint16_t DEFAULT_PORT = 27016;
 static constexpr size_t DVAR_NAME = 32;
 
@@ -233,14 +233,14 @@ static void saved_save(const saved_list_t& saved)
     char text[32 * 26 + 8];
     size_t used = 0;
 
-    if (!g_iw->browser_file(saved.file, path, sizeof(path)))
+    if (!iw_user_file(saved.file, path, sizeof(path)))
         return;
 
     for (int i = 0; i < saved.count; ++i)
         used += (size_t)snprintf(text + used, sizeof(text) - used, "%s\n", saved.addresses[i]);
 
     if (!file_write_atomic(path, text, used))
-        printf("[browser] %s could not be saved\n", path);
+        log_warning("browser", "%s could not be saved", path);
 }
 
 static void saved_load(saved_list_t& saved, server_list_t* list)
@@ -251,7 +251,7 @@ static void saved_load(saved_list_t& saved, server_list_t* list)
 
     saved.count = 0;
 
-    if (g_iw->browser_file(saved.file, path, sizeof(path)) && file_read(path, text, sizeof(text) - 1, &size))
+    if (iw_user_file(saved.file, path, sizeof(path)) && file_read(path, text, sizeof(text) - 1, &size))
     {
         text[size] = 0;
 
@@ -311,7 +311,7 @@ static void handle_requests(server_list_t* list)
 
         saved_save(g_favorites);
         saved_publish(g_favorites);
-        printf("[browser] %s %s favorites\n", normalized, found >= 0 ? "removed from" : "added to");
+        log_info("browser", "%s %s favorites", normalized, found >= 0 ? "removed from" : "added to");
     }
 
     if (take_request(g_joined_request, value, sizeof(value)) && net_adr_normalize(value, DEFAULT_PORT, normalized, sizeof(normalized)))
@@ -321,7 +321,7 @@ static void handle_requests(server_list_t* list)
         saved_publish(g_recent);
     }
 
-    if (g_iw->browser_connect && take_request(g_connect_request, value, sizeof(value)) && net_adr_normalize(value, DEFAULT_PORT, normalized, sizeof(normalized)))
+    if (g_iw->browser_connects && take_request(g_connect_request, value, sizeof(value)) && net_adr_normalize(value, DEFAULT_PORT, normalized, sizeof(normalized)))
     {
         char password_dvar[DVAR_NAME];
         char password[64] = {};
@@ -329,8 +329,7 @@ static void handle_requests(server_list_t* list)
         sl_name(password_dvar, sizeof(password_dvar), "password");
         iw_dvar_text(iw_dvar_find(password_dvar), IW_DVAR_CURRENT, password, sizeof(password));
         set_dvar(password_dvar, "");
-        printf("[browser] joining %s%s\n", normalized, password[0] ? " with a password" : "");
-        g_iw->browser_connect(normalized, password);
+        iw_join_connect(normalized, password);
     }
 }
 
@@ -341,7 +340,7 @@ void iw_browser_frame()
     if (!list)
         return;
 
-    if (!g_saved_loaded && g_iw->user_ready())
+    if (!g_saved_loaded && iw_user_ready())
     {
         g_saved_loaded = true;
         saved_load(g_favorites, list);

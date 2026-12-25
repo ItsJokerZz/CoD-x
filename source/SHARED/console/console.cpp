@@ -2,6 +2,7 @@
 #include "SHARED/core/text.hpp"
 #include "SHARED/memory/arena.hpp"
 
+static constexpr char INTERNAL_PREFIX[] = "codx_";
 static constexpr int DEPTH_MAX = 8;
 static constexpr int INSPECT_IDLE = 0;
 static constexpr int INSPECT_QUEUED = 1;
@@ -10,6 +11,7 @@ static constexpr int INSPECT_DONE = 2;
 static constexpr int INSPECT_WAIT_MS = 600;
 static constexpr int INSPECT_FINISH_MS = 300;
 static constexpr char SECRET_COMMAND[] = "rcon";
+static constexpr int REPLY_THREADS = 16;
 
 struct console_binding_t
 {
@@ -18,6 +20,14 @@ struct console_binding_t
     bool              hidden;
     console_value_t   value;
     const char*       reset;
+};
+
+struct queued_line_t
+{
+    queued_line_t* next;
+    int            player;
+    bool           quiet;
+    char           text[1];
 };
 
 struct console_state_t
@@ -29,15 +39,11 @@ struct console_state_t
     console_enumerator_t enumerator;
     console_describer_t  describer;
     const char*       dictionary;
-    int               read;
+    queued_line_t*    first;
+    queued_line_t*    last;
     int               pending;
     int               selected;
     int               running;
-    int               write_at;
-    int               line_offsets[CONSOLE_QUEUE_SLOTS];
-    int               line_players[CONSOLE_QUEUE_SLOTS];
-    bool              line_quiet[CONSOLE_QUEUE_SLOTS];
-    char              bytes[CONSOLE_QUEUE_BYTES];
     int               handler_count;
     console_binding_t handlers[CONSOLE_HANDLERS_MAX];
 };
@@ -61,6 +67,7 @@ struct describe_mailbox_t
 static console_state_t g_console;
 static inspect_mailbox_t g_inspect;
 static describe_mailbox_t g_describe;
+static ScePthread volatile g_replying[REPLY_THREADS] = {};
 
 static int clamp_player(int player)
 {
@@ -244,7 +251,7 @@ bool console_command(const char* name, console_handler_t handler)
     spin_unlock(&g_console.lock);
 
     if (!ok)
-        printf("[commands] command table full, dropped %s\n", name);
+        log_warning("commands", "command table full, dropped %s", name);
 
     return ok;
 }
@@ -420,7 +427,6 @@ static int g_snapshot_lock = 0;
 static snapshot_text_t g_snapshot = {};
 static uint64_t g_snapshot_time = 0;
 static bool g_snapshot_ready = false;
-static bool g_snapshot_short_noted = false;
 
 static bool snapshot_room(snapshot_text_t& text, size_t needed)
 {
@@ -480,10 +486,6 @@ static void refresh_snapshot()
     {
         codx_free(text.data);
 
-        if (!g_snapshot_short_noted)
-            printf("[commands] out of memory for the command list the web console reads, the last one is kept\n");
-
-        g_snapshot_short_noted = true;
         return;
     }
 
@@ -558,11 +560,6 @@ void console_set_dictionary(const char* text)
     spin_unlock(&g_console.lock);
 }
 
-const char* console_dictionary()
-{
-    return g_console.dictionary;
-}
-
 struct enumerate_context_t
 {
     console_entry_t each;
@@ -574,6 +571,14 @@ static void enumerate_registered(const char* name, void* user)
     const enumerate_context_t* const context = (const enumerate_context_t*)user;
 
     context->each(name, !console_command_has_value(name), context->user);
+}
+
+static void enumerate_unregistered(const char* name, bool command, void* user)
+{
+    const enumerate_context_t* const context = (const enumerate_context_t*)user;
+
+    if (!find_handler(name) && strncasecmp(name, INTERNAL_PREFIX, sizeof(INTERNAL_PREFIX) - 1))
+        context->each(name, command, context->user);
 }
 
 void console_set_enumerator(console_enumerator_t enumerator)
@@ -627,13 +632,28 @@ void console_enumerate(console_entry_t each, void* user)
     const char* const dictionary = g_console.dictionary;
     spin_unlock(&g_console.lock);
 
+    enumerate_context_t context = { each, user };
+
     if (enumerator)
-        enumerator(each, user);
+        enumerator(enumerate_unregistered, &context);
     else
-        enumerate_dictionary(dictionary, each, user);
+        enumerate_dictionary(dictionary, enumerate_unregistered, &context);
+
+    console_names(enumerate_registered, &context);
+}
+
+void console_enumerate_dictionary(console_entry_t each, void* user)
+{
+    if (!each)
+        return;
+
+    spin_lock(&g_console.lock);
+    const char* const dictionary = g_console.dictionary;
+    spin_unlock(&g_console.lock);
 
     enumerate_context_t context = { each, user };
 
+    enumerate_dictionary(dictionary, enumerate_unregistered, &context);
     console_names(enumerate_registered, &context);
 }
 
@@ -702,25 +722,6 @@ void console_names(console_name_t each, void* user)
     }
 }
 
-static int queue_place(int need)
-{
-    if (!g_console.pending)
-        return need <= CONSOLE_QUEUE_BYTES ? 0 : -1;
-
-    const int read_at = g_console.line_offsets[g_console.read];
-    const int write_at = g_console.write_at;
-
-    if (write_at > read_at)
-    {
-        if (need <= CONSOLE_QUEUE_BYTES - write_at)
-            return write_at;
-
-        return need <= read_at ? 0 : -1;
-    }
-
-    return need <= read_at - write_at ? write_at : -1;
-}
-
 static bool push_line(const char* line, bool quiet, int player)
 {
     if (!line || !line[0])
@@ -728,35 +729,33 @@ static bool push_line(const char* line, bool quiet, int player)
 
     const size_t length = strlen(line);
 
-    if (length >= CONSOLE_LINE_MAX)
+    queued_line_t* const queued = (queued_line_t*)pool_alloc(sizeof(queued_line_t) + length);
+
+    if (!queued)
     {
-        printf("[commands] rejected a command longer than %u bytes\n", (unsigned)(CONSOLE_LINE_MAX - 1));
+        log_warning("commands", "a command was not run, there is no memory left for it");
         return false;
     }
 
+    queued->next = nullptr;
+    queued->quiet = quiet;
+    memcpy(queued->text, line, length + 1);
+
     spin_lock(&g_console.lock);
 
-    const int place = g_console.pending < CONSOLE_QUEUE_SLOTS ? queue_place((int)length + 1) : -1;
-    const bool room = place >= 0;
+    queued->player = player >= 0 ? clamp_player(player) : g_console.selected;
 
-    if (room)
-    {
-        const int slot = (g_console.read + g_console.pending) % CONSOLE_QUEUE_SLOTS;
+    if (g_console.last)
+        g_console.last->next = queued;
+    else
+        g_console.first = queued;
 
-        memcpy(g_console.bytes + place, line, length + 1);
-        g_console.write_at = place + (int)length + 1;
-        g_console.line_offsets[slot] = place;
-        g_console.line_players[slot] = player >= 0 ? clamp_player(player) : g_console.selected;
-        g_console.line_quiet[slot] = quiet;
-        ++g_console.pending;
-    }
+    g_console.last = queued;
+    ++g_console.pending;
 
     spin_unlock(&g_console.lock);
 
-    if (!room)
-        printf("[commands] queue full, command rejected\n");
-
-    return room;
+    return true;
 }
 
 bool console_push(const char* line)
@@ -777,6 +776,35 @@ bool console_push_player(const char* line, int player)
 int console_pending()
 {
     return g_console.pending;
+}
+
+bool console_replying()
+{
+    const ScePthread self = scePthreadSelf();
+
+    for (const ScePthread volatile& thread : g_replying)
+        if (thread == self)
+            return true;
+
+    return false;
+}
+
+console_reply_t::console_reply_t() : slot(-1)
+{
+    if (console_replying())
+        return;
+
+    const ScePthread self = scePthreadSelf();
+
+    for (int i = 0; i < REPLY_THREADS && slot < 0; ++i)
+        if (__sync_bool_compare_and_swap(&g_replying[i], (ScePthread) nullptr, self))
+            slot = i;
+}
+
+console_reply_t::~console_reply_t()
+{
+    if (slot >= 0)
+        g_replying[slot] = nullptr;
 }
 
 static bool run_line(const char* line, int player, bool quiet);
@@ -802,22 +830,15 @@ static bool run_line(const char* line, int player, bool quiet)
     while (length && is_whitespace(line[length - 1]))
         --length;
 
-    if (!length || length >= CONSOLE_LINE_MAX)
+    if (!length)
         return false;
 
-    char command[CONSOLE_LINE_MAX];
-
-    memcpy(command, line, length);
-    command[length] = 0;
+    const std::string text(line, length);
+    const char* const command = text.c_str();
 
     if (!quiet)
     {
-        const char* shown = is_secret(command) ? "rcon [redacted]" : command;
-        char echo[LINES_LEN];
-
-        printf("[console] %s\n", shown);
-        snprintf(echo, sizeof(echo), "]%s", shown);
-        overlay_add_line(echo);
+        log_command(is_secret(command) ? "rcon [redacted]" : command);
     }
 
     if (console_compound(command))
@@ -862,108 +883,44 @@ static bool run_line(const char* line, int player, bool quiet)
     return true;
 }
 
-bool console_run(const char* line)
-{
-    return run_line(line, g_console.selected, false);
-}
-
 int console_drain(int budget)
 {
     int ran = 0;
 
     for (; ran < budget; ++ran)
     {
-        char line[CONSOLE_LINE_MAX];
-
         spin_lock(&g_console.lock);
 
-        if (!g_console.pending)
+        queued_line_t* const queued = g_console.first;
+
+        if (queued)
         {
-            spin_unlock(&g_console.lock);
-            break;
+            g_console.first = queued->next;
+
+            if (!g_console.first)
+                g_console.last = nullptr;
+
+            --g_console.pending;
         }
-
-        const char* slot = g_console.bytes + g_console.line_offsets[g_console.read];
-        const int player = g_console.line_players[g_console.read];
-        const bool quiet = g_console.line_quiet[g_console.read];
-
-        memcpy(line, slot, strlen(slot) + 1);
-        g_console.read = (g_console.read + 1) % CONSOLE_QUEUE_SLOTS;
-        --g_console.pending;
 
         spin_unlock(&g_console.lock);
 
-        run_line(line, player, quiet);
+        if (!queued)
+            break;
+
+        if (queued->quiet)
+        {
+            run_line(queued->text, queued->player, true);
+        }
+        else
+        {
+            const console_reply_t reply;
+
+            run_line(queued->text, queued->player, false);
+        }
+
+        pool_free(queued);
     }
 
     return ran;
-}
-
-void console_reset()
-{
-    spin_lock(&g_console.lock);
-
-    g_console.executor = nullptr;
-    g_console.inspector = nullptr;
-    g_console.enumerator = nullptr;
-    g_console.describer = nullptr;
-    g_console.dictionary = nullptr;
-    g_console.read = 0;
-    g_console.pending = 0;
-    g_console.write_at = 0;
-    g_console.selected = 0;
-    g_console.running = 0;
-    g_console.handler_count = 0;
-    memset(g_console.handlers, 0, sizeof(g_console.handlers));
-
-    spin_unlock(&g_console.lock);
-}
-
-static bool mentions_error(const char* text)
-{
-    for (; *text; ++text)
-        if (!strncasecmp(text, "error", 5))
-            return true;
-
-    return false;
-}
-
-static void reply_with(const char* tag, const char* prefix, const char* format, va_list args)
-{
-    const int channel = prefix == CONSOLE_ERROR_PREFIX ? OVERLAY_CHANNEL_ERROR : OVERLAY_CHANNEL_DONTFILTER;
-    char body[160];
-    char text[176];
-
-    vsnprintf(body, sizeof(body), format, args);
-
-    if (prefix == CONSOLE_ERROR_PREFIX && mentions_error(body))
-        prefix = CONSOLE_ERROR_COLOR;
-
-    snprintf(text, sizeof(text), "%s%s", prefix, body);
-    printf("[%s] %s\n", tag, text);
-    overlay_add_line_channel(text, channel);
-}
-
-void console_reply(const char* tag, const char* format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    reply_with(tag, "", format, args);
-    va_end(args);
-}
-
-void console_error(const char* tag, const char* format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    reply_with(tag, CONSOLE_ERROR_PREFIX, format, args);
-    va_end(args);
-}
-
-void console_warning(const char* tag, const char* format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    reply_with(tag, CONSOLE_WARNING_PREFIX, format, args);
-    va_end(args);
 }

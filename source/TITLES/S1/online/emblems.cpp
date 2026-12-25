@@ -24,6 +24,7 @@ static constexpr size_t CONTROLLER_SLOTS = SLOT_COUNT * SLOT_SIZE;
 static constexpr size_t PATH_SIZE = 256;
 static constexpr char EMBLEMS_FOLDER[] = "emblems";
 static constexpr char EMBLEMS_FILE[] = "emblem_slots";
+static constexpr uint8_t SKIP_SAVED_UNLOCK[] = { 0x66, 0x0F, 0x1F, 0x44, 0x00, 0x00 };
 static constexpr size_t LIVE_USER_SIZE = 120;
 static constexpr size_t SAVED_SIZE = CONTROLLER_SLOTS + sizeof(int32_t);
 static constexpr int FRAMES_BETWEEN_CARDS = 300;
@@ -37,7 +38,7 @@ static void* UI_DrawEmblem_s = nullptr;
 static bool g_clear_busy = false;
 static bool g_slots_loaded = false;
 static int g_card_frames = 0;
-static void* Emblem_IsIconUnlocked_s = nullptr;
+static void* Emblem_IsIconLocked_s = nullptr;
 static void* Emblem_IsIconAvailable_s = nullptr;
 
 static uintptr_t base()
@@ -111,7 +112,7 @@ static bool slots_path(char* out, size_t size)
     char folder[PATH_SIZE];
     char sub[PATH_SIZE];
 
-    if (!data_user_folder(s1_user_id(), folder, sizeof(folder)))
+    if (!data_user_folder(iw_user_id(), folder, sizeof(folder)))
         return false;
 
     if (snprintf(sub, sizeof(sub), "%s/%s", folder, EMBLEMS_FOLDER) >= (int)sizeof(sub) || !(dir_exists(sub) || dir_make_all(sub)))
@@ -136,7 +137,7 @@ static void save_slots(uint32_t controller)
     memcpy(file + CONTROLLER_SLOTS, &g_active_slot, sizeof(g_active_slot));
 
     if (!file_write_atomic(path, file, SAVED_SIZE))
-        printf("[emblems] could not save the emblem slots to %s\n", path);
+        log_warning("emblems", "your emblems could not be saved to %s", path);
 
     codx_free(file);
 }
@@ -165,17 +166,10 @@ static void load_slots()
 
             if (g_active_slot < 0 || (uint32_t)g_active_slot >= SLOT_COUNT)
                 g_active_slot = (int32_t)CODX_SLOT;
-
-            int used = 0;
-
-            for (uint32_t slot = 0; slot < CODX_SLOT; ++slot)
-                used += slots[slot * SLOT_SIZE + SLOT_USED] ? 1 : 0;
-
-            printf("[emblems] loaded %d saved emblem(s) from %s\n", used, path);
         }
         else
         {
-            printf("[emblems] %s is not a CoD-x emblem file (%zu bytes), the slots stay empty\n", path, read);
+            log_warning("emblems", "%s is damaged, your saved emblems are not loaded", path);
         }
     }
 
@@ -212,9 +206,12 @@ static void refresh_card(uint32_t controller)
     ((emblem_card_t)(base() + s1_addr::emblems::Emblem_SetPlayercardCache))(controller, slot, 0, entry);
 }
 
-static bool Emblem_IsIconUnlocked_d(uint32_t controller, int16_t icon)
+static bool Emblem_IsIconLocked_d(uint32_t controller, int16_t icon)
 {
-    return true;
+    if (s1_unlock_emblems())
+        return false;
+
+    return ((bool (*)(uint32_t, int16_t))Emblem_IsIconLocked_s)(controller, icon);
 }
 
 static bool Emblem_IsIconAvailable_d(uint32_t controller, int16_t icon)
@@ -391,11 +388,14 @@ bool s1_emblems_install()
         && HOOK(Cmd_EmblemDelete_f, base() + s1_addr::emblems::Cmd_EmblemDelete_f)
         && HOOK(Emblem_SetActive, base() + s1_addr::emblems::Emblem_SetActive)
         && HOOK(UI_DrawEmblem, base() + s1_addr::emblems::UI_DrawEmblem)
-        && HOOK(Emblem_IsIconUnlocked, base() + s1_addr::emblems::Emblem_IsIconUnlocked)
+        && HOOK(Emblem_IsIconLocked, base() + s1_addr::emblems::Emblem_IsIconLocked)
         && HOOK(Emblem_IsIconAvailable, base() + s1_addr::emblems::Emblem_IsIconAvailable);
 
     if (!hooked)
-        printf("[emblems] the emblem hooks failed, emblems stay hidden\n");
+        log_warning("emblems", "emblems may stay hidden, some functions could not be hooked");
+
+    if (!patch_code(base() + s1_addr::emblems::Emblem_IsIconLocked_savedUnlock, SKIP_SAVED_UNLOCK, sizeof(SKIP_SAVED_UNLOCK)) || !patch_code(base() + s1_addr::emblems::LiveStorage_IsItemUnlockedFromTable_savedUnlock, SKIP_SAVED_UNLOCK, sizeof(SKIP_SAVED_UNLOCK)))
+        log_warning("emblems", "emblems and calling cards may show unlocked without their challenge");
 
     return hooked;
 }

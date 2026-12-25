@@ -35,7 +35,7 @@ static void clock_load()
 
     if (!seal_open(CLOCK_SEAL, CLOCK_OWNER, sealed, sealed_size, (uint8_t*)text, sizeof(text) - 1, &size))
     {
-        printf("[clock] %s is not a valid sealed file, timers start from the console clock\n", path);
+        log_warning("clock", "%s is not a valid sealed file, timers start from the console clock", path);
         return;
     }
 

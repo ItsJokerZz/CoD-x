@@ -29,12 +29,10 @@ bool iw_localize_install(const char* const* files, int count, const char* const*
         g_ready = localize_load(files[i], FALLBACK_SECTION) && g_ready;
 
     if (!g_ready)
-        printf("[localize] some CoD-x strings did not load, menus may show raw keys\n");
+        log_warning("localize", "some CoD-x strings did not load, menus may show raw keys");
 
     return g_ready;
 }
-
-using set_dvar_string_t = void (*)(const char* dvar, const char* value);
 
 static void update_motd()
 {
@@ -56,10 +54,7 @@ static void update_motd()
     if (iw_dvar_text(iw_dvar_find(MOTD_DVAR), IW_DVAR_CURRENT, current, sizeof(current)) && !strcmp(current, motd))
         return;
 
-    if (g_iw->set_dvar_string)
-        g_iw->set_dvar_string(MOTD_DVAR, motd);
-    else
-        ((set_dvar_string_t)((uintptr_t)get_base_address() + g_iw->Dvar_SetStringByName))(MOTD_DVAR, motd);
+    iw_set_dvar(MOTD_DVAR, motd);
 }
 
 void iw_localize_frame()
@@ -84,8 +79,6 @@ void iw_localize_frame()
     {
         str_copy(g_shown, sizeof(g_shown), section);
         localize_select(section);
-
-        printf("[localize] using the %s strings\n", localize_section());
     }
 
     update_motd();

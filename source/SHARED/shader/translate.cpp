@@ -2536,6 +2536,91 @@ static bool build_ps(tx_context_t* ctx, uint32_t code_bytes)
     return true;
 }
 
+static bool same_text(const char* a, const char* b, bool any_case)
+{
+    if (!a || !b)
+        return false;
+
+    for (;; ++a, ++b)
+    {
+        char x = *a;
+        char y = *b;
+
+        if (any_case)
+        {
+            x = x >= 'A' && x <= 'Z' ? (char)(x + 32) : x;
+            y = y >= 'A' && y <= 'Z' ? (char)(y + 32) : y;
+        }
+
+        if (x != y)
+            return false;
+
+        if (!x)
+            return true;
+    }
+}
+
+static bool cbuffer_variable(const dxbc_rdef_t* rdef, const char* buffer, const char* variable, uint32_t* offset)
+{
+    for (uint32_t i = 0; i < rdef->buffer_count; ++i)
+    {
+        dxbc_cbuffer_t cb;
+
+        if (!dxbc_rdef_cbuffer(rdef, i, &cb) || !same_text(cb.name, buffer, false))
+            continue;
+
+        for (uint32_t v = 0; v < cb.variable_count; ++v)
+        {
+            dxbc_variable_t var;
+
+            if (dxbc_rdef_variable(rdef, &cb, v, &var) && same_text(var.name, variable, false))
+            {
+                *offset = var.offset;
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+static void scan_oit(tx_context_t* ctx, const dxbc_container_t* container)
+{
+    const dxbc_chunk_t* chunk = dxbc_find_chunk(container, DXBC_TAG_RDEF);
+    dxbc_rdef_t rdef;
+
+    if (!chunk || !dxbc_parse_rdef(chunk, &rdef))
+        return;
+
+    for (uint32_t i = 0; i < rdef.binding_count; ++i)
+    {
+        dxbc_binding_t b;
+
+        if (!dxbc_rdef_binding(&rdef, i, &b) || b.bind_point > 255)
+            continue;
+
+        uint32_t offset = 0;
+
+        if (b.type == 0 && same_text(b.name, "LightingGlobals", false) && cbuffer_variable(&rdef, "LightingGlobals", "oitMaxEntries", &offset) && offset % 4 == 0)
+        {
+            ctx->oit_entries = true;
+            ctx->oit_entries_cb = (uint8_t)b.bind_point;
+            ctx->oit_entries_dword = offset / 4;
+        }
+        else if (b.type == 0 && same_text(b.name, "$Globals", false) && cbuffer_variable(&rdef, "$Globals", "zFeatherComputeSprites", &offset) && offset % 4 == 0)
+        {
+            ctx->oit_feather = true;
+            ctx->oit_feather_cb = (uint8_t)b.bind_point;
+            ctx->oit_feather_dword = offset / 4;
+        }
+        else if (b.type >= 4 && b.type <= 11 && same_text(b.name, "gOit_Pixels", true))
+        {
+            ctx->oit_pixels = true;
+            ctx->oit_pixels_uav = (uint8_t)b.bind_point;
+        }
+    }
+}
+
 static bool translate(tx_context_t* ctx, const void* data, size_t size)
 {
     dxbc_container_t container;
@@ -2559,6 +2644,8 @@ static bool translate(tx_context_t* ctx, const void* data, size_t size)
 
     if ((isgn && !dxbc_parse_signature(isgn, &ctx->inputs)) || (osgn && !dxbc_parse_signature(osgn, &ctx->outputs)))
         return tx_fail(ctx, TRANSLATE_BAD_INPUT, "signature does not parse");
+
+    scan_oit(ctx, &container);
 
     if (ctx->program.stage != DXBC_STAGE_VS && ctx->program.stage != DXBC_STAGE_PS)
         return tx_fail(ctx, TRANSLATE_UNSUPPORTED, "only vertex and pixel shaders are translated");

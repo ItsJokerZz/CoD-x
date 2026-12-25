@@ -18,7 +18,73 @@ along with this program; see the file COPYING. If not, see
 
 # Changelog
 
-Every release of CoD-x, newest first. Changes apply to every supported game on both consoles unless marked **Ghosts**, **AW**, **MWR**, **PS4** or **PS5**.
+Every release of CoD-x, newest first. Changes apply to every supported game on both consoles unless marked **Ghosts**, **AW**, **MWR**, **BO3**, **PS4** or **PS5**.
+
+<details>
+<summary><strong>v4.00</strong></summary>
+
+Black Ops III joins Ghosts, Advanced Warfare and Modern Warfare Remastered.
+
+### Black Ops III (T7)
+
+- **BO3:** Black Ops III on version 1.33 is now supported. Join BOIII servers in Multiplayer and Zombies from the server browser, and host matches BOIII players can join. It comes with PC custom maps and mods, a Workshop menu to install them on the console, downloads of missing maps and mods when you join, the STATS menu, an offline Black Market, all DLC map packs, keyboard and mouse, PC options, PC-style chat, host commands, GSC scripts, the console and the FPS counter. See [T7.md](docs/T7.md).
+
+### Client
+
+- CoD-x updates itself. Every time a game starts it asks GitHub for the latest release, and a newer one is downloaded to `/data/CoD-x/latest.elf`, checked, and used the next time a game starts. The `CoD-x.sprx` you installed stays as it is, and takes over again if it is the newer one, or if a game fails to start twice with the downloaded one. `auto_update 0` turns this off for every game, and you are then only told that a new version is out.
+- Every game is still in the one `CoD-x.sprx`, but only the running game's built-in files and buffers take memory, so each game has more memory free than before.
+- The web console keeps working after the console wakes from rest mode, instead of needing a game restart.
+- **MWR:** On PS4, the game no longer crashes when you enter multiplayer. Preparing its GSC scripts used up the last of the game's memory ([#15](https://github.com/ItsJokerZz/CoD-x/issues/15)).
+- Config files have no size limit any more. Only the first 32 lines used to count, so binds and settings after them were lost in a long `binds.cfg` or `config.cfg`. Long lines, lines with many words, long key binds and any number of keyboard and mouse binds are kept too.
+
+### Console
+
+- The console shows what the game itself prints and the answers to the commands you type, like on PC. What CoD-x writes about its own work goes to `logs/current.txt` only.
+- `dvarDump [filter]` and `commandDump [filter]` list every dvar or command with that text in its name, in every game.
+- Every game now has the same console commands. See [the list](docs/client.md#console-commands).
+- **Ghosts**, **AW**, **MWR:** New commands for a match you host with `sv_cheats 1`: `god`, `demigod`, `notarget`, `noclip`, `ufo`, `give`, `take` and `drop`. Players who join can use them too. `player_sustainAmmo 1` keeps everyone's ammo from running out.
+- **Ghosts**, **AW**, **MWR:** `kill`, `muteclient`, `unmuteclient`, `echo`, `dvarlist`, `cmdlist`, `listassetpool` and `findasset`.
+- **MWR:** `lui_restart` reloads the menus.
+
+### Servers and hosting
+
+- The server list fills much faster. Servers are asked quicker and only once, a lost answer is asked for again, and a master server that does not answer no longer holds up the search.
+- **Ghosts**, **AW:** Text in the server browser is larger, the same size as in the other games.
+- **Ghosts**, **AW:** On PC servers, the D-pad always controls your scorestreaks when you press it on the controller. With a keyboard or mouse plugged in, a press right after using either one could count as a keyboard key and do nothing.
+- **MWR:** Joining a server on a Variety Map Pack map you don't have says the map is missing and stops there, instead of connecting and failing with a weapon index mismatch.
+- **MWR:** The game no longer crashes when the server changes map while you are still loading in.
+- **MWR:** Find Game no longer opens to an empty grey screen when CoD-x was loaded after the game had already started ([#18](https://github.com/ItsJokerZz/CoD-x/issues/18)).
+- **AW:** In Exo Zombies on PC servers, turning on the generator no longer freezes or crashes the game ([#17](https://github.com/ItsJokerZz/CoD-x/issues/17)).
+
+### Splitscreen
+
+- **Ghosts**, **AW**, **MWR:** A second player on their own PlayStation user can join your lobby or private match without PlayStation Network, with their own stats, classes, unlocks, name and clan tag. See [Splitscreen](docs/client.md#splitscreen).
+
+### Stats and progression
+
+- **AW:** Emblem icons, calling cards and other challenge rewards stay locked until you finish the challenge, like online, instead of always being unlocked. This also relocks rewards that older CoD-x versions saved as unlocked in your stats.
+- **AW:** New Unlock Emblems and Unlock Calling Cards toggles in the STATS menu unlock them and show only the challenges behind them as complete. Turning on Unlock Challenges turns both on.
+- **AW:** Fresh Start in the Operator menu, under Prestige, once you are ready to prestige. It resets your stats to prestige 0, level 1 without restarting the game. Your clan tag, supply drops and their items stay.
+
+### Menus
+
+- The message of the day shows the CoD-x logo.
+- **AW:** The message of the day shows once a day, instead of every time the game starts.
+- **MWR:** The server browser, MODS menu and map selection go around at both ends while you hold the direction. Holding down used to stop at the last row until you let go and pressed again.
+
+### Mods
+
+- In the MODS menu, X loads the selected mod or unloads it if it is the loaded one, and the button says which. Square deletes a mod and Triangle refreshes the list, the same in every game.
+- **AW**, **MWR:** The MODS menu scrolls when you have more than 12 mods, instead of running off the bottom of the screen.
+
+### Graphics
+
+- **Ghosts**, **AW:** More video settings in the PC options, as in Modern Warfare Remastered: render resolution, texture resolution, normal and specular maps, shadow map resolution, shadowed lights, model detail, volumetric lighting and FXAA sharpness. Render resolution changes right away up to 100%, more needs a PS4 Pro or PS5 and `vid_restart`.
+- **MWR:** Render resolution changes right away up to 100%, only more than that still needs `vid_restart`.
+- **Ghosts:** Dynamic light limit and bullet impacts are in the video settings too.
+- **AW:** Subsurface scattering quality, distortion effects, tonemapping and tessellation are in the video settings too.
+
+</details>
 
 <details>
 <summary><strong>v3.00</strong></summary>

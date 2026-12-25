@@ -61,6 +61,10 @@ static int32_t find_cb_row(tx_context_t* ctx, uint32_t cb, uint32_t row)
     return -1;
 }
 
+static constexpr uint32_t OIT_NODES = 9;
+static constexpr uint32_t OIT_COUNT_MASK = 0xFFFF;
+static constexpr uint32_t OIT_FEATHER_SHIFT = 16;
+
 static tx_resource_t* find_resource(tx_context_t* ctx, uint8_t kind, uint32_t reg)
 {
     for (uint32_t i = 0; i < ctx->resource_count; ++i)
@@ -283,6 +287,9 @@ static tx_value_t component(tx_context_t* ctx, const dxbc_operand_t* o, uint32_t
 
         const uint32_t cb = (uint32_t)o->index[0];
         uint32_t dword = 0;
+
+        if (ctx->oit_entries && cb == ctx->oit_entries_cb && 4 * (uint32_t)o->index[1] + sel == ctx->oit_entries_dword)
+            return constant(OIT_NODES);
 
         if (!tx_cb_dword(ctx, cb, 4 * (uint32_t)o->index[1] + sel, &dword))
             return constant(0);
@@ -2625,6 +2632,32 @@ static bool lower_atomic_iadd(tx_context_t* ctx, const dxbc_instruction_t* ins)
     gcn_image_t args = {};
 
     tx_mov_v(ctx, vdata, int_value(ctx, v, 0));
+
+    const bool oit = ctx->oit_pixels && u->index[0] == ctx->oit_pixels_uav;
+
+    if (oit && ctx->oit_feather)
+    {
+        const tx_resource_t* globals = find_resource(ctx, TX_RES_CBUFFER, ctx->oit_feather_cb);
+        uint32_t dword = 0;
+
+        if (globals && globals->used && tx_cb_dword(ctx, ctx->oit_feather_cb, ctx->oit_feather_dword, &dword))
+        {
+            const uint32_t s = tx_scratch_s(ctx);
+            const uint32_t flag = tx_scratch_v(ctx, 1, 1);
+
+            tx_s_buffer_load(ctx, GCN_S_BUFFER_LOAD_DWORD, s, tx_resident(ctx, globals), dword, 1);
+
+            const tx_value_t low[2] = { constant(1), tx_value_t{ gcn_s(s), 0 } };
+            tx_valu(ctx, vop2(GCN_V_AND_B32), flag, low, 2, 0, 0, false);
+
+            const tx_value_t shifted[2] = { constant(OIT_FEATHER_SHIFT), vreg(flag) };
+            tx_valu(ctx, vop2(GCN_V_LSHLREV_B32), flag, shifted, 2, 0, 0, false);
+
+            const tx_value_t merged[2] = { vreg(flag), vreg(vdata) };
+            tx_valu(ctx, vop2(GCN_V_OR_B32), vdata, merged, 2, 0, 0, false);
+        }
+    }
+
     args.vdata = (uint8_t)vdata;
     args.vaddr = (uint8_t)vaddr;
     args.srsrc = tx_resident(ctx, res);
@@ -2651,6 +2684,12 @@ static bool lower_atomic_iadd(tx_context_t* ctx, const dxbc_instruction_t* ins)
 
     if (!returns)
         return !ctx->failed;
+
+    if (oit)
+    {
+        const tx_value_t count[2] = { constant(OIT_COUNT_MASK), vreg(vdata) };
+        tx_valu(ctx, vop2(GCN_V_AND_B32), vdata, count, 2, 0, 0, false);
+    }
 
     for (uint32_t c = 0; c < 4; ++c)
     {

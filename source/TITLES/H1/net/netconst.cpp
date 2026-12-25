@@ -7315,13 +7315,11 @@ static void use_pc_lists()
 
     *state() = 1;
 
-    if (file)
-        printf("[netconst] PC net constant strings in use for %s\n", map);
-    else
-        printf("[netconst] no PC net constant strings for %s, this console's map lists are used\n", map[0] ? map : "an unknown map");
+    if (!file)
+        log_info("connect", "%s is not a known PC map, some models and effects may be wrong", map[0] ? map : "the map");
 
     if (failed)
-        printf("[netconst] %d PC net constant string lists were refused\n", failed);
+        log_warning("connect", "%d of the PC network string lists did not fit, some models may be wrong", failed);
 }
 
 static uint64_t NetConstStrings_Load_d(HOOK_ARGS)
@@ -7350,7 +7348,7 @@ static uint64_t Com_LoadInfoString_d(HOOK_ARGS)
         if (g_rumble_reports < RUMBLE_REPORTS)
         {
             ++g_rumble_reports;
-            printf("[netconst] %s is not on this console, %s stands in\n", name, RUMBLE_STAND_IN);
+            log_strict("connect", "%s is not on this console, %s is used instead", name, RUMBLE_STAND_IN);
         }
 
         a1 = (uint64_t)RUMBLE_STAND_IN;
@@ -7399,7 +7397,7 @@ static uintptr_t animclass_missing(hook_context_t* context)
     if (g_animclass_reports < ANIMCLASS_REPORTS)
     {
         ++g_animclass_reports;
-        printf("[netconst] the server used an animclass this console does not have, %s stands in\n", DEFAULT_ANIMCLASS);
+        log_strict("connect", "an animclass is not on this console, %s is used instead", DEFAULT_ANIMCLASS);
     }
 
     context->r14 = (uint64_t)fallback;
@@ -7411,7 +7409,7 @@ bool h1_netconst_install()
     g_base = (uintptr_t)get_base_address();
 
     if (!hook_mid("MSG_ReadEntity_animClass", g_base + h1_addr::net::MSG_ReadEntity_animClass, animclass_missing))
-        printf("[netconst] the animclass stand-in could not be installed, unknown server animclasses can crash\n");
+        log_warning("connect", "a server's unknown animations can crash the game");
 
     return HOOK(NetConstStrings_Load, g_base + h1_addr::net::NetConstStrings_Load) && HOOK(Com_LoadInfoString, g_base + h1_addr::net::Com_LoadInfoString);
 }

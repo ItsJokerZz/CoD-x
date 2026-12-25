@@ -8,15 +8,8 @@
 #include "TITLES/IW6/core/frame.hpp"
 #include "TITLES/IW6/core/users.hpp"
 #include "TITLES/IW6/core/name.hpp"
-#include "TITLES/IW6/core/errors.hpp"
-
-#include "TITLES/IW6/console/console.hpp"
-#include "TITLES/IW6/console/server.hpp"
-#include "TITLES/IW6/console/commands/network.hpp"
-#include "TITLES/IW6/console/commands/stats.hpp"
-#include "TITLES/IW6/console/commands/ui.hpp"
-#include "TITLES/IW6/console/commands/profile.hpp"
-#include "TITLES/IW6/console/commands/commands.hpp"
+#include "TITLES/IW6/core/server.hpp"
+#include "TITLES/IW6/core/gsc.hpp"
 
 #include "TITLES/IW6/ui/kbm.hpp"
 
@@ -42,7 +35,8 @@
 #include "TITLES/IW6/ui/chat.hpp"
 #include "TITLES/IW6/ui/fps.hpp"
 
-#include "TITLES/IW6/gsc/gsc.hpp"
 #include "TITLES/IW6/ui/graphics.hpp"
 #include "TITLES/IW6/ui/browser.hpp"
 #include "TITLES/IW6/ui/localize.hpp"
+
+#pragma clang section bss=".bss.codx_title_IW6"

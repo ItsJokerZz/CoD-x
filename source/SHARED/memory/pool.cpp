@@ -5,6 +5,7 @@ static constexpr int POOL_CHUNKS_MAX = 64;
 static constexpr size_t POOL_PAGE = 0x4000;
 static constexpr size_t BIG_HEADER = 32;
 static constexpr uint64_t BIG_MAGIC = 0x434F4458504F4F4Cull;
+static constexpr size_t DIRECT_GRANULE = 64 * 1024;
 
 struct big_header_t
 {
@@ -43,14 +44,61 @@ static bool c_heap()
     return !g_game_detected || g_game == game::T7;
 }
 
-static void* map_anonymous(size_t size)
+static void* map_direct_memory(size_t* size)
+{
+    const size_t wanted = (*size + DIRECT_GRANULE - 1) & ~(DIRECT_GRANULE - 1);
+    off_t start = 0;
+    size_t free_size = 0;
+    off_t physical = 0;
+    void* at = nullptr;
+
+    if (sceKernelAvailableDirectMemorySize(0, sceKernelGetDirectMemorySize(), DIRECT_GRANULE, &start, &free_size) < 0 || free_size < wanted)
+        return nullptr;
+
+    if (sceKernelAllocateDirectMemory(start, start + (off_t)free_size, wanted, DIRECT_GRANULE, SCE_KERNEL_WB_ONION, &physical) < 0)
+        return nullptr;
+
+    if (sceKernelMapDirectMemory(&at, wanted, SCE_KERNEL_PROT_CPU_RW, 0, physical, DIRECT_GRANULE) < 0 || !at)
+    {
+        sceKernelReleaseDirectMemory(physical, wanted);
+        return nullptr;
+    }
+
+    *size = wanted;
+    return at;
+}
+
+static void* map_anonymous(size_t* size)
 {
     void* at = nullptr;
 
-    if (sceKernelMmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0, &at) < 0 || !at || at == MAP_FAILED)
-        return nullptr;
+    if (sceKernelMmap(nullptr, *size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0, &at) < 0 || !at || at == MAP_FAILED)
+        return map_direct_memory(size);
 
     return at;
+}
+
+static void unmap_memory(void* at, size_t size)
+{
+    SceKernelVirtualQueryInfo info = {};
+    const bool direct = sceKernelVirtualQuery(at, 0, &info, sizeof(info)) >= 0 && info.isDirectMemory;
+    const off_t physical = info.offset;
+
+    sceKernelMunmap(at, size);
+
+    if (direct)
+        sceKernelReleaseDirectMemory(physical, size);
+}
+
+void* pages_map(size_t size, size_t* mapped)
+{
+    *mapped = pool_page_round(size ? size : 1);
+    return map_anonymous(mapped);
+}
+
+void pages_unmap(void* at, size_t mapped)
+{
+    unmap_memory(at, mapped);
 }
 
 static heap_t* chunk_of(const void* pointer)
@@ -76,8 +124,8 @@ static big_header_t* big_of(const void* pointer)
 
 static void* big_alloc(size_t size)
 {
-    const size_t mapped = pool_page_round(size + BIG_HEADER);
-    big_header_t* const header = (big_header_t*)map_anonymous(mapped);
+    size_t mapped = pool_page_round(size + BIG_HEADER);
+    big_header_t* const header = (big_header_t*)map_anonymous(&mapped);
 
     if (!header)
         return nullptr;
@@ -105,7 +153,7 @@ static void big_free(big_header_t* header)
     const size_t mapped = header->mapped;
 
     header->magic = 0;
-    sceKernelMunmap(header, mapped);
+    unmap_memory(header, mapped);
 }
 
 static void* chunk_alloc_locked(size_t size)
@@ -117,7 +165,8 @@ static void* chunk_alloc_locked(size_t size)
     if (g_chunk_count >= POOL_CHUNKS_MAX)
         return nullptr;
 
-    void* const base = map_anonymous(POOL_CHUNK_SIZE);
+    size_t chunk_size = POOL_CHUNK_SIZE;
+    void* const base = map_anonymous(&chunk_size);
 
     if (!base)
         return nullptr;
@@ -137,7 +186,12 @@ void* pool_alloc(size_t size)
         size = 1;
 
     if (c_heap())
+    {
+        if (void* const pointer = arena_spare_alloc(size))
+            return pointer;
+
         return malloc(size);
+    }
 
     if (size >= POOL_BIG_SIZE)
         return big_alloc(size);
@@ -167,6 +221,9 @@ bool pool_owns(const void* pointer)
     if (!pointer)
         return false;
 
+    if (arena_spare_owns(pointer))
+        return true;
+
     lock();
     const bool chunk = chunk_of(pointer) != nullptr;
     unlock();
@@ -178,6 +235,9 @@ size_t pool_usable(const void* pointer)
 {
     if (!pointer)
         return 0;
+
+    if (arena_spare_owns(pointer))
+        return heap_usable(pointer);
 
     lock();
     const bool chunk = chunk_of(pointer) != nullptr;
@@ -191,10 +251,21 @@ size_t pool_usable(const void* pointer)
     return header ? header->mapped - BIG_HEADER : 0;
 }
 
+size_t pool_room()
+{
+    return c_heap() ? arena_spare_room() : SIZE_MAX;
+}
+
 void pool_free(void* pointer)
 {
     if (!pointer)
         return;
+
+    if (arena_spare_owns(pointer))
+    {
+        arena_spare_free(pointer);
+        return;
+    }
 
     lock();
 
@@ -224,6 +295,26 @@ void* pool_realloc(void* pointer, size_t size)
     {
         pool_free(pointer);
         return nullptr;
+    }
+
+    if (arena_spare_owns(pointer))
+    {
+        if (void* const resized = arena_spare_realloc(pointer, size))
+            return resized;
+
+        const size_t had = heap_usable(pointer);
+
+        if (size <= had)
+            return pointer;
+
+        void* const moved = c_heap() ? malloc(size) : pool_alloc(size);
+
+        if (!moved)
+            return nullptr;
+
+        memcpy(moved, pointer, had);
+        arena_spare_free(pointer);
+        return moved;
     }
 
     if (c_heap() && !pool_owns(pointer))
@@ -261,28 +352,6 @@ void* pool_realloc(void* pointer, size_t size)
     pool_free(pointer);
 
     return moved;
-}
-
-void pool_stats(size_t* mapped, size_t* used)
-{
-    lock();
-
-    size_t total = g_big_mapped;
-    size_t taken = g_big_used;
-
-    for (int i = 0; i < g_chunk_count; ++i)
-    {
-        total += g_chunks[i].capacity;
-        taken += g_chunks[i].used;
-    }
-
-    unlock();
-
-    if (mapped)
-        *mapped = total;
-
-    if (used)
-        *used = taken;
 }
 
 void* operator new(size_t size)

@@ -20,6 +20,18 @@ __asm__(
     "codx_embed_pack_end:\n"
     ".popsection\n");
 
+struct embed_title_t
+{
+    const char* tag;
+    size_t      embed_size;
+    uint8_t*    memory_end;
+};
+
+#include CODX_EMBED_LAYOUT
+
+extern "C" uint8_t codx_embed_overlay[] __attribute__((visibility("hidden")));
+extern "C" uint8_t __codx_title_bss[] __attribute__((visibility("hidden")));
+
 extern "C" const uint8_t codx_embed_pack[];
 extern "C" const uint8_t codx_embed_pack_end[];
 
@@ -40,6 +52,34 @@ static constexpr size_t ENTRY_FIXED = 10;
 static constexpr size_t ALONE_HEADER = 13;
 
 static bool g_unpacked = false;
+static bool g_tried = false;
+
+static constexpr char DATA_ROOT_PREFIX[] = "source/data/";
+static constexpr game TITLE_FOLDERS[] = { game::IW6, game::S1, game::H1, game::T7 };
+
+static bool other_title_file(const char* path)
+{
+    if (strncmp(path, DATA_ROOT_PREFIX, sizeof(DATA_ROOT_PREFIX) - 1))
+        return false;
+
+    const char* const folder = path + sizeof(DATA_ROOT_PREFIX) - 1;
+    const char* const slash = strchr(folder, '/');
+
+    if (!slash)
+        return false;
+
+    const size_t length = (size_t)(slash - folder);
+
+    for (const game id : TITLE_FOLDERS)
+    {
+        const char* const tag = game_tag(id);
+
+        if (id != g_game && tag && strlen(tag) == length && !strncmp(folder, tag, length))
+            return true;
+    }
+
+    return false;
+}
 
 static uint32_t index_u32(const uint8_t* at)
 {
@@ -86,6 +126,69 @@ static bool find_entry(const uint8_t* data, size_t size, const char* path, const
 
 static constexpr size_t EMBED_PAGE = 0x4000;
 
+static size_t give_back(uintptr_t start, uintptr_t end)
+{
+    start = (start + EMBED_PAGE - 1) & ~(EMBED_PAGE - 1);
+    end &= ~(EMBED_PAGE - 1);
+
+    if (start >= end)
+        return 0;
+
+    const int unmapped = sceKernelMunmap((void*)start, end - start);
+
+    if (unmapped >= 0)
+        return end - start;
+
+    const int released = sceKernelReleaseFlexibleMemory((void*)start, end - start);
+
+    if (released >= 0)
+        return end - start;
+
+    log_warning("memory", "%u KB could not be given back (0x%08X, 0x%08X)", (unsigned)((end - start) / 1024), (unsigned)unmapped, (unsigned)released);
+    return 0;
+}
+
+static size_t free_flexible()
+{
+    size_t size = 0;
+
+    sceKernelAvailableFlexibleMemorySize(&size);
+    return size;
+}
+
+void embed_trim()
+{
+    const char* const tag = g_game == game::Unsupported ? nullptr : game_tag(g_game);
+    uintptr_t title_used = (uintptr_t)__codx_title_bss;
+    uintptr_t title_end = title_used;
+    size_t embed_used = 0;
+    bool known = !tag;
+
+    for (const embed_title_t& title : EMBED_TITLES)
+    {
+        const uintptr_t end = (uintptr_t)title.memory_end;
+
+        if (end > title_end)
+            title_end = end;
+
+        if (tag && !strcmp(tag, title.tag))
+        {
+            title_used = end;
+            embed_used = title.embed_size;
+            known = true;
+        }
+    }
+
+    if (!known)
+        return;
+
+    const size_t before = free_flexible();
+    const uintptr_t embed = (uintptr_t)codx_embed_overlay;
+    const size_t given = give_back(title_used, title_end) + give_back(embed + embed_used, embed + EMBED_OVERLAY_SIZE);
+
+    log_info("memory", "%u KB of unused memory given back, free: %u KB before, %u KB after", (unsigned)(given / 1024), (unsigned)(before / 1024), (unsigned)(free_flexible() / 1024));
+}
+
 static void* lzma_alloc(ISzAllocPtr, size_t size)
 {
     return codx_malloc(size);
@@ -117,32 +220,33 @@ bool embed_decode(const uint8_t* in, size_t in_size, uint8_t* out, size_t out_si
 
 bool embed_unpack()
 {
-    if (g_unpacked)
-        return true;
+    if (g_tried)
+        return g_unpacked;
+
+    g_tried = true;
 
     const size_t packed = (size_t)(codx_embed_pack_end - codx_embed_pack);
 
     if (packed < PACK_HEADER || memcmp(codx_embed_pack, PACK_MAGIC, sizeof(PACK_MAGIC)))
     {
-        printf("[embed] the packed data is missing or damaged\n");
+        log_warning("embed", "the packed data is missing or damaged");
         return false;
     }
 
     const uint32_t size = read_u32(codx_embed_pack + 4);
-    const size_t mapped = ((size_t)size + EMBED_PAGE - 1) & ~(EMBED_PAGE - 1);
-    void* region = nullptr;
-    uint8_t* const data = sceKernelMmap(nullptr, mapped ? mapped : EMBED_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0, &region) >= 0 && region != MAP_FAILED ? (uint8_t*)region : nullptr;
+    size_t mapped = 0;
+    uint8_t* const data = (uint8_t*)pages_map(size, &mapped);
 
     if (!data)
     {
-        printf("[embed] no memory to unpack %u bytes of data\n", size);
+        log_warning("embed", "no memory to unpack %u bytes of data", size);
         return false;
     }
 
     if (!decode(codx_embed_pack + PACK_HEADER, packed - PACK_HEADER, data, size))
     {
-        sceKernelMunmap(data, mapped ? mapped : EMBED_PAGE);
-        printf("[embed] the packed data could not be unpacked\n");
+        pages_unmap(data, mapped);
+        log_warning("embed", "the packed data could not be unpacked");
         return false;
     }
 
@@ -150,12 +254,15 @@ bool embed_unpack()
 
     for (embed_record_t* record = __start_codx_embed; record && record < __stop_codx_embed; ++record)
     {
+        if (other_title_file(record->path))
+            continue;
+
         const uint8_t* source = nullptr;
         uint32_t bytes = 0;
 
         if (!find_entry(data, size, record->path, &source, &bytes) || bytes != record->size)
         {
-            printf("[embed] %s is not in the packed data\n", record->path);
+            log_warning("embed", "%s is not in the packed data", record->path);
             ++missing;
             continue;
         }
@@ -163,7 +270,8 @@ bool embed_unpack()
         memcpy(record->dest, source, bytes);
     }
 
-    sceKernelMunmap(data, mapped ? mapped : EMBED_PAGE);
+    pages_unmap(data, mapped);
+    give_back((uintptr_t)codx_embed_pack, (uintptr_t)codx_embed_pack_end);
     g_unpacked = missing == 0;
     return g_unpacked;
 }

@@ -30,7 +30,8 @@
   var WHEEL_FAST = 6;
   var VALUE_LIFETIME = 2500;
   var POLL_MS = 350;
-  var REPLY_WINDOW = 2500;
+  var CONSOLE_KIND = 2;
+  var LEVEL_COLORS = { 1: '^1', 4: '^3' };
 
   var since = 0;
   var clears = -1;
@@ -49,7 +50,6 @@
   var valueTimer = 0;
   var DETAIL_RETRY_MS = 500;
   var failures = 0;
-  var lastCommandAt = 0;
   var unseen = 0;
   var onLogs = false;
 
@@ -86,24 +86,16 @@
     put(source.slice(last));
   }
 
-  function makeRow(source, kind, asCommand) {
+  function makeRow(source, asCommand) {
     var row = document.createElement('div');
-    var shown = source;
 
     row.className = 'row';
 
-    if (kind === 1) {
-      row.className += ' k1';
-    } else if (kind === 2) {
-      row.className += ' k2';
-    } else if (kind === 3) {
-      row.className += ' k3';
-    } else if (asCommand) {
+    if (asCommand) {
       row.className += ' cmd';
-      shown = ']' + shown.slice(10);
     }
 
-    paint(row, shown);
+    paint(row, source);
 
     return row;
   }
@@ -220,22 +212,16 @@
 
           var kind = parseInt(parts[1], 10);
           var source = parts.slice(2).join('\t');
-          var body = source.replace(/^\[\d+\.\d+\] /, '');
-          var command = kind === 0 && body.indexOf('[console] ') === 0;
-          var row = makeRow(source, kind, false);
 
           since = Math.max(since, seq);
 
-          if (kind !== 3) {
+          if (kind === CONSOLE_KIND) {
+            consoleRows.push(makeRow(source, source.charAt(0) === ']'));
+          } else {
+            var row = makeRow((LEVEL_COLORS[kind] || '') + source, false);
+
             hideByFilter(row);
             logRows.push(row);
-          }
-
-          if (command) {
-            lastCommandAt = Date.now();
-            consoleRows.push(makeRow(body, kind, true));
-          } else if (kind === 2 || kind === 3 || (kind === 1 && Date.now() - lastCommandAt < REPLY_WINDOW)) {
-            consoleRows.push(makeRow(source, kind, false));
           }
         });
 
@@ -743,10 +729,10 @@
   }
 
   function printMatches() {
-    var rows = [makeRow(']' + input.value, 0, false)];
+    var rows = [makeRow(']' + input.value, false)];
 
     matches.forEach(function (item) {
-      rows.push(makeRow('    ' + item.name, 0, false));
+      rows.push(makeRow('    ' + item.name, false));
     });
 
     addRows(output, rows);
@@ -823,12 +809,12 @@
       .then(function (response) {
         return response.text().then(function (body) {
           if (!response.ok) {
-            addRows(output, [makeRow('^1Error: could not send: ' + body, 2, false)]);
+            addRows(output, [makeRow('^1Error: could not send: ' + body, false)]);
           }
         });
       })
       .catch(function () {
-        addRows(output, [makeRow('^1Error: could not reach the console', 2, false)]);
+        addRows(output, [makeRow('^1Error: could not reach the console', false)]);
       });
   }
 
@@ -981,16 +967,23 @@
     logOut.textContent = '';
   });
 
-  fetch('/api/version', { cache: 'no-store' })
-    .then(function (response) { return response.text(); })
-    .then(function (text) {
-      var lines = text.split('\n');
-      var version = lines[0];
-      if (!version) return;
-      document.getElementById('prompt').textContent = 'CoD-x: v' + version + '>';
-      document.getElementById('build').textContent = lines[1] || ('Build ' + version + ' orbis');
-    })
-    .catch(function () {});
+  var VERSION_REFRESH_MS = 5000;
+
+  function loadVersion() {
+    fetch('/api/version', { cache: 'no-store' })
+      .then(function (response) { return response.text(); })
+      .then(function (text) {
+        var lines = text.split('\n');
+        var version = lines[0];
+        if (!version) return;
+        document.getElementById('prompt').textContent = 'CoD-x: v' + version + '>';
+        document.getElementById('build').textContent = lines[1] || ('Build ' + version + ' orbis');
+      })
+      .catch(function () {});
+  }
+
+  loadVersion();
+  setInterval(loadVersion, VERSION_REFRESH_MS);
 
   function escapeCode(code) {
     return code.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&');

@@ -1,24 +1,16 @@
 #include "TITLES/H1/includes.hpp"
 
-struct party_patch_t
-{
-    uintptr_t   address;
-    size_t      size;
-    const char* what;
+static const patch_row_t PARTY_PATCHES[] = {
+    { "PartyGo_privateGate", h1_addr::party::PartyGo_privateGate, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "PartyGo_partyGate", h1_addr::party::PartyGo_partyGate, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "Party_Launch_gate1", h1_addr::party::Party_Launch_gate1, { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }, 6, "matches cannot start without Demonware" },
+    { "Party_Launch_gate2", h1_addr::party::Party_Launch_gate2, { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }, 6, "matches cannot start without Demonware" },
+    { "Party_Launch_gate3", h1_addr::party::Party_Launch_gate3, { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }, 6, "matches cannot start without Demonware" },
+    { "Party_Launch_gate4", h1_addr::party::Party_Launch_gate4, { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }, 6, "matches cannot start without Demonware" },
+    { "Party_Launch_gate5", h1_addr::party::Party_Launch_gate5, { 0x90, 0x90 }, 2, "matches cannot start without Demonware" },
+    { "CL_CheckForResend_connectGate", h1_addr::party::CL_CheckForResend_connectGate, { 0xE9, 0x85, 0x08, 0x00, 0x00, 0x90 }, 6, "connecting to a server waits for Demonware playlists" },
 };
 
-static const party_patch_t PARTY_PATCHES[] = {
-    { h1_addr::party::PartyGo_privateGate, 2, "start match private match flag" },
-    { h1_addr::party::PartyGo_partyGate, 2, "start match party flag" },
-    { h1_addr::party::Party_Launch_gate1, 6, "launch gate 1" },
-    { h1_addr::party::Party_Launch_gate2, 6, "launch gate 2" },
-    { h1_addr::party::Party_Launch_gate3, 6, "launch gate 3" },
-    { h1_addr::party::Party_Launch_gate4, 6, "launch gate 4" },
-    { h1_addr::party::Party_Launch_gate5, 2, "launch gate 5" },
-};
-
-static constexpr uint8_t NOPS[6] = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
-static constexpr uint8_t CONNECT_NOW[] = { 0xE9, 0x85, 0x08, 0x00, 0x00, 0x90 };
 static constexpr char ONLINE_DVAR[] = "onlinegame";
 static constexpr char READY_DVAR[] = "virtualLobbyReady";
 static constexpr char IN_GAME_DVAR[] = "cl_ingame";
@@ -74,28 +66,14 @@ static uint64_t Party_Frame_d(uintptr_t party, int controller, int count)
 bool h1_party_install()
 {
     const uintptr_t base = (uintptr_t)get_base_address();
-    int applied = 0;
+    const bool patched = patch_rows_apply("party", PARTY_PATCHES);
+    const bool updated = HOOK(Party_Update, base + h1_addr::party::Party_Update);
+    const bool framed = HOOK(Party_Frame, base + h1_addr::party::Party_Frame);
 
-    for (const party_patch_t& patch : PARTY_PATCHES)
-    {
-        if (patch_code(base + patch.address, NOPS, patch.size))
-            ++applied;
-        else
-            printf("[party] %s could not be patched\n", patch.what);
-    }
+    if (!updated || !framed)
+        log_warning("party", "the party update could not be hooked, private matches and joining servers do not work");
 
-    const int total = (int)(sizeof(PARTY_PATCHES) / sizeof(PARTY_PATCHES[0]));
-    const bool connect = patch_code(base + h1_addr::party::CL_CheckForResend_connectGate, CONNECT_NOW, sizeof(CONNECT_NOW));
-
-    if (!connect)
-        printf("[party] the connect gate could not be patched, connecting to a server waits for Demonware playlists\n");
-
-    HOOK(Party_Update, base + h1_addr::party::Party_Update);
-
-    if (!HOOK(Party_Frame, base + h1_addr::party::Party_Frame))
-        printf("[party] the party tick could not be hooked, private matches and PC joins will not start\n");
-
-    return applied == total && connect;
+    return patched && updated && framed;
 }
 
 static void fill_costumes(uintptr_t base, uintptr_t party)

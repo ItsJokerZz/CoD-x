@@ -1,6 +1,34 @@
 #include "includes.hpp"
 #include "SHARED/core/text.hpp"
 
+console_args_t::~console_args_t()
+{
+    pool_free(argv);
+}
+
+static size_t most_args(size_t length)
+{
+    return length / 2 + 1;
+}
+
+static bool make_room(console_args_t* args, size_t length)
+{
+    if (args->argv && length <= args->room)
+        return true;
+
+    const size_t count = most_args(length);
+    const char** const block = (const char**)pool_alloc(count * sizeof(char*) + length + count);
+
+    if (!block)
+        return false;
+
+    pool_free(args->argv);
+    args->argv = block;
+    args->room = length;
+
+    return true;
+}
+
 bool console_tokenize(const char* line, console_args_t* out)
 {
     if (!line || !out)
@@ -8,9 +36,10 @@ bool console_tokenize(const char* line, console_args_t* out)
 
     out->argc = 0;
 
-    if (strlen(line) >= CONSOLE_LINE_MAX)
+    if (!make_room(out, strlen(line)))
         return false;
 
+    char* const storage = (char*)(out->argv + most_args(out->room));
     size_t used = 0;
 
     for (const char* p = line;;)
@@ -21,15 +50,12 @@ bool console_tokenize(const char* line, console_args_t* out)
         if (!*p || (p[0] == '/' && p[1] == '/'))
             return true;
 
-        if (out->argc >= CONSOLE_ARGS_MAX)
-            return false;
-
-        out->argv[out->argc++] = out->storage + used;
+        out->argv[out->argc++] = storage + used;
 
         if (*p == '"')
         {
             for (++p; *p && *p != '"'; ++p)
-                out->storage[used++] = *p;
+                storage[used++] = *p;
 
             if (*p == '"')
                 ++p;
@@ -37,10 +63,10 @@ bool console_tokenize(const char* line, console_args_t* out)
         else
         {
             for (; *p && !is_whitespace(*p); ++p)
-                out->storage[used++] = *p;
+                storage[used++] = *p;
         }
 
-        out->storage[used++] = 0;
+        storage[used++] = 0;
     }
 }
 
@@ -107,8 +133,7 @@ bool console_compound(const char* line)
 
 void console_split(const char* line, void (*each)(const char* command, void* user), void* user)
 {
-    char command[CONSOLE_LINE_MAX];
-    size_t length = 0;
+    std::string command;
     bool quoted = false;
 
     for (const char* p = line; p; ++p)
@@ -117,24 +142,20 @@ void console_split(const char* line, void (*each)(const char* command, void* use
 
         if (c && (quoted || (c != ';' && c != '\n')))
         {
-            if (!quoted && !length && (c == '>' || c == ' ' || c == '\t'))
+            if (!quoted && command.empty() && (c == '>' || c == ' ' || c == '\t'))
                 continue;
 
             if (c == '"')
                 quoted = !quoted;
 
-            if (length < sizeof(command) - 1)
-                command[length++] = c;
-
+            command += c;
             continue;
         }
 
-        command[length] = 0;
+        if (!command.empty())
+            each(command.c_str(), user);
 
-        if (length)
-            each(command, user);
-
-        length = 0;
+        command.clear();
 
         if (!c)
             break;

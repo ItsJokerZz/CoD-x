@@ -197,8 +197,6 @@ static void log_frames(uintptr_t state)
     const int top = (int)((*(const uintptr_t*)(state + STATE_CALL_TOP) - *(const uintptr_t*)(state + STATE_CALLS)) / CALL_SIZE);
     int shown = 0;
 
-    printf("[lua] frames at the error, newest first:\n");
-
     for (int index = top; index >= 0 && shown < MAX_FRAMES; --index, ++shown)
     {
         const uintptr_t base = frame_base(state, index, top);
@@ -211,7 +209,7 @@ static void log_frames(uintptr_t state)
 
         if (type != TYPE_LUA_FUNCTION)
         {
-            printf("[lua]   #%d %s\n", shown, type == TYPE_C_FUNCTION ? "[C]" : "(not a function)");
+            log_strict("lua", "  #%d %s", shown, type == TYPE_C_FUNCTION ? "[C]" : "(not a function)");
             continue;
         }
 
@@ -220,7 +218,7 @@ static void log_frames(uintptr_t state)
 
         if (!readable(proto))
         {
-            printf("[lua]   #%d Lua function without a prototype\n", shown);
+            log_strict("lua", "  #%d Lua function without a prototype", shown);
             continue;
         }
 
@@ -242,7 +240,7 @@ static void log_frames(uintptr_t state)
             used += (size_t)snprintf(slots + used, sizeof(slots) - used, "%sr%zu=%s", slot ? " " : "", slot, text);
         }
 
-        printf("[lua]   #%d %s %s at instruction %lld of %d, %u params%s%s\n", shown, file, path, instruction, size, *(const uint8_t*)(proto + PROTO_PARAMS), slots[0] ? " | " : "", slots);
+        log_strict("lua", "  #%d %s %s at instruction %lld of %d, %u params%s%s", shown, file, path, instruction, size, *(const uint8_t*)(proto + PROTO_PARAMS), slots[0] ? " | " : "", slots);
     }
 }
 
@@ -260,7 +258,7 @@ bool h1_lua_trace_install()
     const bool trace = HOOK(luaL_traceback, g_base + h1_addr::lua::luaL_traceback);
 
     if (!load || !trace)
-        printf("[lua] detailed Lua error frames are off (file names %s, frames %s)\n", load ? "on" : "FAILED", trace ? "on" : "FAILED");
+        log_warning("lua", "Lua errors may miss their file and line");
 
     return load && trace;
 }

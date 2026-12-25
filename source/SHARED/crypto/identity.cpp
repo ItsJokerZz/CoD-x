@@ -74,7 +74,6 @@ bool identity_open(int slot, const char* path, const char* legacy_path)
     }
 
     uint8_t seed[IDENTITY_SEED_BYTES];
-    const char* origin = "stored";
     bool saved = true;
 
     if (!read_seed(path, seed))
@@ -82,18 +81,10 @@ bool identity_open(int slot, const char* path, const char* legacy_path)
         if (file_exists(path))
             file_backup_once(path);
 
-        if (read_seed(legacy_path, seed))
-        {
-            origin = "adopted";
-        }
-        else if (random_bytes(seed, sizeof(seed)))
-        {
-            origin = "new";
-        }
-        else
+        if (!read_seed(legacy_path, seed) && !random_bytes(seed, sizeof(seed)))
         {
             spin_unlock(&identity.lock);
-            printf("[identity] the system random source failed, no identity was created\n");
+            log_warning("identity", "the system random source failed, no identity was created");
             return false;
         }
 
@@ -116,21 +107,16 @@ bool identity_open(int slot, const char* path, const char* legacy_path)
         secure_zero(identity.public_key, sizeof(identity.public_key));
     }
 
-    char xuid_text[IDENTITY_XUID_TEXT];
-    snprintf(xuid_text, sizeof(xuid_text), "%s", identity.xuid_text);
-
     spin_unlock(&identity.lock);
 
     if (!ok)
     {
-        printf("[identity] the crypto self test or key derivation failed, nothing will be signed\n");
+        log_warning("identity", "the crypto self test or key derivation failed, nothing will be signed");
         return false;
     }
 
-    printf("[identity] slot %d ready (%s key from %s), xuid %s\n", slot, origin, path, xuid_text);
-
     if (!saved)
-        printf("[identity] could not write %s, the identity will change every boot\n", path);
+        log_warning("identity", "could not write %s, the identity will change every boot", path);
 
     return true;
 }

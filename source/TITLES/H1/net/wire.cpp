@@ -9,25 +9,13 @@ static constexpr size_t ACK_HEADER = 13;
 static constexpr size_t COMMAND_ACK = 9;
 static constexpr uint32_t FRAGMENTED = 0x80000000u;
 static constexpr size_t PACKET_MAX = 8192;
-static constexpr size_t INFO_MAX = 1024;
-static constexpr size_t CONNECT_LINE_MAX = INFO_MAX + 64;
 static constexpr size_t STATS_INDEX = 10;
 static constexpr size_t STATS_BLOCK = 1240;
 static constexpr size_t STATS_TOTAL = 37888;
 static constexpr unsigned STATS_BLOCKS = 30;
 static constexpr int RECEIVE_BUDGET = 8;
-static constexpr int IDENTITY_SLOT = 0;
 static constexpr char STATS[] = "stats";
 static constexpr char CONNECT_RESPONSE[] = "connectResponse";
-static constexpr char KEY_CHALLENGE[] = "0xDA9CDB90";
-static constexpr char KEY_XUID[] = "0xEF268943";
-static constexpr char KEY_SNAPS[] = "0x885B14FC";
-static constexpr char KEY_RATE[] = "0xB5C49919";
-static constexpr char KEY_PROTOCOL[] = "0x24525655";
-static constexpr char KEY_PASSWORD[] = "0x100A5EE4";
-static constexpr char SNAPS[] = "20";
-static constexpr char RATE[] = "90000";
-static constexpr char PC_PROTOCOL[] = "-108789591";
 static constexpr unsigned RESPONSE_COUNT_BITS[] = { 5, 5, 5, 3 };
 static constexpr unsigned RESPONSE_INDEX_BITS[] = { 8, 12, 5, 12 };
 static constexpr unsigned RESPONSE_CAPACITY[] = { 18, 18, 18, 4 };
@@ -45,89 +33,11 @@ static int g_socket = -1;
 static SceNetSockaddrIn g_destination = {};
 static h1_netadr_t g_peer = {};
 static uint8_t g_out[PACKET_MAX];
-static uint8_t g_signed[PACKET_MAX];
-static console_args_t g_args;
-static char g_info[INFO_MAX];
-static char g_scratch[INFO_MAX];
-static char g_line[CONNECT_LINE_MAX];
-static unsigned g_skipped_acks = 0;
-static unsigned g_traced = 0;
-
-static void trace(const char* what, const uint8_t* data, size_t size)
-{
-    if (g_traced >= 24)
-        return;
-
-    ++g_traced;
-
-    char text[48];
-    size_t used = 0;
-
-    for (size_t i = 0; i < size && used + 1 < sizeof(text); ++i)
-        text[used++] = data[i] >= 0x20 && data[i] < 0x7F ? (char)data[i] : '.';
-
-    text[used] = 0;
-    printf("[wire] %s %u bytes: %s\n", what, (unsigned)size, text);
-}
+static const iw_join_keys_t KEYS = { "0xDA9CDB90", "0xEF268943", "0x885B14FC", "0xB5C49919", "0x24525655", "-108789591", nullptr, nullptr, "0x100A5EE4" };
 
 static bool is_peer(const h1_netadr_t& address)
 {
     return g_socket >= 0 && address.type == g_peer.type && address.port == g_peer.port && !memcmp(address.ip, g_peer.ip, sizeof(address.ip));
-}
-
-static bool replace(const char* key, const char* value)
-{
-    if (!info_set(g_info, strlen(g_info), key, value, g_scratch, sizeof(g_scratch)) || strlen(g_scratch) >= sizeof(g_info))
-        return false;
-
-    memcpy(g_info, g_scratch, strlen(g_scratch) + 1);
-    return true;
-}
-
-static bool sign_connect(const uint8_t* body, size_t size, size_t* out_size)
-{
-    if (!connect_unwrap(body, size, &g_args) || g_args.argc < 3 || strlen(g_args.argv[2]) >= sizeof(g_info))
-        return false;
-
-    memcpy(g_info, g_args.argv[2], strlen(g_args.argv[2]) + 1);
-
-    char challenge[128];
-
-    if (!info_get(g_info, strlen(g_info), KEY_CHALLENGE, challenge, sizeof(challenge)))
-    {
-        printf("[wire] the connect packet has no challenge, not sending it\n");
-        return false;
-    }
-
-    if (!identity_ready(IDENTITY_SLOT) || !replace(KEY_XUID, identity_xuid_text(IDENTITY_SLOT)) || !replace(KEY_SNAPS, SNAPS) || !replace(KEY_RATE, RATE) || !replace(KEY_PROTOCOL, PC_PROTOCOL))
-    {
-        printf("[wire] the connect userinfo could not be edited, not sending it\n");
-        return false;
-    }
-
-    const char* const password = h1_join_password();
-
-    if (password[0] && !replace(KEY_PASSWORD, password))
-    {
-        printf("[wire] the password did not fit in the connect userinfo\n");
-        return false;
-    }
-
-    const int line_size = snprintf(g_line, sizeof(g_line), "%s %s \"%s\"", g_args.argv[0], g_args.argv[1], g_info);
-
-    if (line_size <= 0 || (size_t)line_size >= sizeof(g_line))
-        return false;
-
-    uint8_t signature[P521_SIGNATURE_MAX];
-    size_t signature_size = 0;
-
-    if (!identity_sign((const uint8_t*)challenge, strlen(challenge), signature, sizeof(signature), &signature_size, IDENTITY_SLOT))
-    {
-        printf("[wire] signing the challenge failed\n");
-        return false;
-    }
-
-    return connect_build_proto(g_line, (size_t)line_size, identity_public_key(IDENTITY_SLOT), P521_PUBLIC_BYTES, signature, signature_size, g_signed, sizeof(g_signed), out_size);
 }
 
 static bool send_raw(const void* data, size_t size)
@@ -138,9 +48,6 @@ static bool send_raw(const void* data, size_t size)
 
 static bool NET_SendPacket_d(int source, int length, const void* data, h1_netadr_t address)
 {
-    if (g_socket >= 0 && data && length > 0)
-        trace(is_peer(address) ? "sent to server" : "sent elsewhere", (const uint8_t*)data, (size_t)length);
-
     if (!is_peer(address))
         return ((send_packet_t)NET_SendPacket_s)(source, length, data, address);
 
@@ -152,12 +59,10 @@ static bool NET_SendPacket_d(int source, int length, const void* data, h1_netadr
 
     if (net_is_oob(body, size) && size > OOB_HEADER + sizeof("connect") && !memcmp(body + OOB_HEADER, "connect ", 8))
     {
+        const uint8_t* signed_body = nullptr;
         size_t signed_size = 0;
 
-        if (!sign_connect(body, size, &signed_size))
-            return false;
-
-        return send_raw(g_signed, signed_size);
+        return iw_join_sign(body, size, KEYS, &signed_body, &signed_size) && send_raw(signed_body, signed_size);
     }
 
     if (net_is_oob(body, size) && size > STATS_INDEX && !memcmp(body + OOB_HEADER, STATS, sizeof(STATS)))
@@ -189,12 +94,7 @@ static bool NET_SendPacket_d(int source, int length, const void* data, h1_netadr
             memcpy(&command_ack, body + COMMAND_ACK, sizeof(command_ack));
 
             if (command_ack & FRAGMENTED)
-            {
-                if (g_skipped_acks++ < 4)
-                    printf("[wire] skipped a loading packet with a bad command ack 0x%X\n", command_ack);
-
                 return true;
-            }
         }
 
         memcpy(g_out, body, SEQUENCE);
@@ -279,21 +179,7 @@ static bool expand_connect_response(uint8_t* data, size_t size, size_t capacity,
     return true;
 }
 
-static void note_reply(const uint8_t* data, int size)
-{
-    char text[96];
-    int used = 0;
-
-    for (int i = (int)OOB_HEADER; i < size && used + 1 < (int)sizeof(text); ++i)
-        text[used++] = data[i] >= 0x20 && data[i] < 0x7F ? (char)data[i] : '.';
-
-    text[used] = 0;
-
-    if (!strncmp(text, "error", 5) || !strncmp(text, "print", 5) || !strncmp(text, "disconnect", 10))
-        printf("[wire] server says: %s\n", text);
-}
-
-int h1_wire_receive(void* buffer, size_t capacity)
+static int receive(void* buffer, size_t capacity)
 {
     if (g_socket < 0)
         return -1;
@@ -319,12 +205,11 @@ static bool NET_GetPacket_d(h1_netadr_t* from, h1_msg_t* msg)
     if (g_socket < 0 || !msg || !msg->data || msg->max_size <= 0 || !from)
         return ((get_packet_t)NET_GetPacket_s)(from, msg);
 
-    const int length = h1_wire_receive(msg->data, (size_t)msg->max_size);
+    const int length = receive(msg->data, (size_t)msg->max_size);
 
     if (length <= 0)
         return ((get_packet_t)NET_GetPacket_s)(from, msg);
 
-    trace("received", msg->data, (size_t)length);
     *from = g_peer;
     msg->overflowed = 0;
     msg->cur_size = length;
@@ -337,7 +222,7 @@ static bool NET_GetPacket_d(h1_netadr_t* from, h1_msg_t* msg)
     if (!net_is_oob(msg->data, (size_t)length))
         return true;
 
-    note_reply(msg->data, length);
+    iw_join_note_reply(msg->data, (size_t)length);
 
     const size_t command = OOB_HEADER + sizeof(CONNECT_RESPONSE);
 
@@ -347,7 +232,7 @@ static bool NET_GetPacket_d(h1_netadr_t* from, h1_msg_t* msg)
 
         if (!expand_connect_response(msg->data, (size_t)length, (size_t)msg->max_size, &written))
         {
-            printf("[wire] the server's connect response could not be read, dropped\n");
+            log_warning("connect", "the server's answer could not be read");
             return false;
         }
 
@@ -385,8 +270,6 @@ bool h1_wire_open(const net_adr_t& target, h1_netadr_t* peer)
     memcpy(g_peer.ip, target.ip, sizeof(g_peer.ip));
     g_peer.port = g_destination.sin_port;
     g_peer.handle = NO_HOST_HANDLE;
-    g_skipped_acks = 0;
-    g_traced = 0;
 
     *peer = g_peer;
     return true;
@@ -406,9 +289,6 @@ bool h1_wire_install()
 
     const bool send = HOOK(NET_SendPacket, g_base + h1_addr::net::NET_SendPacket);
     const bool receive = HOOK(NET_GetPacket, g_base + h1_addr::net::NET_GetPacket);
-
-    if (!send || !receive)
-        printf("[wire] server packets: send %s, receive %s\n", send ? "on" : "FAILED", receive ? "on" : "FAILED");
 
     return send && receive;
 }

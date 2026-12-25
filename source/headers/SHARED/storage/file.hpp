@@ -19,4 +19,3 @@ bool file_remove(const char* path);
 bool dir_make_all(const char* path);
 bool dir_each(const char* path, dir_fn callback, void* user);
 bool path_is_relative(const char* name);
-bool path_with_extension(char* out, size_t size, const char* name, const char* extension);

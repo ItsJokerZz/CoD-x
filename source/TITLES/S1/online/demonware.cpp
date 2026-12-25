@@ -1,15 +1,8 @@
 #include "TITLES/S1/includes.hpp"
+#include "SHARED/game/signin.hpp"
 
 static constexpr int USERS = 4;
-static constexpr size_t AVAILABILITY_STRIDE = 24;
-static constexpr size_t PLUS_STRIDE = 56;
-static constexpr size_t EXTRA_STRIDE = 16;
 static constexpr size_t LIVE_STRIDE = 120;
-static constexpr int32_t REQUEST_DONE = 3;
-static constexpr int REFILL_TICKS = 1200;
-
-static int g_ticks = 0;
-static bool g_filled = false;
 static constexpr uint32_t ONLINE_DATA_TESTED = 0x27B7C;
 static void* Live_GetOnlineDataMissing_s = nullptr;
 
@@ -17,7 +10,7 @@ static uint64_t Live_GetOnlineDataMissing_d(HOOK_ARGS)
 {
     const uint32_t missing = (uint32_t)((hook_passthrough_t)Live_GetOnlineDataMissing_s)(HOOK_FORWARD);
 
-    if ((uint32_t)a1 != 0)
+    if ((uint32_t)a1 != 0 && iw_controller_player((int)a1) < 0)
         return missing;
 
     return missing & ~ONLINE_DATA_TESTED;
@@ -37,36 +30,16 @@ static constexpr size_t LIVE_OFFLINE_XUID = 48;
 static constexpr size_t LIVE_XUID_TEXT = 60;
 static constexpr size_t LIVE_OFFLINE_XUID_TEXT = 77;
 static constexpr size_t XUID_TEXT = 17;
-static constexpr uint64_t XUID_SEED = 0xCBF29CE484222325ull;
-static constexpr uint64_t XUID_PRIME = 0x100000001B3ull;
 static constexpr char XUID_SALT[] = "CoD-x S1 player";
 
 static uint64_t g_xuid = 0;
-
-static uint64_t make_xuid()
-{
-    const uint32_t user = s1_user_id();
-
-    if (!user)
-        return 0;
-
-    uint64_t hash = XUID_SEED;
-
-    for (const char* at = XUID_SALT; *at; ++at)
-        hash = (hash ^ (uint8_t)*at) * XUID_PRIME;
-
-    for (size_t i = 0; i < sizeof(user); ++i)
-        hash = (hash ^ (uint8_t)((uint32_t)user >> (8 * i))) * XUID_PRIME;
-
-    return hash ? hash : XUID_PRIME;
-}
 
 static void fill_xuid(uint8_t* live, size_t value, size_t text, uint64_t xuid)
 {
     uint64_t* const held = (uint64_t*)(live + value);
     char* const shown = (char*)(live + text);
 
-    if (!*held)
+    if (!*held || (xuid != g_xuid && *held == g_xuid))
         *held = xuid;
 
     char expected[XUID_TEXT + 1];
@@ -80,25 +53,31 @@ static void fill_xuid(uint8_t* live, size_t value, size_t text, uint64_t xuid)
     }
 }
 
-static void fill_slot(int slot)
+static void fill_slot(int slot, uint64_t xuid)
 {
     uint8_t* const live = (uint8_t*)((uintptr_t)get_base_address() + s1_addr::online::liveUsers + LIVE_STRIDE * (uintptr_t)slot);
 
-    fill_xuid(live, LIVE_XUID, LIVE_XUID_TEXT, g_xuid);
-    fill_xuid(live, LIVE_OFFLINE_XUID, LIVE_OFFLINE_XUID_TEXT, g_xuid);
+    fill_xuid(live, LIVE_XUID, LIVE_XUID_TEXT, xuid);
+    fill_xuid(live, LIVE_OFFLINE_XUID, LIVE_OFFLINE_XUID_TEXT, xuid);
 }
 
 static void ensure_player_xuid()
 {
     const int32_t primary = *(const int32_t*)((uintptr_t)get_base_address() + s1_addr::online::primaryController);
+    const int main = primary > 0 && primary < USERS ? primary : iw_player_controller(0);
 
-    if (!g_xuid && !(g_xuid = make_xuid()))
+    if (!g_xuid && !(g_xuid = iw_user_xuid(iw_user_id(), XUID_SALT)))
         return;
 
-    fill_slot(0);
+    for (int slot = 0; slot < USERS; ++slot)
+    {
+        const uint32_t user = slot != main && iw_controller_ready(slot) ? iw_controller_user(slot) : 0;
 
-    if (primary > 0 && primary < USERS)
-        fill_slot(primary);
+        if (user)
+            fill_slot(slot, iw_user_xuid(user, XUID_SALT));
+        else if (slot == 0 || slot == main)
+            fill_slot(slot, g_xuid);
+    }
 }
 
 bool s1_demonware_install()
@@ -108,81 +87,31 @@ bool s1_demonware_install()
     const bool stats = HOOK(OnlineData_IsReady, base + s1_addr::online::OnlineData_IsReady);
 
     if (!hooked)
-        printf("[demonware] the online data check could not be hooked, Play Online waits for Demonware data\n");
+        log_warning("demonware", "Play Online may wait for online data that never comes");
 
     if (!stats)
-        printf("[demonware] the online data ready check could not be hooked, Play Online has no stats\n");
+        log_warning("demonware", "Play Online may have no stats");
 
     return hooked && stats;
 }
 
-static void fill_np_results()
-{
-    const uintptr_t base = (uintptr_t)get_base_address();
-
-    for (int user = 0; user < USERS; ++user)
-    {
-        uint8_t* const availability = (uint8_t*)(base + s1_addr::online::npAvailabilityState + AVAILABILITY_STRIDE * (uintptr_t)user);
-        uint8_t* const plus = (uint8_t*)(base + s1_addr::online::npPlusState + PLUS_STRIDE * (uintptr_t)user);
-        uint8_t* const extra = (uint8_t*)(base + s1_addr::online::npExtraState + EXTRA_STRIDE * (uintptr_t)user);
-
-        *(int32_t*)(availability + 12) = 0;
-        availability[8] = 1;
-        availability[20] = 1;
-        *(int32_t*)(availability + 4) = 0;
-        *(int32_t*)(availability + 0) = REQUEST_DONE;
-
-        plus[8] = 1;
-        plus[48] = 1;
-        plus[49] = 1;
-        *(int32_t*)(plus + 4) = 0;
-        *(int32_t*)(plus + 0) = REQUEST_DONE;
-
-        extra[12] = 1;
-
-        *(uint8_t*)(base + s1_addr::online::liveUsers + LIVE_STRIDE * (uintptr_t)user + 114) = 0;
-    }
-
-    *(uint8_t*)(base + s1_addr::online::dwDisabledA) = 0;
-    *(uint8_t*)(base + s1_addr::online::dwDisabledB) = 0;
-    *(uint8_t*)(base + s1_addr::online::dwSuppressed) = 0;
-
-    if (!g_filled)
-        boot_mark("Demonware gates opened");
-}
-
-static bool results_done()
-{
-    const uintptr_t base = (uintptr_t)get_base_address();
-
-    for (int user = 0; user < USERS; ++user)
-        if (*(const int32_t*)(base + s1_addr::online::npAvailabilityState + AVAILABILITY_STRIDE * (uintptr_t)user) != REQUEST_DONE
-            || *(const int32_t*)(base + s1_addr::online::npPlusState + PLUS_STRIDE * (uintptr_t)user) != REQUEST_DONE)
-            return false;
-
-    return true;
-}
+static constexpr iw_signin_t SIGNIN = {
+    .npAvailabilityState = s1_addr::online::npAvailabilityState,
+    .npPlusState = s1_addr::online::npPlusState,
+    .npExtraState = s1_addr::online::npExtraState,
+    .liveUsers = s1_addr::online::liveUsers,
+    .dwDisabledA = s1_addr::online::dwDisabledA,
+    .dwDisabledB = s1_addr::online::dwDisabledB,
+    .dwSuppressed = s1_addr::online::dwSuppressed,
+    .plus_stride = 56,
+    .live_stride = LIVE_STRIDE,
+    .live_blocked = 114,
+};
 
 void s1_demonware_tick()
 {
-    if (!iw_console_ready())
-        return;
+    if (iw_console_ready())
+        ensure_player_xuid();
 
-    ensure_player_xuid();
-
-    if (!g_filled)
-    {
-        fill_np_results();
-        g_filled = true;
-        return;
-    }
-
-    if (g_ticks >= REFILL_TICKS)
-        return;
-
-    if (++g_ticks == REFILL_TICKS)
-        return;
-
-    if (!results_done())
-        fill_np_results();
+    iw_signin_tick(SIGNIN);
 }

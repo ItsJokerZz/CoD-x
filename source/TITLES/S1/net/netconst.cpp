@@ -9470,10 +9470,10 @@ static void use_pc_lists(const pc_ncs_list_t* rows, int count)
     *state() = 1;
 
     if (!file)
-        printf("[netconst] no PC net constant strings for %s, this console's map lists are used\n", map[0] ? map : "an unknown map");
+        log_info("connect", "%s is not a known PC map, some models and effects may be wrong", map[0] ? map : "the map");
 
     if (failed)
-        printf("[netconst] %d PC net constant string lists were refused\n", failed);
+        log_warning("connect", "%d of the PC network string lists did not fit, some models may be wrong", failed);
 }
 
 static uint64_t NetConstStrings_Load_d(HOOK_ARGS)
@@ -9519,7 +9519,7 @@ static uint64_t animclass_for_index(uint32_t index)
     if (g_animclass_reports < ANIMCLASS_REPORTS)
     {
         ++g_animclass_reports;
-        printf("[netconst] animclass %u (%s) is not on this console, %s stands in\n", index, name ? name : "no name in the list", used);
+        log_strict("connect", "animclass %u (%s) is not on this console, %s is used instead", index, name ? name : "unnamed", used);
     }
 
     return (uint64_t)fallback;

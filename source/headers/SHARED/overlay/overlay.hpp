@@ -18,10 +18,10 @@ inline constexpr float OVERLAY_FPS_GLYPH = 64.0f;
 inline constexpr float OVERLAY_FPS_BASELINE = 74.0f;
 inline constexpr float OVERLAY_FPS_INSET = 6.0f;
 inline constexpr float OVERLAY_WATERMARK_X = 4.0f;
-inline constexpr char OVERLAY_WATERMARK[] = "CoD-x v" CODX_VERSION " build " CODX_STR(CODX_BUILD) " " CODX_HASH;
+extern const char OVERLAY_WATERMARK[];
 inline constexpr char OVERLAY_VERSION[] = "v" CODX_VERSION;
 inline constexpr char OVERLAY_PROMPT[] = "CoD-x: v" CODX_VERSION "> ";
-inline constexpr char OVERLAY_BUILD_LINE[] = "v" CODX_VERSION " build " CODX_STR(CODX_BUILD) " " CODX_HASH " orbis";
+extern const char OVERLAY_BUILD_LINE[];
 inline constexpr size_t OVERLAY_INPUT_LEN = 256;
 inline constexpr size_t OVERLAY_LABEL_LEN = 96;
 inline constexpr int OVERLAY_MATCHES_MAX = 24;
@@ -83,21 +83,19 @@ struct overlay_backend_t
     bool  (*chat_lowered)(void* user);
 };
 
-using overlay_clock_t = uint64_t (*)();
-
 void overlay_frame(const overlay_backend_t& backend);
-uint32_t overlay_frames();
 
 inline constexpr int OVERLAY_CHANNELS = 26;
 inline constexpr int OVERLAY_CHANNEL_DONTFILTER = 0;
 inline constexpr int OVERLAY_CHANNEL_ERROR = 1;
-inline constexpr int OVERLAY_CHANNEL_SCRIPT = 24;
 inline constexpr int OVERLAY_COLOR_INPUT = 0;
 inline constexpr int OVERLAY_COLOR_HINT = 1;
 inline constexpr int OVERLAY_COLOR_OUTPUT = 2;
 inline constexpr int OVERLAY_COLOR_BAR = 3;
 inline constexpr int OVERLAY_COLOR_SLIDER = 4;
-inline constexpr int OVERLAY_COLORS = 5;
+inline constexpr int OVERLAY_COLOR_TITLE = 5;
+inline constexpr int OVERLAY_COLOR_VALUE = 6;
+inline constexpr int OVERLAY_COLORS = 7;
 
 void overlay_add_line(const char* text);
 void overlay_add_line_channel(const char* text, int channel);
@@ -108,7 +106,6 @@ void overlay_set_console_color(int which, const float* rgba);
 void overlay_add_chat(const char* text);
 void overlay_clear();
 void overlay_scroll(int lines);
-void overlay_set_input(const char* text);
 void overlay_set_edit(const char* text, int cursor, bool overwrite);
 void overlay_set_matches(const overlay_matches_t* matches);
 void overlay_set_chat_input(const char* prompt, const char* text, int cursor, bool overwrite);
@@ -117,15 +114,9 @@ void overlay_set_chat_native(bool native);
 void overlay_set_chat_native_input(bool native);
 bool overlay_chat_input_state(char* prompt, size_t prompt_size, char* text, size_t text_size, int* cursor, bool* overwrite);
 void overlay_set_prompt(const char* prompt);
-void overlay_set_hint(const char* hint);
 
 void overlay_set_visible(bool visible);
 void overlay_set_log_visible(bool visible);
 void overlay_set_fps_visible(bool visible);
 bool overlay_visible();
 bool overlay_log_visible();
-bool overlay_fps_visible();
-float overlay_fps();
-
-void overlay_set_clock(overlay_clock_t clock);
-void overlay_reset();

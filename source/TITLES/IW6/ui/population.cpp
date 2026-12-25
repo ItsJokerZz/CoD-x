@@ -169,7 +169,7 @@ bool iw6_population_install()
 
     if (!g_grid)
     {
-        printf("[population] no memory for the server map, Players Online stays stock\n");
+        log_warning("population", "the server map and the player count are not shown, not enough memory");
         return false;
     }
 
@@ -183,10 +183,10 @@ bool iw6_population_install()
     const bool clock = patch_code(g_base + Heatmap_Draw_timeSyncedCall, TIME_SYNCED, sizeof(TIME_SYNCED));
 
     if (!clock)
-        printf("[population] the map's time check could not be patched, the map only draws after a Demonware time sync\n");
+        log_warning("population", "the server map may stay empty");
 
     if (!ready || !download || !count)
-        printf("[population] server map and Players Online hooks failed: map %s, download block %s, count %s\n", ready ? "on" : "FAILED", download ? "on" : "FAILED", count ? "on" : "FAILED");
+        log_warning("population", "the server map or the player count may not be shown, some functions could not be hooked");
 
     return ready && download && count;
 }

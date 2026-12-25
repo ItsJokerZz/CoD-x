@@ -1,5 +1,7 @@
 #pragma once
 
+inline constexpr char PAD_MODULE[] = "libScePad.sprx";
+
 using input_player_t = int (*)(int32_t user);
 
 enum input_request_t : int

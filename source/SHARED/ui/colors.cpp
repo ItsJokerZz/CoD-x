@@ -90,7 +90,7 @@ bool iw_colors_install(const uint32_t* palette, size_t count)
     const bool rainbow_on = HOOK(R_SetTeamColors, g_base + g_iw->R_SetTeamColors);
 
     if (!palette_on || !rainbow_on)
-        printf("[colors] text colors %s, ^: rainbow %s\n", palette_on ? "on" : "FAILED", rainbow_on ? "on" : "FAILED");
+        log_warning("colors", "PC text colors could not be set");
 
     return palette_on && rainbow_on;
 }

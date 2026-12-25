@@ -14,7 +14,6 @@ bool edit_key(uint16_t hid, uint32_t character, uint32_t status, bool down, bool
 void edit_chat_open(const char* command, const char* prompt, int player);
 void edit_chat_close();
 void edit_text_open(const char* prompt, const char* initial, int limit, int player);
-int edit_text_take(char* out, size_t size);
 bool edit_text_active();
 bool edit_text_changed(char* out, size_t size, int* cursor, bool* overwrite);
 void edit_text_finish(bool submitted);

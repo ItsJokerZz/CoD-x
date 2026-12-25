@@ -1,16 +1,21 @@
 #include "includes.hpp"
 #include "SHARED/core/text.hpp"
 
-static constexpr int PROBES_PER_TICK = 12;
-static constexpr uint64_t PROBE_SPACING_US = 250 * 1000;
+static constexpr int PROBES_PER_TICK = 16;
+static constexpr uint64_t PROBE_SPACING_US = 40 * 1000;
+static constexpr uint64_t RESEND_AFTER_US = 700 * 1000;
+static constexpr int RESENDS_MAX = 2;
+static constexpr uint64_t MASTER_GRACE_US = 1000 * 1000;
 static constexpr uint64_t MASTER_TIMEOUT_US = 10 * 1000 * 1000;
 static constexpr uint64_t STALE_GRACE_US = 4 * 1000 * 1000;
 static constexpr uint64_t MAX_PING_MS = 9999;
 static constexpr uint64_t QUERY_RESEND_US = 700 * 1000;
 static constexpr unsigned QUERY_POLL_US = 20 * 1000;
+static constexpr size_t QUERY_INFO_SIZE = 1400;
 static constexpr size_t CHALLENGE_SIZE = 16;
 static constexpr int CHALLENGE_HISTORY = 8;
 static constexpr int KNOWN_MAX = 384;
+static constexpr int PENDING_MAX = KNOWN_MAX * 2;
 static constexpr int MASTERS_MAX = 2;
 static constexpr int SLOTS_INITIAL = 256;
 static constexpr size_t SERVERS_FILE_MAX = 64 * 1024;
@@ -47,7 +52,10 @@ struct server_list_t
     bool                    requesting;
     bool                    refresh_wanted;
     uint64_t                requested_at;
+    uint64_t                answered_at;
     uint64_t                last_probe_at;
+    uint64_t                last_sent_at;
+    int                     resends;
     uint64_t                random;
     uint32_t                revision;
     char                    challenge[CHALLENGE_SIZE];
@@ -58,13 +66,15 @@ struct server_list_t
     server_slot_t*          slots;
     int                     pending_count;
     int                     pending_cursor;
-    net_adr_t               pending[KNOWN_MAX];
+    net_adr_t               pending[PENDING_MAX];
     int                     known_count;
     net_adr_t               known[KNOWN_MAX];
     bool                    query_active;
     bool                    query_done;
     net_adr_t               query_target;
     server_entry_t          query_entry;
+    size_t                  query_info_size;
+    char                    query_info[QUERY_INFO_SIZE];
 };
 
 struct titled_profile_t
@@ -152,6 +162,27 @@ static server_slot_t* find_or_add_slot_locked(server_list_t* list, const net_adr
     return slot;
 }
 
+static bool asked_locked(const server_list_t* list, const net_adr_t& adr)
+{
+    for (int i = 0; i < list->slot_count; ++i)
+        if (net_adr_equal(list->slots[i].entry.address, adr))
+            return list->slots[i].sent_at || !list->slots[i].stale;
+
+    return false;
+}
+
+static void pending_add_locked(server_list_t* list, const net_adr_t& adr)
+{
+    if (list->pending_count >= PENDING_MAX || asked_locked(list, adr))
+        return;
+
+    for (int i = 0; i < list->pending_count; ++i)
+        if (net_adr_equal(list->pending[i], adr))
+            return;
+
+    list->pending[list->pending_count++] = adr;
+}
+
 static void read_entry(const char* info, size_t size, server_entry_t* entry)
 {
     info_get(info, size, "hostname", entry->host_name, sizeof(entry->host_name));
@@ -216,7 +247,7 @@ static bool apply_udp_reply(server_list_t* list, const net_adr_t& from, const ne
         if (list->master_resolved[i] && !list->master_answered[i] && net_adr_equal(from, list->master[i]))
             which = i;
 
-    if (!list->profile || list->profile->transport != master_transport::UdpGetServers || !list->requesting || which < 0)
+    if (!list->profile || list->profile->transport != master_transport::UdpGetServers || which < 0)
     {
         spin_unlock(&list->lock);
         return false;
@@ -224,7 +255,8 @@ static bool apply_udp_reply(server_list_t* list, const net_adr_t& from, const ne
 
     list->master_answered[which] = true;
 
-    const bool first = list->masters_answered++ == 0;
+    ++list->masters_answered;
+    list->answered_at = sceKernelGetProcessTime();
 
     if (list->masters_answered >= list->masters_asked)
         list->requesting = false;
@@ -232,48 +264,31 @@ static bool apply_udp_reply(server_list_t* list, const net_adr_t& from, const ne
     if (!count)
     {
         spin_unlock(&list->lock);
-        printf("[servers] master %d's reply had no usable records\n", which + 1);
+        log_warning("servers", "master %d's reply had no usable records", which + 1);
         return true;
-    }
-
-    if (first)
-    {
-        list->pending_count = 0;
-        list->pending_cursor = 0;
     }
 
     int fresh = 0;
 
-    for (int i = 0; i < count && list->pending_count < KNOWN_MAX; ++i)
+    list->pending_count = 0;
+    list->pending_cursor = 0;
+
+    for (int i = 0; i < count; ++i)
     {
-        bool already = false;
-
-        for (int j = 0; j < list->pending_count && !already; ++j)
-            already = net_adr_equal(list->pending[j], listed[i]);
-
-        if (!already)
-            list->pending[list->pending_count++] = listed[i];
+        pending_add_locked(list, listed[i]);
 
         if (known_add_locked(list, listed[i]))
             ++fresh;
     }
 
-    for (int i = 0; i < list->known_count && list->pending_count < KNOWN_MAX; ++i)
-    {
-        bool is_listed = false;
-
-        for (int j = 0; j < list->pending_count && !is_listed; ++j)
-            is_listed = net_adr_equal(list->pending[j], list->known[i]);
-
-        if (!is_listed)
-            list->pending[list->pending_count++] = list->known[i];
-    }
+    for (int i = 0; i < list->known_count; ++i)
+        pending_add_locked(list, list->known[i]);
 
     ++list->revision;
 
     spin_unlock(&list->lock);
 
-    printf("[servers] master %d listed %d servers\n", which + 1, count);
+    log_info("servers", "master %d listed %d servers", which + 1, count);
 
     if (fresh)
         save_known(list);
@@ -330,6 +345,8 @@ static bool handle_info(server_list_t* list, const net_adr_t& from, const char* 
     if (list->query_active && net_adr_equal(list->query_target, from))
     {
         list->query_entry = fresh;
+        list->query_info_size = size < QUERY_INFO_SIZE ? size : QUERY_INFO_SIZE;
+        memcpy(list->query_info, data, list->query_info_size);
         list->query_entry.address = from;
         list->query_entry.answered = true;
         list->query_entry.ping_ms = -1;
@@ -534,7 +551,7 @@ static void apply_listed_entries(server_list_t* list, const server_entry_t* entr
 
     spin_unlock(&list->lock);
 
-    printf("[servers] %s master listed %d servers\n", profile ? profile->name : "the", count);
+    log_info("servers", "%s master listed %d servers", profile ? profile->name : "the", count);
 
     if (fresh)
         save_known(list);
@@ -580,7 +597,7 @@ static bool refresh_https(server_list_t* list, const server_profile_t* profile)
     {
         codx_free(found);
         codx_free(body);
-        printf("[servers] out of memory while requesting the %s master list\n", profile->name);
+        log_warning("servers", "out of memory while requesting the %s master list", profile->name);
         return false;
     }
 
@@ -609,7 +626,7 @@ static bool refresh_https(server_list_t* list, const server_profile_t* profile)
 
         if (got < 0)
         {
-            printf("[servers] %s's master did not send a server list\n", profile->name);
+            log_warning("servers", "%s's master did not send a server list", profile->name);
             ok = false;
             break;
         }
@@ -659,7 +676,7 @@ static bool resolve_master(server_list_t* list, int index, const char* host, uin
 
     if (!net_adr_parse(target, out, port))
     {
-        printf("[servers] could not resolve the master server %s\n", target);
+        log_warning("servers", "could not resolve the master server %s", target);
         return false;
     }
 
@@ -777,7 +794,7 @@ server_list_t* serverlist_open(const server_profile_t* profile)
     if (!list)
     {
         spin_unlock(&g_registry_lock);
-        printf("[servers] all %d server lists are already open\n", SERVER_LISTS_MAX);
+        log_warning("servers", "all %d server lists are already open", SERVER_LISTS_MAX);
         return nullptr;
     }
 
@@ -913,7 +930,10 @@ bool serverlist_refresh(server_list_t* list)
     }
 
     for (int i = 0; i < list->slot_count; ++i)
+    {
         list->slots[i].stale = true;
+        list->slots[i].sent_at = 0;
+    }
 
     list->pending_count = 0;
     list->pending_cursor = 0;
@@ -922,6 +942,7 @@ bool serverlist_refresh(server_list_t* list)
         list->pending[list->pending_count++] = list->known[i];
 
     list->requesting = false;
+    list->resends = 0;
     ++list->revision;
     make_challenge_locked(list);
 
@@ -951,7 +972,7 @@ void serverlist_tick(server_list_t* list)
         return;
     }
 
-    if (list->profile->transport == master_transport::UdpGetServers && list->requesting && now - list->requested_at > MASTER_TIMEOUT_US)
+    if (list->profile->transport == master_transport::UdpGetServers && list->requesting && (now - list->requested_at > MASTER_TIMEOUT_US || (list->masters_answered && now - list->answered_at > MASTER_GRACE_US)))
     {
         list->requesting = false;
         ++list->revision;
@@ -979,6 +1000,19 @@ void serverlist_tick(server_list_t* list)
         }
     }
 
+    if (!list->requesting && list->pending_cursor >= list->pending_count && list->resends < RESENDS_MAX && list->last_sent_at && now - list->last_sent_at >= RESEND_AFTER_US)
+    {
+        ++list->resends;
+        list->pending_count = 0;
+        list->pending_cursor = 0;
+
+        for (int i = 0; i < list->slot_count && list->pending_count < PENDING_MAX; ++i)
+            if (list->slots[i].sent_at)
+                list->pending[list->pending_count++] = list->slots[i].entry.address;
+
+        list->last_sent_at = now;
+    }
+
     if (now - list->last_probe_at >= PROBE_SPACING_US)
     {
         list->last_probe_at = now;
@@ -992,6 +1026,7 @@ void serverlist_tick(server_list_t* list)
                 slot->sent_at = now;
 
             batch[count++] = adr;
+            list->last_sent_at = now;
         }
     }
 
@@ -1033,7 +1068,7 @@ bool serverlist_probe(server_list_t* list, const char* address)
 
     if (!profile || !net_adr_parse(address, &target, profile->default_port))
     {
-        printf("[servers] bad address: %s\n", address ? address : "(null)");
+        log_info("servers", "bad address: %s", address ? address : "(null)");
         return false;
     }
 
@@ -1121,6 +1156,21 @@ bool serverlist_query(server_list_t* list, const char* address, server_entry_t* 
     return answered;
 }
 
+size_t serverlist_query_info(server_list_t* list, char* out, size_t size)
+{
+    spin_lock(&list->lock);
+
+    const size_t used = list->query_done && list->query_info_size < size ? list->query_info_size : 0;
+
+    memcpy(out, list->query_info, used);
+    spin_unlock(&list->lock);
+
+    if (size)
+        out[used] = 0;
+
+    return used;
+}
+
 bool serverlist_searching(server_list_t* list)
 {
     if (!list)
@@ -1128,7 +1178,7 @@ bool serverlist_searching(server_list_t* list)
 
     spin_lock(&list->lock);
 
-    const bool searching = list->requesting || list->pending_cursor < list->pending_count;
+    const bool searching = list->requesting || (!list->resends && list->pending_cursor < list->pending_count);
 
     spin_unlock(&list->lock);
 
@@ -1265,7 +1315,8 @@ int serverlist_load(server_list_t* list, const char* path)
 
     codx_free(text);
 
-    printf("[servers] %s: %d address(es) loaded%s\n", profile->servers_file, added, bad ? ", some lines were not addresses and were skipped" : "");
+    if (bad)
+        log_warning("servers", "%s: %d line(s) are not server addresses", profile->servers_file, bad);
 
     return added;
 }
@@ -1300,7 +1351,7 @@ bool serverlist_save(server_list_t* list, const char* path)
     const bool ok = file_write_atomic(path, text, used);
 
     if (!ok)
-        printf("[servers] could not write %s\n", path);
+        log_warning("servers", "could not write %s", path);
 
     return ok;
 }

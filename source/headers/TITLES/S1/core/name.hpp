@@ -1,8 +1,7 @@
 #pragma once
 
 bool s1_name_install();
-bool s1_name_ready();
-void s1_name_frame();
-void s1_clanname_show(int player);
-void s1_clanname_set(int player, const char* typed);
-bool s1_clanname_value(char* out, size_t size);
+const char* s1_online_name(int controller);
+bool s1_profile_ready();
+char* s1_clan_tag(int user);
+void s1_clan_tag_apply(int user, const char* tag);

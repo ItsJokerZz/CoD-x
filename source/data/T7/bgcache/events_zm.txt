@@ -1,0 +1,17 @@
+challenge_complete
+faction_popup
+force_scoreboard
+gun_level_complete
+killstreak_received
+medal_received
+open_ingame_menu
+play_promo_anim
+player_callout
+player_spawned
+rank_up
+score_event
+testPlayerScoreForTan
+zombie_bgb_notification
+zombie_bgb_token_notification
+zombie_bgb_used
+zombie_notification

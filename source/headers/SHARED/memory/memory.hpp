@@ -18,17 +18,3 @@ bool writable(uintptr_t address, size_t size);
 bool unprotect(uintptr_t address, size_t size);
 void* map_near(uintptr_t anchor, size_t size, int prot);
 void copy_from_gpu(void* destination, const void* source, size_t size);
-
-inline constexpr size_t PATTERN_MAX = 64;
-
-struct pattern_t
-{
-    uint8_t bytes[PATTERN_MAX];
-    uint8_t mask[PATTERN_MAX];
-    size_t  size;
-};
-
-bool pattern_parse(const char* text, pattern_t& pattern);
-bool pattern_match(uintptr_t address, const pattern_t& pattern);
-bool pattern_match(uintptr_t address, const char* text);
-bool bytes_match(uintptr_t address, const void* expected, size_t size);

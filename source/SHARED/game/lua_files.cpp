@@ -31,15 +31,6 @@ static lua_slot_t* slot_named_locked(const char* asset)
     return nullptr;
 }
 
-static lua_slot_t* slot_owning_locked(const void* asset)
-{
-    for (int i = 0; i < g_files.count; ++i)
-        if ((const void*)&g_files.slots[i].file == asset)
-            return &g_files.slots[i];
-
-    return nullptr;
-}
-
 static bool candidate_path(char* out, size_t size, const char* relative)
 {
     char folder[PATH_BUFFER];
@@ -73,7 +64,7 @@ static char* read_override(const char* asset, int32_t* length, char* used_path, 
 
         if (!size || size > LUA_FILE_BYTES_MAX)
         {
-            printf("[lua] %s is %s, not serving it\n", path, size ? "too large" : "empty");
+            log_warning("lua", "%s is %s, not serving it", path, size ? "too large" : "empty");
             continue;
         }
 
@@ -83,7 +74,7 @@ static char* read_override(const char* asset, int32_t* length, char* used_path, 
         if (!text || !got)
         {
             codx_free(text);
-            printf("[lua] %s could not be read\n", path);
+            log_warning("lua", "%s could not be read", path);
             continue;
         }
 
@@ -153,82 +144,7 @@ const lua_file_t* lua_file_find(const char* asset)
 
     spin_unlock(&g_files.lock);
 
-    printf("[lua] serving \"%s\" from %s\n", asset, path);
-
     return &slot->file;
-}
-
-bool lua_file_owns(const void* asset)
-{
-    spin_lock(&g_files.lock);
-
-    const bool owned = asset && slot_owning_locked(asset);
-
-    spin_unlock(&g_files.lock);
-
-    return owned;
-}
-
-const char* lua_file_feed(const void* asset, uint64_t* size)
-{
-    const char* buffer = nullptr;
-    uint64_t length = 0;
-
-    spin_lock(&g_files.lock);
-
-    lua_slot_t* slot = asset ? slot_owning_locked(asset) : nullptr;
-
-    if (slot && !slot->served)
-    {
-        slot->served = true;
-        buffer = slot->file.buffer;
-        length = (uint64_t)slot->length;
-    }
-
-    spin_unlock(&g_files.lock);
-
-    if (size)
-        *size = length;
-
-    return buffer;
-}
-
-int lua_file_count()
-{
-    spin_lock(&g_files.lock);
-
-    const int count = g_files.count;
-
-    spin_unlock(&g_files.lock);
-
-    return count;
-}
-
-void lua_file_flush()
-{
-    spin_lock(&g_files.lock);
-
-    for (int i = 0; i < g_files.count; ++i)
-    {
-        codx_free((void*)g_files.slots[i].file.buffer);
-        memset(&g_files.slots[i], 0, sizeof(lua_slot_t));
-    }
-
-    g_files.count = 0;
-
-    spin_unlock(&g_files.lock);
-}
-
-bool lua_file_use_folder(const char* directory)
-{
-    if (directory && strlen(directory) + 1 >= sizeof(g_files.folder))
-        return false;
-
-    spin_lock(&g_files.lock);
-    str_copy(g_files.folder, sizeof(g_files.folder), directory ? directory : "");
-    spin_unlock(&g_files.lock);
-
-    return true;
 }
 
 const lua_file_t* lua_file_copy_find(lua_file_copy_t* copies, int count, const char* asset)
@@ -247,9 +163,6 @@ const lua_file_t* lua_file_copy_find(lua_file_copy_t* copies, int count, const c
         copy.file.length = (int32_t)(copy.end - copy.begin);
         copy.file.reserved = 0;
         copy.file.buffer = (const char*)copy.begin;
-
-        if (__sync_bool_compare_and_swap(&copy.logged, 0, 1))
-            printf("[lua] %s is not in this game, serving the PC copy\n", copy.asset);
 
         return &copy.file;
     }

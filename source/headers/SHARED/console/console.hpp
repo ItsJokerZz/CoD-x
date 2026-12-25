@@ -2,10 +2,8 @@
 
 inline constexpr char CONSOLE_ERROR_PREFIX[] = "^1Error: ";
 inline constexpr char CONSOLE_ERROR_COLOR[] = "^1";
-inline constexpr char CONSOLE_WARNING_PREFIX[] = "^3";
+inline constexpr char CONSOLE_WARNING_COLOR[] = "^3";
 
-inline constexpr int CONSOLE_QUEUE_SLOTS = 512;
-inline constexpr int CONSOLE_QUEUE_BYTES = 128 * 1024;
 inline constexpr int CONSOLE_HANDLERS_MAX = 64;
 inline constexpr size_t CONSOLE_NAME_MAX = 32;
 
@@ -54,11 +52,11 @@ bool console_inspect(const char* name, char* out, size_t size);
 const char* console_build_line();
 void console_service();
 void console_set_dictionary(const char* text);
-const char* console_dictionary();
 void console_names(console_name_t each, void* user);
 void console_set_enumerator(console_enumerator_t enumerator);
 void console_set_describer(console_describer_t describer);
 void console_enumerate(console_entry_t each, void* user);
+void console_enumerate_dictionary(console_entry_t each, void* user);
 
 using console_snapshot_t = void (*)(const char* text, size_t size, void* user);
 
@@ -70,13 +68,18 @@ bool console_push_quiet(const char* line);
 bool console_push_player(const char* line, int player);
 int console_pending();
 int console_drain(int budget);
-bool console_run(const char* line);
 
-void console_reply(const char* tag, const char* format, ...) __attribute__((format(printf, 2, 3)));
-void console_error(const char* tag, const char* format, ...) __attribute__((format(printf, 2, 3)));
-void console_warning(const char* tag, const char* format, ...) __attribute__((format(printf, 2, 3)));
+struct console_reply_t
+{
+    console_reply_t();
+    ~console_reply_t();
+    console_reply_t(const console_reply_t&) = delete;
+    console_reply_t& operator=(const console_reply_t&) = delete;
+
+    int slot;
+};
+
+bool console_replying();
 
 int console_player();
 void console_set_player(int player);
-
-void console_reset();

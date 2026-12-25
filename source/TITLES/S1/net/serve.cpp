@@ -201,7 +201,7 @@ static uint64_t SV_SendClientGameState_d(uint64_t client, uint64_t a2, uint64_t 
 static uint64_t SV_DropClient_d(uint64_t client, uint64_t reason, uint64_t a3)
 {
     if (client && s1_host_pc_client((const void*)client))
-        printf("[serve] a PC player was dropped: %s\n", reason ? (const char*)reason : "no reason given");
+        log_info("host", "A PC player left: %s", reason ? (const char*)reason : "no reason given");
 
     return ((scope_call_t)SV_DropClient_s)(client, reason, a3);
 }
@@ -530,8 +530,7 @@ bool s1_serve_install()
                       HOOK(MSG_HuffmanDecompress, g_base + s1_addr::serve::MSG_HuffmanDecompress);
 
     if (!tables || !scopes || !states || !wire)
-        printf("[serve] PC players in a hosted match: field tables %s, player scopes %s, delta writers %s, Huffman and usercmd %s\n",
-               tables ? "on" : "FAILED", scopes ? "on" : "FAILED", states ? "on" : "FAILED", wire ? "on" : "FAILED");
+        log_warning("host", "PC players may not be able to join your matches, some network functions could not be hooked");
 
     return tables && scopes && states && wire;
 }

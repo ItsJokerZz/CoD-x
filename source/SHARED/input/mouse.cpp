@@ -32,7 +32,7 @@ bool mouse_start()
 
     if (loaded != 0 && !module_loaded(MOUSE_MODULE))
     {
-        printf("[mouse] the mouse library did not load (0x%08X)\n", (uint32_t)loaded);
+        log_warning("mouse", "the mouse library did not load (0x%08X)", (uint32_t)loaded);
         return false;
     }
 
@@ -40,7 +40,7 @@ bool mouse_start()
 
     if (init != 0)
     {
-        printf("[mouse] the mouse library did not start (0x%08X)\n", (uint32_t)init);
+        log_warning("mouse", "the mouse library did not start (0x%08X)", (uint32_t)init);
         return false;
     }
 
@@ -101,7 +101,7 @@ static bool open_handle(mouse_port_t& port)
         if (g_open_logs < OPEN_LOGS_MAX)
         {
             ++g_open_logs;
-            printf("[mouse] the mouse could not be opened (0x%08X)\n", (uint32_t)handle);
+            log_warning("mouse", "the mouse could not be opened (0x%08X)", (uint32_t)handle);
         }
 
         return false;
@@ -147,7 +147,7 @@ int mouse_poll(int32_t user, mouse_record_t* out, int max)
         if (record.connected != port->connected)
         {
             port->connected = record.connected;
-            printf("[mouse] mouse %s\n", record.connected ? "connected" : "removed");
+            log_info("mouse", "mouse %s", record.connected ? "connected" : "removed");
 
             if (record.connected)
                 notify("CoD-x: mouse connected");
@@ -165,15 +165,6 @@ int mouse_poll(int32_t user, mouse_record_t* out, int max)
     }
 
     return written;
-}
-
-bool mouse_connected()
-{
-    for (const mouse_port_t& port : g_ports)
-        if (port.used && port.connected)
-            return true;
-
-    return false;
 }
 
 void mouse_stop()

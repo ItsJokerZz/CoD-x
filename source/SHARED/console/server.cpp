@@ -3,6 +3,7 @@
 #include "SHARED/console/dvars.hpp"
 #include "SHARED/console/bridge.hpp"
 #include "SHARED/console/server.hpp"
+#include "SHARED/console/cheats.hpp"
 
 static constexpr int QUEUE_SLOTS = 16;
 static constexpr size_t SERVER_LINE = 512;
@@ -11,15 +12,11 @@ static constexpr char CHAT_PREFIX = 'T';
 static constexpr char DEFAULT_SAY_NAME[] = "console";
 static constexpr char TEAM_CHAT_TAG[] = "^5[Team] ^7";
 static constexpr int HOST_SLOT = 0;
-static constexpr int SV_ARGS_COUNT = 17;
-static constexpr int SV_ARGS_VALUES = 13;
 static constexpr char DEFAULT_KICK_REASON[] = "EXE_PLAYERKICKED";
 static constexpr int BOTS_MAX = 17;
 static constexpr int BOT_TEAM_MAX = 9;
 static constexpr int BOT_TEAMS = 2;
 static constexpr char CHEATS_DVAR[] = "sv_cheats";
-static constexpr uint32_t DVAR_FLAG_CHEAT = 0x4;
-static constexpr uint32_t DVAR_FLAG_REPLICATED = 0x8;
 static constexpr uint32_t DVAR_FLAG_WRITE = 0x800;
 static constexpr uint32_t DVAR_FLAG_READ = 0x2000;
 static constexpr int SOURCE_INTERNAL = 0;
@@ -145,7 +142,7 @@ static bool need_host(const char* command)
     if (hosting())
         return true;
 
-    console_error(command, "you are not hosting a match");
+    log_info(command, "Server is not running");
     return false;
 }
 
@@ -156,8 +153,8 @@ void iw_server_status(const console_args_t&)
 
     char map[64];
     dvar_value("mapname", map, sizeof(map));
-    console_reply("status", "map: %s", map);
-    console_reply("status", "num  type  name");
+    log_info("status", "map: %s", map);
+    log_info("status", "num  type  name");
 
     int shown = 0;
 
@@ -170,11 +167,11 @@ void iw_server_status(const console_args_t&)
 
         char name[CLIENT_NAME_MAX + 1];
         client_name(client, name, sizeof(name));
-        console_reply("status", "%3d  %-5s %s", slot, *(const int*)(client + g_iw->client_bot) ? "bot" : "human", name);
+        log_info("status", "%3d  %-5s %s", slot, *(const int*)(client + g_iw->client_bot) ? "bot" : "human", name);
         ++shown;
     }
 
-    console_reply("status", "%d player(s)", shown);
+    log_info("status", "%d player(s)", shown);
 }
 
 static void kick_slot(int slot, const char* reason)
@@ -189,7 +186,7 @@ void iw_server_clientkick(const console_args_t& args)
 
     if (args.argc < 2)
     {
-        console_error("clientkick", "usage: clientkick <num> [reason]");
+        log_info("clientkick", "usage: clientkick <num>, <reason>(optional)");
         return;
     }
 
@@ -198,7 +195,7 @@ void iw_server_clientkick(const console_args_t& args)
 
     if (!client_active(client_at(slot)))
     {
-        console_error("clientkick", "no player in slot %d", slot);
+        log_info("clientkick", "no player in slot %d", slot);
         return;
     }
 
@@ -206,7 +203,7 @@ void iw_server_clientkick(const console_args_t& args)
         str_copy(reason, sizeof(reason), DEFAULT_KICK_REASON);
 
     kick_slot(slot, reason);
-    console_reply("clientkick", "kicked slot %d", slot);
+    log_info("clientkick", "kicked slot %d", slot);
 }
 
 void iw_server_kick(const console_args_t& args)
@@ -216,7 +213,7 @@ void iw_server_kick(const console_args_t& args)
 
     if (args.argc < 2)
     {
-        console_error("kick", "usage: kick <name|all> [reason]");
+        log_info("kick", "usage: kick <name>, <reason>(optional)");
         return;
     }
 
@@ -248,9 +245,9 @@ void iw_server_kick(const console_args_t& args)
     }
 
     if (kicked)
-        console_reply("kick", "kicked %d player(s)", kicked);
+        log_info("kick", "kicked %d player(s)", kicked);
     else
-        console_error("kick", "no player named %s", wanted);
+        log_info("kick", "no player named %s", wanted);
 }
 
 static void chat(const console_args_t& args, int slot, int first)
@@ -268,7 +265,7 @@ static void chat(const console_args_t& args, int slot, int first)
     snprintf(text, sizeof(text), "%c \"%s: %s\"", CHAT_PREFIX, name[0] ? name : DEFAULT_SAY_NAME, message);
 
     send_command(slot, 0, text);
-    console_reply(console_arg(args, 0), "%s", text + 3);
+    log_info(console_arg(args, 0), "%s", text + 3);
 }
 
 static void forward_chat(const console_args_t& args)
@@ -277,7 +274,7 @@ static void forward_chat(const console_args_t& args)
 
     if (!in_match())
     {
-        console_error(command, "you are not in a match");
+        log_info(command, "you are not in a match");
         return;
     }
 
@@ -285,7 +282,7 @@ static void forward_chat(const console_args_t& args)
 
     if (args.argc < 2 || !console_join(args, 1, message, sizeof(message)) || !message[0])
     {
-        console_error(command, "usage: %s <message>", command);
+        log_info(command, "usage: %s <message>", command);
         return;
     }
 
@@ -326,23 +323,33 @@ static void player_chat(int slot, bool team, char* message)
 
     snprintf(text, sizeof(text), "%c \"%s%s^7: %s\"", CHAT_PREFIX, team ? TEAM_CHAT_TAG : "", name[0] ? name : DEFAULT_SAY_NAME, message);
     send_command(-1, 0, text);
-    printf("[server] chat from client %d: %s\n", slot, text + 3);
 }
 
 static const char* client_command_arg(int index)
 {
-    const uintptr_t args = g_base + g_iw->sv_cmd_args;
-    const int nesting = *(const int32_t*)args;
-
-    if (*(const int32_t*)(args + sizeof(int32_t) * (size_t)(nesting + SV_ARGS_COUNT)) <= index)
-        return nullptr;
-
-    const char* const* const values = *(const char* const* const*)(args + sizeof(uintptr_t) * (size_t)(nesting + SV_ARGS_VALUES));
-
-    return values ? values[index] : nullptr;
+    return iw_command_arg(g_base + g_iw->sv_cmd_args, index);
 }
 
 static void* ClientCommand_s = nullptr;
+
+static size_t join_client_command(int first, char* out, size_t size)
+{
+    size_t used = 0;
+
+    out[0] = 0;
+
+    for (int i = first; const char* const word = client_command_arg(i); ++i)
+    {
+        const int written = snprintf(out + used, size - used, "%s%s", used ? " " : "", word);
+
+        if (written < 0 || (size_t)written >= size - used)
+            break;
+
+        used += (size_t)written;
+    }
+
+    return used;
+}
 
 static void ClientCommand_d(int slot)
 {
@@ -351,20 +358,11 @@ static void ClientCommand_d(int slot)
     if (command && (str_equals_nocase(command, "say") || str_equals_nocase(command, "say_team")))
     {
         char message[SERVER_LINE];
-        size_t used = 0;
 
-        message[0] = 0;
+        if (iw_player_muted(slot))
+            return;
 
-        for (int i = 1; const char* const word = client_command_arg(i); ++i)
-        {
-            const int written = snprintf(message + used, sizeof(message) - used, "%s%s", used ? " " : "", word);
-
-            if (written < 0 || (size_t)written >= sizeof(message) - used)
-                break;
-
-            used += (size_t)written;
-        }
-
+        join_client_command(1, message, sizeof(message));
         drop_quotes(message);
 
         if (message[0])
@@ -372,6 +370,11 @@ static void ClientCommand_d(int slot)
 
         return;
     }
+
+    char line[SERVER_LINE];
+
+    if (command && join_client_command(0, line, sizeof(line)) && iw_cheats_from_player(slot, line))
+        return;
 
     ((void (*)(int))ClientCommand_s)(slot);
 }
@@ -385,11 +388,21 @@ static bool host_chat(const console_args_t& args)
 
     if (args.argc < 2 || !console_join(args, 1, message, sizeof(message)) || !message[0])
     {
-        console_error(console_arg(args, 0), "usage: %s <message>", console_arg(args, 0));
+        log_info(console_arg(args, 0), "usage: %s <message>", console_arg(args, 0));
         return true;
     }
 
     drop_quotes(message);
+
+    if (iw_console_player())
+    {
+        char line[SERVER_LINE + 16];
+
+        snprintf(line, sizeof(line), "%s \"%s\"", console_arg(args, 0), message);
+        iw_server_forward_second(line);
+        return true;
+    }
+
     player_chat(HOST_SLOT, str_equals_nocase(console_arg(args, 0), "say_team"), message);
 
     return true;
@@ -414,7 +427,7 @@ void iw_server_say(const console_args_t& args)
 
     if (args.argc < 2)
     {
-        console_error(console_arg(args, 0), "usage: %s <message>", console_arg(args, 0));
+        log_info(console_arg(args, 0), "usage: %s <message>", console_arg(args, 0));
         return;
     }
 
@@ -430,7 +443,7 @@ void iw_server_tell(const console_args_t& args)
 
     if (!client_active(client_at(slot)))
     {
-        console_error(console_arg(args, 0), "usage: %s <num> <message>", console_arg(args, 0));
+        log_info(console_arg(args, 0), "usage: %s <num> <message>", console_arg(args, 0));
         return;
     }
 
@@ -441,7 +454,7 @@ static void start_map(const char* map, bool cheats)
 {
     if (g_iw->map_from_lobby && !hosting() && !iw_dvar_on("xblive_privatematch", false))
     {
-        console_error("map", "open a private match lobby first");
+        log_info("map", "open a private match lobby first");
         return;
     }
 
@@ -456,16 +469,17 @@ static void start_map(const char* map, bool cheats)
     if (hosting() && str_equals_nocase(current, map))
     {
         g_iw->map_restart(true);
-        console_reply("map", "restarting %s%s", map, cheats ? " with cheats" : "");
+        output_map_restarting(map);
         return;
     }
+
+    output_map_starting(map);
 
     if (g_iw->map_from_lobby && !hosting())
     {
         char line[128];
         snprintf(line, sizeof(line), "set ui_mapname %s\nxupdatepartystate\nxpartygo\n", map);
         add_text(line);
-        console_reply("map", "starting %s%s from the lobby", map, cheats ? " with cheats" : "");
         return;
     }
 
@@ -473,7 +487,6 @@ static void start_map(const char* map, bool cheats)
         add_text("onlinegame 1\nxblive_privatematch 1\n");
 
     str_copy(g_pending_map, sizeof(g_pending_map), map);
-    console_reply("map", "starting %s%s", map, cheats ? " with cheats" : "");
 }
 
 void iw_server_map(const console_args_t& args)
@@ -482,7 +495,7 @@ void iw_server_map(const console_args_t& args)
 
     if (args.argc != 2)
     {
-        console_error(console_arg(args, 0), "usage: %s <mapname>, e.g. %s %s", console_arg(args, 0), console_arg(args, 0), g_iw->example_map);
+        log_info(console_arg(args, 0), "usage: %s <mapname>", console_arg(args, 0));
         return;
     }
 
@@ -499,9 +512,11 @@ void iw_server_map_restart(const console_args_t& args)
     if (!need_host(console_arg(args, 0)))
         return;
 
-    const bool fast = str_equals_nocase(console_arg(args, 0), "fast_restart");
-    g_iw->map_restart(!fast);
-    console_reply(console_arg(args, 0), "restarting the match");
+    char map[64];
+
+    dvar_value("mapname", map, sizeof(map));
+    output_map_restarting(map);
+    g_iw->map_restart(!str_equals_nocase(console_arg(args, 0), "fast_restart"));
 }
 
 void iw_server_map_rotate(const console_args_t&)
@@ -522,9 +537,11 @@ void iw_server_map_rotate(const console_args_t&)
 
     if (!data[0] || !console_tokenize(data, &words) || words.argc < 2 || words.argc % 2)
     {
-        console_error("map_rotate", "set sv_mapRotation to pairs like: gametype war %s", g_iw->example_rotation);
+        log_info("map_rotate", "set sv_mapRotation to pairs like: gametype war %s", g_iw->example_rotation);
         return;
     }
+
+    log_info("map_rotate", "Rotating map...");
 
     if (current[0] || strcmp(g_rotation_seen, data))
     {
@@ -560,7 +577,7 @@ void iw_server_map_rotate(const console_args_t&)
         }
     }
 
-    console_error("map_rotate", "the rotation has no map entry");
+    log_info("map_rotate", "the rotation has no map entry");
 }
 
 static int bot_limit(int team)
@@ -630,7 +647,7 @@ void iw_server_spawn_bot(const console_args_t& args)
     else if (g_iw->BotSettings_SetConnectType)
         ((bot_connect_set_t)(g_base + g_iw->BotSettings_SetConnectType))(limits[0] + limits[1] > 0 ? 1 : 0);
 
-    console_reply("spawnBot", "added %d of %d bot(s), the game now fills %d friendly and %d enemy bot(s)", added, wanted, limits[0], limits[1]);
+    log_info("spawnBot", "added %d bot(s)", added);
 }
 
 void iw_server_remove_bot(const console_args_t& args)
@@ -643,7 +660,7 @@ void iw_server_remove_bot(const console_args_t& args)
 
     if (wanted < 1)
     {
-        console_reply("removeBot", "usage: removeBot [count|all]");
+        log_info("removeBot", "usage: removeBot [count|all]");
         return;
     }
 
@@ -668,7 +685,7 @@ void iw_server_remove_bot(const console_args_t& args)
         ++removed;
     }
 
-    console_reply("removeBot", "removed %d bot(s), the game now fills %d friendly and %d enemy bot(s)", removed, limits[0], limits[1]);
+    log_info("removeBot", "removed %d bot(s)", removed);
 }
 
 void iw_server_queue(const console_args_t& args)
@@ -677,7 +694,7 @@ void iw_server_queue(const console_args_t& args)
 
     if (next == g_tail || !console_join(args, 0, g_queue[g_head], SERVER_LINE))
     {
-        console_error(console_arg(args, 0), "too many server commands waiting");
+        log_warning(console_arg(args, 0), "too many server commands waiting");
         return;
     }
 
@@ -694,6 +711,7 @@ void iw_server_set_runner(server_runner_t runner)
 
 static void run(const char* line)
 {
+    const console_reply_t reply;
     console_args_t args;
 
     if (g_runner && console_tokenize(line, &args) && args.argc >= 1)
@@ -703,6 +721,53 @@ static void run(const char* line)
 static bool cheats_on()
 {
     return g_cheats && *(const uint8_t*)(g_cheats + IW_DVAR_CURRENT);
+}
+
+bool iw_server_cheats()
+{
+    return cheats_on();
+}
+
+bool iw_server_match()
+{
+    return hosting() && in_match();
+}
+
+bool iw_server_player(int slot)
+{
+    return client_active(client_at(slot));
+}
+
+bool iw_server_forward(const char* line)
+{
+    if (hosting() || !in_match())
+        return false;
+
+    char text[SERVER_LINE];
+
+    snprintf(text, sizeof(text), "%s\n", line);
+    add_text(text);
+    return true;
+}
+
+void iw_server_forward_second(const char* line)
+{
+    char text[SERVER_LINE + 32];
+
+    if (snprintf(text, sizeof(text), "cmd %s\n", line) < (int)sizeof(text))
+        iw_cbuf_add_for(1, text);
+}
+
+void iw_server_send(int slot, const char* text)
+{
+    send_command(slot, 0, text);
+}
+
+static void unmute_gone()
+{
+    for (int slot = 0; slot < IW_PLAYERS; ++slot)
+        if (iw_player_muted(slot) && !iw_server_player(slot))
+            iw_player_mute(slot, false);
 }
 
 static void reset_cheat_dvar(const char* name, void*)
@@ -759,7 +824,9 @@ bool iw_cheat_refused(const char* line)
     if (!reason)
         return false;
 
-    console_error("dvar", "%s %s", real, reason);
+    const console_reply_t reply;
+
+    log_info("dvar", "%s %s", real, reason);
     return true;
 }
 
@@ -787,6 +854,8 @@ static void register_dvars()
     if (!g_cheats)
         g_cheats = g_iw->register_bool ? g_iw->register_bool(CHEATS_DVAR, false, DVAR_FLAG_REPLICATED) : ((register_bool_t)(g_base + g_iw->Dvar_RegisterBool))(CHEATS_DVAR, false, DVAR_FLAG_REPLICATED);
 
+    iw_cheats_register_dvars();
+
     __sync_synchronize();
     g_ready = true;
 }
@@ -813,8 +882,8 @@ static void save_cheats()
     char line[32];
     snprintf(line, sizeof(line), "%s %d", CHEATS_DVAR, now);
 
-    if (!g_iw->config_path(path, sizeof(path)) || !console_config_set_in(path, CHEATS_DVAR, line))
-        printf("[server] %s could not be saved to config.cfg\n", CHEATS_DVAR);
+    if (!iw_user_config(path, sizeof(path)) || !console_config_set_in(path, CHEATS_DVAR, line))
+        log_warning("server", "%s could not be saved to config.cfg", CHEATS_DVAR);
 }
 
 void iw_server_frame()
@@ -837,6 +906,8 @@ void iw_server_frame()
     }
 
     save_cheats();
+    iw_cheats_frame();
+    unmute_gone();
 
     if (g_pending_map[0])
     {
@@ -862,10 +933,10 @@ bool iw_server_install()
     g_base = (uintptr_t)get_base_address();
 
     if (g_iw->Dvar_SetVariant && !HOOK(Dvar_SetVariant, g_base + g_iw->Dvar_SetVariant))
-        printf("[server] the dvar setter could not be hooked, sv_cheats does not protect cheat dvars\n");
+        log_warning("server", "the dvar setter could not be hooked, sv_cheats does not protect cheat dvars");
 
     if (g_iw->ClientCommand && !HOOK(ClientCommand, g_base + g_iw->ClientCommand))
-        printf("[server] ClientCommand could not be hooked, chat from players in your match is not shown\n");
+        log_warning("server", "ClientCommand could not be hooked, chat from players in your match is not shown");
 
     return true;
 }

@@ -15,4 +15,3 @@ static_assert(sizeof(h1_netadr_t) == 20, "netadr");
 bool h1_wire_install();
 bool h1_wire_open(const net_adr_t& target, h1_netadr_t* peer);
 void h1_wire_close();
-int h1_wire_receive(void* buffer, size_t capacity);

@@ -63,25 +63,6 @@ size_t net_oob_build(char* out, size_t out_size, const char* command, char separ
     return NET_OOB_HEADER + command_size + 1 + data_size;
 }
 
-bool netchan_peek(const void* data, size_t size, bool from_client, netchan_header_t* out)
-{
-    const uint8_t* bytes = (const uint8_t*)data;
-
-    if (!bytes || !out || size < (from_client ? 6u : 4u))
-        return false;
-
-    const uint32_t raw = (uint32_t)bytes[0] | ((uint32_t)bytes[1] << 8) | ((uint32_t)bytes[2] << 16) | ((uint32_t)bytes[3] << 24);
-
-    if (raw == 0xFFFFFFFFu)
-        return false;
-
-    out->sequence = raw & ~NETCHAN_FRAGMENT_BIT;
-    out->fragment = (raw & NETCHAN_FRAGMENT_BIT) != 0;
-    out->qport = from_client ? (uint16_t)((uint32_t)bytes[4] | ((uint32_t)bytes[5] << 8)) : 0;
-
-    return true;
-}
-
 bool net_is_oob(const void* data, size_t size)
 {
     return data && size >= NET_OOB_HEADER && has_oob_header((const uint8_t*)data);

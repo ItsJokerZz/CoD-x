@@ -78,13 +78,8 @@ static void sha512_block(uint64_t state[8], const uint8_t block[128])
     state[7] += h;
 }
 
-void sha512(const void* data, size_t size, uint8_t out[SHA512_SIZE])
+static void digest(uint64_t state[8], const void* data, size_t size, uint8_t* out, size_t out_size)
 {
-    uint64_t state[8] = {
-        0x6A09E667F3BCC908ull, 0xBB67AE8584CAA73Bull, 0x3C6EF372FE94F82Bull, 0xA54FF53A5F1D36F1ull,
-        0x510E527FADE682D1ull, 0x9B05688C2B3E6C1Full, 0x1F83D9ABFB41BD6Bull, 0x5BE0CD19137E2179ull
-    };
-
     if (!data)
         size = 0;
 
@@ -117,9 +112,28 @@ void sha512(const void* data, size_t size, uint8_t out[SHA512_SIZE])
     if (tail_size == 256)
         sha512_block(state, tail + 128);
 
-    for (int i = 0; i < 8; ++i)
-        for (int j = 0; j < 8; ++j)
-            out[i * 8 + j] = (uint8_t)(state[i] >> (56 - 8 * j));
+    for (size_t i = 0; i < out_size; ++i)
+        out[i] = (uint8_t)(state[i / 8] >> (56 - 8 * (i % 8)));
+}
+
+void sha512(const void* data, size_t size, uint8_t out[SHA512_SIZE])
+{
+    uint64_t state[8] = {
+        0x6A09E667F3BCC908ull, 0xBB67AE8584CAA73Bull, 0x3C6EF372FE94F82Bull, 0xA54FF53A5F1D36F1ull,
+        0x510E527FADE682D1ull, 0x9B05688C2B3E6C1Full, 0x1F83D9ABFB41BD6Bull, 0x5BE0CD19137E2179ull
+    };
+
+    digest(state, data, size, out, SHA512_SIZE);
+}
+
+void sha384(const void* data, size_t size, uint8_t out[SHA384_SIZE])
+{
+    uint64_t state[8] = {
+        0xCBBB9D5DC1059ED8ull, 0x629A292A367CD507ull, 0x9159015A3070DD17ull, 0x152FECD8F70E5939ull,
+        0x67332667FFC00B31ull, 0x8EB44A8768581511ull, 0xDB0C2E0D64F98FA7ull, 0x47B5481DBEFA4FA4ull
+    };
+
+    digest(state, data, size, out, SHA384_SIZE);
 }
 
 bool sha512_self_test()
@@ -131,8 +145,8 @@ bool sha512_self_test()
         0x45, 0x4D, 0x44, 0x23, 0x64, 0x3C, 0xE8, 0x0E, 0x2A, 0x9A, 0xC9, 0x4F, 0xA5, 0x4C, 0xA4, 0x9F
     };
 
-    uint8_t digest[SHA512_SIZE];
-    sha512("abc", 3, digest);
+    uint8_t result[SHA512_SIZE];
+    sha512("abc", 3, result);
 
-    return !memcmp(digest, expected, sizeof(expected));
+    return !memcmp(result, expected, sizeof(expected));
 }

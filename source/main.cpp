@@ -2,6 +2,8 @@
 
 static constexpr size_t CLIENT_STACK = 256 * 1024;
 static constexpr unsigned CLIENT_TICK_US = 50 * 1000;
+static constexpr unsigned SEARCH_TICK_US = 5 * 1000;
+static constexpr uint64_t SEARCH_TAIL_US = 3 * 1000 * 1000;
 static constexpr unsigned NET_RETRY_US = 2 * 1000 * 1000;
 static constexpr int NET_ATTEMPTS = 30;
 static constexpr int REFRESH_ATTEMPTS = 10;
@@ -25,7 +27,10 @@ static int g_browser_count = 0;
 static bool wait_or_stop(unsigned microseconds)
 {
     for (unsigned waited = 0; waited < microseconds && !g_client_stop; waited += CLIENT_TICK_US)
+    {
+        update_settle();
         sceKernelUsleep(CLIENT_TICK_US);
+    }
 
     return g_client_stop != 0;
 }
@@ -41,7 +46,7 @@ static bool bring_up_network()
             return false;
     }
 
-    printf("[client] the network never came up, the server browser is off\n");
+    log_warning("client", "the network never came up, the server browser is off");
     return false;
 }
 
@@ -60,7 +65,7 @@ static void open_browsers()
 
         if (!list)
         {
-            printf("[client] could not open the %s server list\n", profile->name);
+            log_warning("client", "could not open the %s server list", profile->name);
             continue;
         }
 
@@ -88,7 +93,7 @@ static void refresh_step(browser_t& browser)
     ++browser.attempts;
 
     if (!browser.refreshed && browser.attempts == REFRESH_ATTEMPTS)
-        printf("[client] the master list for %s could not be requested, giving up\n", browser.profile->name);
+        log_warning("client", "the master list for %s could not be requested, giving up", browser.profile->name);
 }
 
 static void* client_thread(void*)
@@ -97,20 +102,38 @@ static void* client_thread(void*)
     {
         open_browsers();
         webconsole_start();
+        update_check_start();
+
+        uint64_t searched_at = 0;
 
         while (!g_client_stop)
         {
             net_poll();
+            update_settle();
 
             for (int i = 0; i < g_browser_count; ++i)
             {
                 serverlist_tick(g_browsers[i].list);
                 refresh_step(g_browsers[i]);
+
+                if (serverlist_searching(g_browsers[i].list))
+                    searched_at = sceKernelGetProcessTime();
             }
 
-            sceKernelUsleep(CLIENT_TICK_US);
+            const bool busy = searched_at && sceKernelGetProcessTime() - searched_at < SEARCH_TAIL_US;
+
+            for (unsigned waited = 0; waited < CLIENT_TICK_US && !g_client_stop; waited += SEARCH_TICK_US)
+            {
+                sceKernelUsleep(busy ? SEARCH_TICK_US : CLIENT_TICK_US);
+
+                if (!busy)
+                    break;
+
+                net_poll();
+            }
         }
 
+        update_check_stop();
         webconsole_stop();
 
         for (int i = 0; i < g_browser_count; ++i)
@@ -130,7 +153,7 @@ static void client_start()
     g_client_running = thread_start(&g_client, client_thread, "CoD-x Browser", CLIENT_STACK, false);
 
     if (!g_client_running)
-        printf("[client] could not start the client thread\n");
+        log_warning("client", "could not start the client thread");
 }
 
 static void client_stop()
@@ -167,25 +190,30 @@ static void* init_thread(void*)
 {
     g_boot_started = sceKernelGetProcessTime();
     get_base_address();
-    boot_mark("CoD-x started loading");
+
+    if (update_handover())
+        return nullptr;
 
     detect_current_game();
+    update_took_over();
     data_ensure_dirs();
     crash_set_filter(known_boot_fault);
     crash_set_quiet(boot_fault_repeat);
     crash_install();
 
-    const bool unpacked = embed_unpack();
+    embed_trim();
 
-    if (!unpacked)
-        printf("[embed] CoD-x's built-in files could not be unpacked, CoD-x stays off\n");
+    if (g_game == game::Unsupported)
+        return nullptr;
 
-    if (g_game != game::Unsupported && unpacked)
+    if (!embed_unpack())
     {
-        client_start();
-        title_start(title_for(g_game));
-        boot_mark("CoD-x finished loading, the game continues");
+        log_error("embed", "CoD-x's built-in files could not be unpacked, CoD-x stays off");
+        return nullptr;
     }
+
+    client_start();
+    title_start(title_for(g_game));
 
     return nullptr;
 }
@@ -204,14 +232,15 @@ static void* fini_thread(void*)
 
 extern "C"
 {
-    int module_start(size_t argc, const void* args)
+    UPDATE_STAYS int module_start(size_t argc, const void* args)
     {
-        return run_thread(init_thread, "CoD-x Init");
+        update_receive(argc, args);
+
+        return update_leave(run_thread(init_thread, "CoD-x Init"));
     }
 
-
-    int module_stop(size_t argc, const void* args)
+    UPDATE_STAYS int module_stop(size_t argc, const void* args)
     {
-        return run_thread(fini_thread, "CoD-x Fini");
+        return update_left() ? SCE_OK : run_thread(fini_thread, "CoD-x Fini");
     }
 }
