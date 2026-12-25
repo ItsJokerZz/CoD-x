@@ -11,6 +11,8 @@
 
 static constexpr size_t MAP_GRANULE = 64 * 1024;
 
+static constexpr size_t FLEXIBLE_FOR_GAME = 64ull * 1024 * 1024;
+
 static constexpr int MAX_CHUNKS = 64;
 
 enum arena_kind_t
@@ -150,6 +152,7 @@ static bool map_any(size_t wanted, size_t minimum, mapping_t* out)
     size_t flexible = 0;
 
     sceKernelAvailableFlexibleMemorySize(&flexible);
+    flexible = flexible > FLEXIBLE_FOR_GAME ? flexible - FLEXIBLE_FOR_GAME : 0;
 
     return (flexible >= floor && map_flexible(round_down(flexible < size ? flexible : size, MAP_GRANULE), out)) || map_direct(size, floor, out);
 }

@@ -361,6 +361,9 @@ static bool map_page(uint32_t page)
         g_pager.page_slot[previous] = -1;
     }
 
+    fill_page(g_pager.pool + (size_t)slot * PAGE, (uint64_t)page * PAGE);
+    __sync_synchronize();
+
     void* at = g_pager.window + (size_t)page * PAGE;
 
     if (sceKernelMapDirectMemory(&at, PAGE, SCE_KERNEL_PROT_CPU_RW, SCE_KERNEL_MAP_FIXED, g_pager.slot_physical[slot], PAGE) < 0)
@@ -369,8 +372,6 @@ static bool map_page(uint32_t page)
         set_error("a zone page could not be mapped");
         return false;
     }
-
-    fill_page((uint8_t*)at, (uint64_t)page * PAGE);
 
     g_pager.slot_owner[slot] = (int32_t)page;
     g_pager.page_slot[page] = (int32_t)slot;

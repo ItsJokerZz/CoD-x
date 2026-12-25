@@ -148,6 +148,46 @@ static size_t give_back(uintptr_t start, uintptr_t end)
     return 0;
 }
 
+static constexpr size_t FLEXIBLE_PLENTY = 128ull * 1024 * 1024;
+static constexpr size_t DIRECT_ALIGN = 0x10000;
+
+static size_t move_to_direct(uintptr_t start, uintptr_t end)
+{
+    start = (start + EMBED_PAGE - 1) & ~(EMBED_PAGE - 1);
+    end &= ~(EMBED_PAGE - 1);
+
+    if (start >= end)
+        return 0;
+
+    const size_t size = end - start;
+    off_t physical = 0;
+    void* copy = nullptr;
+
+    if (sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), size, DIRECT_ALIGN, SCE_KERNEL_WB_ONION, &physical) < 0)
+        return 0;
+
+    if (sceKernelMapDirectMemory(&copy, size, SCE_KERNEL_PROT_CPU_RW, 0, physical, EMBED_PAGE) < 0 || !copy)
+    {
+        sceKernelReleaseDirectMemory(physical, size);
+        return 0;
+    }
+
+    memcpy(copy, (const void*)start, size);
+    sceKernelMunmap(copy, size);
+
+    void* at = (void*)start;
+    const int mapped = sceKernelMapDirectMemory(&at, size, SCE_KERNEL_PROT_CPU_RW, SCE_KERNEL_MAP_FIXED, physical, EMBED_PAGE);
+
+    if (mapped < 0)
+    {
+        sceKernelReleaseDirectMemory(physical, size);
+        log_warning("memory", "%u KB of CoD-x's own data could not be moved out of the game's memory (0x%08X)", (unsigned)(size / 1024), (unsigned)mapped);
+        return 0;
+    }
+
+    return size;
+}
+
 static size_t free_flexible()
 {
     size_t size = 0;
@@ -186,7 +226,13 @@ void embed_trim()
     const uintptr_t embed = (uintptr_t)codx_embed_overlay;
     const size_t given = give_back(title_used, title_end) + give_back(embed + embed_used, embed + EMBED_OVERLAY_SIZE);
 
-    log_info("memory", "%u KB of unused memory given back, free: %u KB before, %u KB after", (unsigned)(given / 1024), (unsigned)(before / 1024), (unsigned)(free_flexible() / 1024));
+    size_t moved = 0;
+
+    if (g_game == game::T7 && free_flexible() < FLEXIBLE_PLENTY)
+        moved = move_to_direct((uintptr_t)__codx_title_bss, title_used) + move_to_direct(embed, embed + embed_used);
+
+    log_info("memory", "%u KB of unused memory given back and %u KB moved, free: %u KB before, %u KB after", (unsigned)(given / 1024), (unsigned)(moved / 1024),
+        (unsigned)(before / 1024), (unsigned)(free_flexible() / 1024));
 }
 
 static void* lzma_alloc(ISzAllocPtr, size_t size)

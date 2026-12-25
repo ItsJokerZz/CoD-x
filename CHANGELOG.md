@@ -28,6 +28,9 @@ Black Ops III joins Ghosts, Advanced Warfare and Modern Warfare Remastered.
 ### Black Ops III (T7)
 
 - **BO3:** Black Ops III on version 1.33 is now supported. Join BOIII servers in Multiplayer and Zombies from the server browser, and host matches BOIII players can join. It comes with PC custom maps and mods, a Workshop menu to install them on the console, downloads of missing maps and mods when you join, the STATS menu, an offline Black Market, all DLC map packs, keyboard and mouse, PC options, PC-style chat, host commands, GSC scripts, the console and the FPS counter. See [T7.md](docs/T7.md).
+- **BO3:** On PS4, the game no longer stops at start with "Not enough flexible memory to create thread". CoD-x now measures the memory the console has, takes a share that fits, and leaves the rest to the game. Extra memory from nexHEN is still used when it is there.
+- **BO3:** Big PC maps no longer fail to load with "Could not find zone" when memory is short, and leave more memory for the match itself.
+- **BO3:** The support link in the Network options points to the CoD-x issues page.
 
 ### Client
 

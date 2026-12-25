@@ -6,6 +6,7 @@ static constexpr size_t POOL_PAGE = 0x4000;
 static constexpr size_t BIG_HEADER = 32;
 static constexpr uint64_t BIG_MAGIC = 0x434F4458504F4F4Cull;
 static constexpr size_t DIRECT_GRANULE = 64 * 1024;
+static constexpr size_t FLEXIBLE_FOR_GAME = 64ull * 1024 * 1024;
 
 struct big_header_t
 {
@@ -68,9 +69,19 @@ static void* map_direct_memory(size_t* size)
     return at;
 }
 
+static bool flexible_is_short(size_t size)
+{
+    size_t free_size = 0;
+
+    return g_game == game::T7 && sceKernelAvailableFlexibleMemorySize(&free_size) >= 0 && free_size < size + FLEXIBLE_FOR_GAME;
+}
+
 static void* map_anonymous(size_t* size)
 {
     void* at = nullptr;
+
+    if (flexible_is_short(*size))
+        return map_direct_memory(size);
 
     if (sceKernelMmap(nullptr, *size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0, &at) < 0 || !at || at == MAP_FAILED)
         return map_direct_memory(size);

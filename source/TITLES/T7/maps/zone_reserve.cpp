@@ -9,6 +9,9 @@ static constexpr uint32_t SOUND_STOCK = 0x120412E0;
 static constexpr uint32_t SOUND_WANTED = 0x30000000;
 static constexpr uint32_t LUI_STOCK = 0x3C00000;
 static constexpr uint32_t LUI_WANTED = 0x8000000;
+static constexpr uint32_t SHARE_ALIGN = 4 * 1024 * 1024;
+static constexpr uint64_t FULL_SHARE_FROM = 5416ull * 1024 * 1024;
+static constexpr uint64_t EXTRA_SHARE_FROM = 4096ull * 1024 * 1024;
 static constexpr uint64_t DIRECT_STOCK = 0x156800000ull;
 static constexpr uint64_t DIRECT_EXTRA_MINIMUM_PS4 = 1024ull * 1024 * 1024;
 static constexpr uint64_t DIRECT_EXTRA_MINIMUM_PS5 = 256ull * 1024 * 1024;
@@ -33,10 +36,33 @@ static constexpr size_t GAME_SHARE_ALIGN = 64ull * 1024 * 1024;
 
 static size_t g_game_share = 0;
 static uintptr_t g_sound_block = 0;
+static uint32_t g_sound_size = SOUND_WANTED;
+static uint32_t g_lui_size = LUI_WANTED;
+
+static uint64_t fair_share(uint64_t wanted, uint64_t free_now)
+{
+    if (free_now >= FULL_SHARE_FROM)
+        return wanted;
+
+    return wanted * (free_now >> 20) / (FULL_SHARE_FROM >> 20) & ~(uint64_t)(SHARE_ALIGN - 1);
+}
+
+static uint32_t above_stock(uint32_t stock, uint32_t wanted, uint64_t free_now)
+{
+    if (free_now >= FULL_SHARE_FROM)
+        return wanted;
+
+    if (free_now <= EXTRA_SHARE_FROM)
+        return stock;
+
+    const uint64_t extra = (uint64_t)(wanted - stock) * ((free_now - EXTRA_SHARE_FROM) >> 20) / ((FULL_SHARE_FROM - EXTRA_SHARE_FROM) >> 20);
+
+    return (uint32_t)((stock + extra) & ~(uint64_t)(SHARE_ALIGN - 1));
+}
 
 static uintptr_t sound_memory(size_t size, size_t align, uint32_t flags, int32_t stack)
 {
-    if (g_sound_block && size == SOUND_WANTED)
+    if (g_sound_block && size == g_sound_size)
         return g_sound_block;
 
     return ((pmem_alloc_t)((uintptr_t)get_base_address() + t7_addr::memory::PMem_Alloc))(SOUND_STOCK, align, flags, stack);
@@ -46,12 +72,16 @@ static void reserve_sound(uintptr_t base)
 {
     char info[ARENA_INFO_SIZE];
     size_t mapped = 0;
-    void* const block = arena_map_block(SOUND_WANTED, SOUND_WANTED, &mapped, info, sizeof(info));
+    const uint32_t size = g_sound_size;
 
-    if (!block || mapped < SOUND_WANTED)
+    if (size <= SOUND_STOCK)
         return;
 
-    const uint32_t size = SOUND_WANTED;
+    void* const block = arena_map_block(size, size, &mapped, info, sizeof(info));
+
+    if (!block || mapped < size)
+        return;
+
     const bool sized = patch_value(base + t7_addr::sound::SND_Init_memorySize, size) && patch_value(base + t7_addr::sound::SND_Init_memoryClear, size) &&
                        patch_value(base + t7_addr::sound::SND_Init_memoryLimit, size);
 
@@ -71,7 +101,7 @@ static uintptr_t g_lui_block = 0;
 
 static uintptr_t lui_memory(size_t size, size_t align, uint32_t flags, int32_t stack)
 {
-    if (g_lui_block && size == LUI_WANTED)
+    if (g_lui_block && size == g_lui_size)
         return g_lui_block;
 
     return ((pmem_alloc_t)((uintptr_t)get_base_address() + t7_addr::memory::PMem_Alloc))(LUI_STOCK, align, flags, stack);
@@ -81,12 +111,16 @@ static void reserve_lui(uintptr_t base)
 {
     char info[ARENA_INFO_SIZE];
     size_t mapped = 0;
-    void* const block = arena_map_block(LUI_WANTED, LUI_WANTED, &mapped, info, sizeof(info));
+    const uint32_t size = g_lui_size;
 
-    if (!block || mapped < LUI_WANTED)
+    if (size <= LUI_STOCK)
         return;
 
-    const uint32_t size = LUI_WANTED;
+    void* const block = arena_map_block(size, size, &mapped, info, sizeof(info));
+
+    if (!block || mapped < size)
+        return;
+
     const bool sized = patch_value(base + t7_addr::memory::Com_Init_luiPoolSize, size) && patch_value(base + t7_addr::memory::LUI_CoD_Init_poolSize, size);
 
     if (!sized || !patch_call(base + t7_addr::memory::Com_Init_luiPoolAlloc, (uintptr_t)&lui_memory))
@@ -102,7 +136,56 @@ static void reserve_lui(uintptr_t base)
 
 uint64_t t7_lui_pool_bytes()
 {
-    return g_lui_block ? LUI_WANTED : LUI_STOCK;
+    return g_lui_block ? g_lui_size : LUI_STOCK;
+}
+
+static constexpr uint64_t GAME_POOL_MOST = 0x127800000ull;
+static constexpr uint64_t GAME_POOL_MOST_PRO = 0x156200000ull;
+static constexpr int32_t GAME_POOL_MARGIN = 8;
+static constexpr uint64_t GAME_POOL_STEP = 8ull * 1024 * 1024;
+static constexpr uint64_t GAME_POOL_LEAST = 1024ull * 1024 * 1024;
+
+static bool game_pool_fits(uint64_t pool)
+{
+    const size_t second = (size_t)(pool >> 18) * LEND_PAGE;
+    const size_t first = (size_t)(pool >> 16) * LEND_PAGE - second;
+    const off_t end = (off_t)sceKernelGetDirectMemorySize();
+    off_t first_at = 0;
+    off_t second_at = 0;
+
+    if (sceKernelAllocateDirectMemory(0, end, first, LEND_PAGE, SCE_KERNEL_WC_GARLIC, &first_at) < 0)
+        return false;
+
+    const bool fits = sceKernelAllocateDirectMemory(0, end, second, LEND_PAGE, SCE_KERNEL_WB_ONION, &second_at) >= 0;
+
+    if (fits)
+        sceKernelReleaseDirectMemory(second_at, second);
+
+    sceKernelReleaseDirectMemory(first_at, first);
+
+    return fits;
+}
+
+static int32_t fit_game_pool(int32_t megabytes)
+{
+    const uint64_t most = sceKernelIsNeoMode() ? GAME_POOL_MOST_PRO : GAME_POOL_MOST;
+
+    if (megabytes <= GAME_POOL_MARGIN)
+        return megabytes;
+
+    const uint64_t asked = (uint64_t)(megabytes - GAME_POOL_MARGIN) << 20;
+    const uint64_t start = asked < most ? asked : most;
+    uint64_t pool = start;
+
+    while (pool > GAME_POOL_LEAST && !game_pool_fits(pool))
+        pool -= GAME_POOL_STEP;
+
+    if (pool == start)
+        return megabytes;
+
+    log_warning("memory", "The free memory is in pieces, the game gets %d MB instead of %d MB", (int)(pool >> 20) + GAME_POOL_MARGIN, megabytes);
+
+    return (int32_t)(pool >> 20) + GAME_POOL_MARGIN;
 }
 
 static void* PMem_Init_s = nullptr;
@@ -110,17 +193,17 @@ static void* PMem_Init_s = nullptr;
 static uint64_t PMem_Init_d(HOOK_ARGS)
 {
     int32_t* const megabytes = (int32_t*)((uintptr_t)get_base_address() + t7_addr::memory::directMemoryMegabytes);
-    const size_t converter = g_block_size + (g_record_pool_ready ? RECORD_POOL_SIZE : 0) + g_cache_size + g_zones_kept;
-    const int32_t taken = (int32_t)((converter + (1u << 20) - 1) >> 20) + (g_sound_block ? (int32_t)(SOUND_WANTED >> 20) : 0) + (g_lui_block ? (int32_t)(LUI_WANTED >> 20) : 0) +
-        (int32_t)((crash_stack_pool_bytes() + (1u << 20) - 1) >> 20);
+    const int32_t measured = (int32_t)(arena_direct_free() >> 20);
+    const int32_t available = measured > 0 && measured < *megabytes ? measured : *megabytes;
+    const int32_t unclaimed = (int32_t)(g_extra_unclaimed >> 20);
+    const size_t maps = g_block_size + (g_record_pool_ready ? RECORD_POOL_SIZE : 0) + g_cache_size + g_zones_kept;
+    size_t flexible = 0;
 
-    if (taken > 0 && *megabytes > taken)
-    {
-        const int32_t before = *megabytes;
-        const int32_t unclaimed = (int32_t)(g_extra_unclaimed >> 20);
+    *megabytes = fit_game_pool(available - (unclaimed < available ? unclaimed : 0));
 
-        *megabytes = before - taken - (unclaimed < before - taken ? unclaimed : 0);
-    }
+    sceKernelAvailableFlexibleMemorySize(&flexible);
+    log_info("memory", "%d MB for the game, %u MB for PC maps, %u MB for sounds, %u MB for menus, %u KB for threads", *megabytes, (unsigned)(maps >> 20),
+        (unsigned)((g_sound_block ? g_sound_size : SOUND_STOCK) >> 20), (unsigned)((g_lui_block ? g_lui_size : LUI_STOCK) >> 20), (unsigned)(flexible / 1024));
 
     return ((hook_passthrough_t)PMem_Init_s)(HOOK_FORWARD);
 }
@@ -149,15 +232,21 @@ void t7_zoneload_reserve()
     const uint64_t direct_total = (uint64_t)sceKernelGetDirectMemorySize();
     const uint64_t extra_minimum = is_ps5() ? DIRECT_EXTRA_MINIMUM_PS5 : DIRECT_EXTRA_MINIMUM_PS4;
     const size_t reported = direct_total >= DIRECT_STOCK + extra_minimum ? (size_t)(direct_total - DIRECT_STOCK) : 0;
+    const size_t free_now = arena_direct_free();
+    const size_t block_wanted = (size_t)fair_share(ARENA_WANTED, free_now);
     size_t extra = 0;
+
+    g_sound_size = above_stock(SOUND_STOCK, SOUND_WANTED, free_now);
+    g_lui_size = above_stock(LUI_STOCK, LUI_WANTED, free_now);
 
     if (reported)
     {
-        const size_t free_now = arena_direct_free();
         const size_t usable = free_now > DIRECT_STOCK ? free_now - (size_t)DIRECT_STOCK : 0;
 
         extra = (usable < reported ? usable : reported) & ~(ARENA_EXTRA_ALIGN - 1);
     }
+
+    const size_t extra_found = extra;
 
     if (extra > NAME_CACHE_SIZE * 2)
     {
@@ -204,12 +293,15 @@ void t7_zoneload_reserve()
     if (!block)
     {
         extra = 0;
-        block = arena_map_block(ARENA_WANTED, ARENA_MINIMUM, &mapped, info, sizeof(info));
+        block = arena_map_block(block_wanted, block_wanted, &mapped, info, sizeof(info));
+
+        if (!block && block_wanted > ARENA_MINIMUM)
+            block = arena_map_block(block_wanted, ARENA_MINIMUM, &mapped, info, sizeof(info));
     }
 
     const size_t claimed = extra + g_cache_size + g_zones_kept + g_game_share;
 
-    g_extra_unclaimed = reported > claimed ? reported - claimed : 0;
+    g_extra_unclaimed = extra_found > claimed ? extra_found - claimed : 0;
 
     if (block)
     {

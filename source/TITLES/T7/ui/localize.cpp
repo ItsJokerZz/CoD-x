@@ -54,7 +54,7 @@ static const language_t g_languages[] = {
 
 static constexpr int LANGUAGE_COUNT = (int)(sizeof(g_languages) / sizeof(g_languages[0]));
 
-static const char* const g_forced[] = { "PLATFORM_MUTING_OPTION_TITLE", "MENU_VOICE" };
+static const char* const g_forced[] = { "PLATFORM_MUTING_OPTION_TITLE", "MENU_VOICE", "MENU_OPTIONS_NETWORK_CUSTOMER_SERVICE_LINK" };
 
 static int g_shown = -1;
 static int g_frames = 0;
