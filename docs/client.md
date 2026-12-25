@@ -110,7 +110,7 @@ Open `http://<console address>:8080` in a browser on the same network. The game 
 Each time a game starts, CoD-x looks up the latest release on GitHub. If it is newer than the one running, it is downloaded to `/data/CoD-x/latest.elf` in the background and a notification tells you when it is ready. It is used the next time a game starts, in every game.
 
 - The download is only kept when it matches the checksum GitHub gives for the release.
-- Your `CoD-x.sprx` in `/data/nexHEN/plugins` is not changed. It starts first and hands over to `latest.elf` when that one is newer. If you install a newer version yourself, the old `latest.elf` is deleted.
+- The `CoD-x.sprx` you installed is not changed. It starts first and hands over to `latest.elf` when that one is newer. If you install a newer version yourself, the old `latest.elf` is deleted.
 - `auto_update 0` in the console turns it off: nothing is downloaded and `latest.elf` is not used. You still get a notification when a new version is out.
 - If a game doesn't get through its start with the new version twice in a row, CoD-x deletes that download and goes back to the version you installed. It doesn't download that version again, and only tells you that it is out.
 - To go back to the version you installed, turn it off or delete `latest.elf`.

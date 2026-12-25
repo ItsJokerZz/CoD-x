@@ -25,7 +25,7 @@
 </p>
 
 > [!IMPORTANT]
-> **CoD-x works best with [nexHEN](https://github.com/ItsJokerZz/nexHEN), with autoload enabled for the plugin. For Black Ops III, nexHEN is required.**
+> **[nexHEN](https://github.com/ItsJokerZz/nexHEN) is recommended for CoD-x, with autoload enabled for the plugin.**
 
 ---
 
@@ -50,7 +50,7 @@
 
 ## Install
 
-You need a PS4 or PS5, [nexHEN](https://github.com/ItsJokerZz/nexHEN) (recommended for every game, required for Black Ops III) and your own copy of a supported game, on the version its page lists (press Options on the game's tile and pick Information to check it).
+You need a PS4 or PS5 and your own copy of a supported game, on the version its page lists (press Options on the game's tile and pick Information to check it). [nexHEN](https://github.com/ItsJokerZz/nexHEN) is recommended.
 
 1. Download `CoD-x.sprx` from the [latest release](https://github.com/ItsJokerZz/CoD-x/releases/latest).
 2. Put it in `/data/nexHEN/plugins` on the console.
